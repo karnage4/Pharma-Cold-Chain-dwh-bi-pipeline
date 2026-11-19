@@ -14,7 +14,7 @@ See [the worklist](MILESTONE_WORKLIST.md) and [Milestone 1 handout](milestones/m
 |---|---|
 | `src/` | Python ingestion, profiling, generation, and transformation code |
 | `docs/` | Source dictionary, profile, contracts, architecture, and runbooks |
-| `milestones/m1/handout.md` | Milestone 1 progress and submission evidence |
+| `milestones/m1/` | Milestone 1 handout and dated work log; matching folders exist for Milestones 2 and 3 |
 | `dags/` | Airflow DAGs when implemented |
 | `sql/` | PostgreSQL DDL and dimensional transformations when implemented |
 | `tests/` | Data quality and pipeline tests when implemented |
@@ -44,13 +44,8 @@ The instructions require one GitHub profile link per group, with group member in
 
 Required artifacts are the five-page maximum `Milestone.1.SDI.DWH.Report.pdf`, the Milestone 1 Excel file, a video of at most five minutes, all code, and an oversampled data folder with dictionary. The precise evidence checklist lives in the [handout](milestones/m1/handout.md).
 
-## Publish to GitHub when ready
+## GitHub and branch workflow
 
-After creating an empty GitHub repository under the intended account or organization, add its URL and push the local branch:
+The repository is at https://github.com/karnage4/Pharma-Cold-Chain-dwh-bi-pipeline. `main` is the reviewed integration branch. Active work belongs on a milestone branch, beginning with `milestone/1-sdi`. See [the branch workflow](docs/branch_workflow.md) for names and merge steps.
 
-```powershell
-git remote add origin https://github.com/ACCOUNT/REPOSITORY.git
-git push -u origin main
-```
-
-Put the profile URL in the text file required by the instructor. Verify that the GitHub page displays the real group members, report, Excel submission, demo link, code, and oversampled folder before submitting.
+Each milestone has a `handout.md` for its current checkpoint and a `log.md` for dated progress. Update both while work proceeds. The GitHub profile link required by the instructor is in `github-profile-link.txt`. Replace the group-member placeholders above before submission.

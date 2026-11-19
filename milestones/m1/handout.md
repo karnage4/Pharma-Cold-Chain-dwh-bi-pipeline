@@ -1,6 +1,6 @@
 ﻿# Milestone 1 SDI Data Warehouse Handout
 
-Updated 19 November 2026. This is the working handout for the Sales and Demand Intelligence data warehouse. It records the current checkpoint and should be updated as implementation, review, and demo evidence become available.
+Updated 19 November 2026. This is the working handout for the Sales and Demand Intelligence data warehouse. It records the current checkpoint and should be updated as implementation, review, and demo evidence become available. Dated activity belongs in `log.md`.
 
 ## Scope and acceptance
 
@@ -14,7 +14,7 @@ Implement the SDI DWH described in the project plan, including automated ingesti
 | Seven supplied CSVs | Technical profile completed | `src/profile_sources.py`, `docs/source_profile.json`, `docs/source_data_dictionary.md` |
 | Excel foundation | In progress with project owner | Review when the workbook is ready; do not assume its final mappings |
 | Ingestion contract | Documented; implementation pending | `docs/ingestion_contract.md` |
-| GitHub repository | Initial scaffold pushed to `main` | `https://github.com/karnage4/Pharma-Cold-Chain-dwh-bi-pipeline`, commit `fad6d12` |
+| GitHub repository | Initial scaffold pushed; milestone branch setup in progress | `https://github.com/karnage4/Pharma-Cold-Chain-dwh-bi-pipeline`, commit `fad6d12` |
 | Ingestion, Airflow, PostgreSQL | Not implemented in this workspace | Build from the worklist |
 | SDI dimensions and facts | Not started in this workspace | Finalize mapping after workbook review |
 | Generator and two refresh runs | Not started in this workspace | Produce versioned generated batches and manifests |

@@ -1,6 +1,6 @@
 # Milestone Worklist
 
-Updated 19 November 2026. This list is for work that can move forward while the Milestone 1 Excel foundation is being prepared. The Milestone 1 handout is at `milestones/m1/handout.md`. At each later milestone or checkpoint, create or update that milestone's own `handout.md` with scope, decisions, evidence, status, and next actions.
+Updated 19 November 2026. This list is for work that can move forward while the Milestone 1 Excel foundation is being prepared. The Milestone 1 handout is at `milestones/m1/handout.md`. At each later milestone or checkpoint, update that milestone's `handout.md` with scope, decisions, evidence, status, and next actions, and record dated work in its `log.md`.
 
 ## Work we can do now without the Excel file
 
@@ -39,4 +39,4 @@ The main project specification separately asks for a 1–2 page PDF on data-gene
 
 ## Handout convention
 
-Use `milestones/m1/handout.md` for this milestone. When Phase 2, Phase 3, or the bonus constellation begins, add `milestones/m2/handout.md`, `milestones/m3/handout.md`, or `milestones/bonus/handout.md`. Update a handout whenever a checkpoint is reached: what is done, how it was verified, remaining work, decisions, and exact evidence links. Keep unchecked items unchecked until verified.
+Use `milestones/m1/handout.md` and `milestones/m1/log.md` for this milestone. Milestones 2 and 3 already have matching handout and log files. Create `milestones/bonus/` when bonus work begins. Update a handout whenever a checkpoint is reached: what is done, how it was verified, remaining work, decisions, and exact evidence links. Keep unchecked items unchecked until verified.

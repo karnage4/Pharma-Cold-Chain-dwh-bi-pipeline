@@ -1,0 +1,73 @@
+services:
+  postgres:
+    image: postgres:15
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-pharma_dwh}
+      POSTGRES_USER: ${POSTGRES_USER:-pharma}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pharma_pass}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  ingestion-api:
+    image: python:3.11-slim
+    working_dir: /app/src
+    command: >
+      bash -c "pip install --no-cache-dir fastapi uvicorn sqlalchemy psycopg2-binary pydantic &&
+      uvicorn ingestion_api:app --host 0.0.0.0 --port 8000"
+    depends_on:
+      - postgres
+    env_file:
+      - .env
+    environment:
+      PYTHONPATH: /app/src
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      INGESTION_INCOMING_DIR: /app/incoming
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./src:/app/src
+      - ./incoming:/app/incoming
+
+  airflow:
+    image: apache/airflow:2.9.3
+    command: standalone
+    depends_on:
+      - postgres
+      - ingestion-api
+    env_file:
+      - .env
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      _PIP_ADDITIONAL_REQUIREMENTS: "duckdb requests openpyxl"
+      PYTHONPATH: /opt/airflow/src
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      PROJECT_DIR: /opt/airflow
+      INGESTION_INCOMING_DIR: /opt/airflow/incoming
+      SOURCE_DIR: /opt/airflow/Pharma.Supply.Chain.Dataset
+      OVERSAMPLED_DIR: /opt/airflow/oversampled
+      API_URL: http://ingestion-api:8000
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./src:/opt/airflow/src
+      - ./sql:/opt/airflow/sql
+      - ./incoming:/opt/airflow/incoming
+      - ./oversampled:/opt/airflow/oversampled
+      - ./Pharma.Supply.Chain.Dataset:/opt/airflow/Pharma.Supply.Chain.Dataset
+      - ./data:/opt/airflow/data
+      - ./warehouse:/opt/airflow/warehouse
+
+  grafana:
+    image: grafana/grafana:10.4.2
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:

@@ -1,0 +1,89 @@
+from sqlalchemy import create_engine, text
+from proj_config import PG_URL
+
+engine = create_engine(PG_URL)
+
+DDL = """
+CREATE SCHEMA IF NOT EXISTS raw;
+CREATE SCHEMA IF NOT EXISTS staging;
+CREATE SCHEMA IF NOT EXISTS ops;
+
+CREATE TABLE IF NOT EXISTS ops.batch_run (
+    batch_id SERIAL PRIMARY KEY,
+    source_name TEXT NOT NULL,
+    file_path TEXT NOT NULL,
+    sheet_name TEXT,
+    sha256 TEXT NOT NULL,
+    size_bytes BIGINT NOT NULL,
+    detected_at_utc TIMESTAMP NOT NULL,
+    started_at_utc TIMESTAMP,
+    ended_at_utc TIMESTAMP,
+    status TEXT NOT NULL,
+    input_rows INT DEFAULT 0,
+    accepted_rows INT DEFAULT 0,
+    rejected_rows INT DEFAULT 0,
+    source_watermark TEXT,
+    mart_refresh_sec NUMERIC,
+    error_msg TEXT,
+    UNIQUE (source_name, sha256)
+);
+
+CREATE TABLE IF NOT EXISTS ops.batch_state_history (
+    id SERIAL PRIMARY KEY,
+    batch_id INT REFERENCES ops.batch_run(batch_id),
+    status TEXT NOT NULL,
+    changed_at_utc TIMESTAMP DEFAULT (now() AT TIME ZONE 'utc'),
+    note TEXT
+);
+
+CREATE TABLE IF NOT EXISTS ops.rejected_rows (
+    id SERIAL PRIMARY KEY,
+    batch_id INT REFERENCES ops.batch_run(batch_id),
+    source_name TEXT,
+    row_number INT,
+    reason TEXT,
+    raw_payload TEXT,
+    logged_at_utc TIMESTAMP DEFAULT (now() AT TIME ZONE 'utc')
+);
+
+CREATE TABLE IF NOT EXISTS ops.storage_log (
+    id SERIAL PRIMARY KEY,
+    logged_at_utc TIMESTAMP DEFAULT (now() AT TIME ZONE 'utc'),
+    table_name TEXT,
+    row_count BIGINT,
+    size_mb NUMERIC
+);
+
+CREATE TABLE IF NOT EXISTS ops.query_log (
+    id SERIAL PRIMARY KEY,
+    logged_at_utc TIMESTAMP DEFAULT (now() AT TIME ZONE 'utc'),
+    query_name TEXT,
+    variant TEXT,
+    exec_ms NUMERIC,
+    row_count INT,
+    status TEXT,
+    error_msg TEXT
+);
+"""
+
+def init_db():
+    with engine.begin() as c:
+        for stmt in DDL.split(";"):
+            if stmt.strip():
+                c.execute(text(stmt))
+
+def transition_batch(batch_id: int, status: str, note: str = None, **fields):
+    sets = ["status = :status"]
+    params = {"batch_id": batch_id, "status": status, "note": note}
+    for k, v in fields.items():
+        sets.append(f"{k} = :{k}")
+        params[k] = v
+    with engine.begin() as c:
+        c.execute(
+            text(f"UPDATE ops.batch_run SET {', '.join(sets)} WHERE batch_id = :batch_id"),
+            params,
+        )
+        c.execute(
+            text("INSERT INTO ops.batch_state_history(batch_id, status, note) VALUES (:batch_id, :status, :note)"),
+            params,
+        )

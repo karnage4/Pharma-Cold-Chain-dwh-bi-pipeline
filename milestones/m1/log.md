@@ -8,3 +8,10 @@ Record each meaningful change with date, branch or commit, result, verification,
 | 19 Nov 2026 | Profiled seven CSV files | 934,448 rows and 272 fields; zero duplicate source keys; generated dictionary and JSON profile | Build environment and pipeline |
 | 19 Nov 2026 | Initialized and published GitHub repository | `main` pushed to `origin/main`; checkpoint commit `dfd3a4a` | Add milestone tracking |
 | 19 Nov 2026 | Set up milestone branches and tracking | `main` commit `14168f0` includes handouts/logs; three milestone branches pushed; active branch `milestone/1-sdi` | Build environment, API/watcher, and staging |
+
+### 2026-11-20 — Infrastructure, Ingestion, Oversampling & Monitoring Complete
+- Deployed 4-container Docker Compose stack (`postgres:15`, `ingestion-api` FastAPI, `airflow:2.9.3`, `grafana:10.4.2`).
+- Implemented SHA-256 idempotent batch registration (`POST /ingestion/batches`) with path-traversal validation and `ops.batch_run` / `ops.batch_state_history` audit logging.
+- Loaded baseline Phase 1 datasets (`63` master rows, `500,000` pharmacy sales rows, `27,216` hospital demand rows) into PostgreSQL `raw` schema.
+- Executed two end-to-end Airflow DAG runs (`phase1_sdi_pipeline`, `run_001` & `run_002`), generating 14 oversampled batch files in `oversampled/` and ingesting all 17 total batches at a 100% success rate (`520,000` total sales rows / `291.14 MB`)[cite: 9, 10, 12].
+- Built Grafana Data Engineering Dashboard monitoring batch ingestion row counts/durations, 100% batch success rate, and PostgreSQL storage footprint.

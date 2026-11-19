@@ -1,4 +1,4 @@
-# Milestone 1 SDI Data Warehouse Handout
+﻿# Milestone 1 SDI Data Warehouse Handout
 
 Updated 19 November 2026. This is the working handout for the Sales and Demand Intelligence data warehouse. It records the current checkpoint and should be updated as implementation, review, and demo evidence become available.
 
@@ -14,6 +14,7 @@ Implement the SDI DWH described in the project plan, including automated ingesti
 | Seven supplied CSVs | Technical profile completed | `src/profile_sources.py`, `docs/source_profile.json`, `docs/source_data_dictionary.md` |
 | Excel foundation | In progress with project owner | Review when the workbook is ready; do not assume its final mappings |
 | Ingestion contract | Documented; implementation pending | `docs/ingestion_contract.md` |
+| GitHub repository | Initial scaffold pushed to `main` | `https://github.com/karnage4/Pharma-Cold-Chain-dwh-bi-pipeline`, commit `fad6d12` |
 | Ingestion, Airflow, PostgreSQL | Not implemented in this workspace | Build from the worklist |
 | SDI dimensions and facts | Not started in this workspace | Finalize mapping after workbook review |
 | Generator and two refresh runs | Not started in this workspace | Produce versioned generated batches and manifests |
@@ -45,7 +46,7 @@ Implement the SDI DWH described in the project plan, including automated ingesti
 - [ ] `Milestone.1.SDI.DWH.Video` (five minutes maximum) explaining the work.
 - [ ] All project code in GitHub, including modular Airflow DAGs.
 - [ ] Oversampled data folder and data dictionary.
-- [ ] Generation-methodology and statistics PDF requested by the main project plan (1–2 pages), pending confirmation whether it may be combined with the milestone report.
+- [ ] Generation-methodology and statistics PDF requested by the main project plan (1â€“2 pages), pending confirmation whether it may be combined with the milestone report.
 - [ ] Baseline plus two appended refresh runs with changed DWH and BI values and preserved historical data.
 
 ## Checkpoint log
@@ -54,6 +55,7 @@ Implement the SDI DWH described in the project plan, including automated ingesti
 |---|---|---|---|
 | 18 Nov 2026 | Requirements and source review | Instructions read; source row counts and grains checked | Environment, ingestion, generator, mart, dashboards, report, demo |
 | 19 Nov 2026 | Source dictionary and ingestion design | Full scan of 934,448 source rows; all seven source keys have zero duplicates; generated JSON and Markdown dictionary | Environment, API/watcher, staging, Airflow, generator, mart, dashboards |
+| 19 Nov 2026 | GitHub repository created | Initial commit `fad6d12` pushed to `origin/main`; large supplied dataset ignored | Group member details, environment, pipeline, and submission artifacts |
 
 ## Next actions
 

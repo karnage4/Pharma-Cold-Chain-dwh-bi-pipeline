@@ -1,0 +1,36 @@
+# Supplied source package (large local input, not project-generated code)
+Pharma.Supply.Chain.Dataset/
+
+# Local ingestion and database state
+incoming/
+data/raw/
+data/staging/
+data/postgres/
+data/airflow/
+*.duckdb
+*.duckdb.wal
+
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python and editor artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.idea/
+.vscode/
+
+# OS and temporary files
+.DS_Store
+Thumbs.db
+*.tmp
+~$*
+
+# Video render intermediates
+*.part

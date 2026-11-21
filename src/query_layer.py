@@ -6,132 +6,168 @@ from proj_config import BASE, DUCKDB_PATH
 from proj_db import engine, init_db
 
 OPT_SQL = """
-CREATE OR REPLACE TABLE agg_sales_region_month AS
-SELECT d.year, d.month_number, l.region, j.sales_channel,
-       sum(f.net_sales_amount) AS net_sales,
+CREATE OR REPLACE TABLE agg_sales_region_channel_rx AS
+SELECT d.year, d.quarter, d.month_number, l.region, j.sales_channel, m.prescription_class,
+       sum(f.net_sales_amount_usd) AS net_sales,
+       sum(f.gross_margin_usd) AS gross_margin,
+       sum(f.cost_of_goods_sold_usd) AS cogs,
        sum(f.quantity_sold_packs) AS packs_sold,
-       sum(f.cost_of_goods_sold) AS cogs,
-       sum(f.returned_quantity_packs) AS returned_packs
+       sum(f.returned_quantity_packs) AS returned_packs,
+       count(DISTINCT f.sales_transaction_id) AS distinct_txns
 FROM fact_pharmacy_sales f
 JOIN dim_date d ON d.date_key = f.sales_date_key
-JOIN dim_location l ON l.location_key = f.pharmacy_location_key
+JOIN dim_location l ON l.location_key = f.location_key
 JOIN dim_sales_junk j ON j.sales_junk_key = f.sales_junk_key
-GROUP BY 1, 2, 3, 4;
+JOIN dim_medicine m ON m.medicine_key = f.medicine_key
+GROUP BY 1, 2, 3, 4, 5, 6;
 
 CREATE OR REPLACE TABLE agg_medicine_month AS
 SELECT f.medicine_key, d.year, d.month_number,
-       sum(f.net_sales_amount) AS net_sales,
+       sum(f.net_sales_amount_usd) AS net_sales,
        sum(f.quantity_sold_packs) AS packs_sold
 FROM fact_pharmacy_sales f
 JOIN dim_date d ON d.date_key = f.sales_date_key
 GROUP BY 1, 2, 3;
 
-CREATE OR REPLACE TABLE agg_demand_category_quarter AS
-SELECT d.year, d.quarter, m.disease_category,
+CREATE OR REPLACE TABLE agg_coldchain_hospital_season AS
+SELECT d.year, d.season, hd.trauma_level, hd.hospital_name, m.therapeutic_class,
+       sum(f.stockout_days) AS stockout_days,
+       sum(f.unfulfilled_demand_packs) AS unfulfilled_packs,
+       sum(f.consumed_quantity_packs) AS consumed_packs,
        sum(f.forecast_demand_packs) AS forecast_packs,
-       sum(f.consumed_quantity_packs) AS consumed_packs
+       sum(abs(f.forecast_demand_packs - f.consumed_quantity_packs)) AS abs_forecast_err,
+       sum(f.wastage_quantity_packs) AS wastage_packs
 FROM fact_hospital_demand f
-JOIN dim_date d ON d.date_key = f.month_date_key
+JOIN dim_date d ON d.date_key = f.demand_month_date_key
+JOIN dim_hospital hd ON hd.hospital_key = f.hospital_key
 JOIN dim_medicine m ON m.medicine_key = f.medicine_key
-GROUP BY 1, 2, 3;
+WHERE m.cold_chain_flag = 'Y'
+GROUP BY 1, 2, 3, 4, 5;
 
 CREATE INDEX IF NOT EXISTS idx_sales_date ON fact_pharmacy_sales(sales_date_key);
 CREATE INDEX IF NOT EXISTS idx_sales_medicine ON fact_pharmacy_sales(medicine_key);
-CREATE INDEX IF NOT EXISTS idx_demand_month ON fact_hospital_demand(month_date_key)
+CREATE INDEX IF NOT EXISTS idx_sales_txn ON fact_pharmacy_sales(sales_transaction_id);
+CREATE INDEX IF NOT EXISTS idx_demand_month ON fact_hospital_demand(demand_month_date_key);
+CREATE INDEX IF NOT EXISTS idx_demand_medicine ON fact_hospital_demand(medicine_key)
 """
 
+# Query 3 from Star Schema sheet: Cross-fact Unconstrained Demand + Retail Near-Expiry, Store Delivery OTIF & Shelf Dwell Time
 Q3_RAW = """
-WITH dem AS (
-    SELECT l.city, l.state_code, m.med_name, d.month_number,
-           sum(f.unfulfilled_demand_packs) AS unfulfilled
-    FROM fact_hospital_demand f
-    JOIN dim_location l ON l.location_key = f.hospital_location_key
-    JOIN dim_medicine m ON m.medicine_key = f.medicine_key
-    JOIN dim_date d ON d.date_key = f.month_date_key
-    WHERE d.year = 2025
-    GROUP BY 1, 2, 3, 4
-),
-sal AS (
-    SELECT l.city, l.state_code, m.med_name, d.month_number,
-           sum(f.quantity_sold_packs) AS packs_sold,
-           sum(f.net_sales_amount) AS net_sales
+WITH retail AS (
+    SELECT l.city, d.year, d.month_number, m.med_name, m.cold_chain_flag, m.shelf_life_months,
+           sum(f.quantity_sold_packs) AS retail_packs_sold,
+           sum(CASE WHEN j.expiry_band_at_sale = '<90 Days (Critical)' THEN f.quantity_sold_packs ELSE 0 END) AS critical_expiry_packs,
+           round(avg(CASE WHEN dd.full_date IS NOT NULL THEN datediff('day', dd.full_date, d.full_date) END), 1) AS avg_shelf_dwell_days,
+           count(DISTINCT CASE WHEN f.delivery_date_key IS NOT NULL THEN CAST(f.pharmacy_key AS VARCHAR) || '-' || CAST(f.delivery_date_key AS VARCHAR) END) AS total_deliveries,
+           count(DISTINCT CASE WHEN f.delivery_date_key IS NOT NULL AND j.delivery_otif_flag = 'Y' THEN CAST(f.pharmacy_key AS VARCHAR) || '-' || CAST(f.delivery_date_key AS VARCHAR) END) AS otif_deliveries
     FROM fact_pharmacy_sales f
-    JOIN dim_location l ON l.location_key = f.pharmacy_location_key
+    JOIN dim_location l ON l.location_key = f.location_key
     JOIN dim_medicine m ON m.medicine_key = f.medicine_key
     JOIN dim_date d ON d.date_key = f.sales_date_key
-    WHERE d.year = 2025
+    LEFT JOIN dim_date dd ON dd.date_key = f.delivery_date_key
+    JOIN dim_sales_junk j ON j.sales_junk_key = f.sales_junk_key
+    WHERE l.city IN ('New York', 'Los Angeles', 'Chicago') AND d.year = 2025
+    GROUP BY 1, 2, 3, 4, 5, 6
+),
+hosp AS (
+    SELECT l.city, d.year, d.month_number, m.med_name,
+           sum(f.consumed_quantity_packs) AS hospital_consumed_packs,
+           sum(f.unfulfilled_demand_packs) AS hospital_unfulfilled_packs,
+           sum(f.wastage_quantity_packs) AS hospital_wastage_packs
+    FROM fact_hospital_demand f
+    JOIN dim_location l ON l.location_key = f.location_key
+    JOIN dim_medicine m ON m.medicine_key = f.medicine_key
+    JOIN dim_date d ON d.date_key = f.demand_month_date_key
+    WHERE l.city IN ('New York', 'Los Angeles', 'Chicago') AND d.year = 2025
     GROUP BY 1, 2, 3, 4
 )
-SELECT dem.city, dem.state_code, dem.med_name,
-       sum(dem.unfulfilled) AS unfulfilled_packs,
-       sum(sal.packs_sold) AS store_packs_sold,
-       round(sum(sal.net_sales), 2) AS store_net_sales
-FROM dem
-LEFT JOIN sal
-  ON sal.city = dem.city
- AND sal.state_code = dem.state_code
- AND sal.med_name = dem.med_name
- AND sal.month_number = dem.month_number
-GROUP BY 1, 2, 3
-ORDER BY unfulfilled_packs DESC
-LIMIT 20
+SELECT coalesce(r.city, h.city) AS city,
+       coalesce(r.year, h.year) AS year,
+       coalesce(r.month_number, h.month_number) AS month_number,
+       coalesce(r.med_name, h.med_name) AS med_name,
+       coalesce(r.retail_packs_sold, 0) + coalesce(h.hospital_consumed_packs, 0) + coalesce(h.hospital_unfulfilled_packs, 0) AS unconstrained_demand_packs,
+       coalesce(r.critical_expiry_packs, 0) AS critical_expiry_retail_packs,
+       r.avg_shelf_dwell_days,
+       round(100.0 * r.otif_deliveries / nullif(r.total_deliveries, 0), 1) AS store_delivery_otif_pct,
+       coalesce(h.hospital_wastage_packs, 0) AS hospital_wastage_packs
+FROM retail r
+FULL OUTER JOIN hosp h
+  ON r.city = h.city AND r.year = h.year AND r.month_number = h.month_number AND r.med_name = h.med_name
+ORDER BY unconstrained_demand_packs DESC
+LIMIT 25
 """
 
 QUERIES = [
+    # Query 1 from Star Schema sheet: Monthly NSV, Gross Margin %, ATV, Return Rate % by Channel, Rx/OTC, Region, Quarter
     (
-        "q1_region_channel_sales_2025",
+        "q1_nsv_margin_atv_return_by_channel_rx",
         """
-        SELECT d.month_number, l.region, j.sales_channel,
-               round(sum(f.net_sales_amount), 2) AS net_sales,
-               sum(f.quantity_sold_packs) AS packs_sold
+        SELECT d.quarter, d.month_number, l.region, j.sales_channel, m.prescription_class,
+               round(sum(f.net_sales_amount_usd), 2) AS nsv_usd,
+               round(100.0 * sum(f.gross_margin_usd) / nullif(sum(f.net_sales_amount_usd), 0), 1) AS gross_margin_pct,
+               round(sum(f.net_sales_amount_usd) / nullif(count(DISTINCT f.sales_transaction_id), 0), 2) AS atv_usd,
+               round(100.0 * sum(f.returned_quantity_packs) / nullif(sum(f.quantity_sold_packs), 0), 2) AS return_rate_pct
         FROM fact_pharmacy_sales f
         JOIN dim_date d ON d.date_key = f.sales_date_key
-        JOIN dim_location l ON l.location_key = f.pharmacy_location_key
+        JOIN dim_location l ON l.location_key = f.location_key
         JOIN dim_sales_junk j ON j.sales_junk_key = f.sales_junk_key
-        WHERE d.year = 2025
-        GROUP BY 1, 2, 3
-        ORDER BY 2, 1, 3
-        """,
-        """
-        SELECT month_number, region, sales_channel,
-               round(sum(net_sales), 2) AS net_sales,
-               sum(packs_sold) AS packs_sold
-        FROM agg_sales_region_month
-        WHERE year = 2025
-        GROUP BY 1, 2, 3
-        ORDER BY 2, 1, 3
-        """,
-    ),
-    (
-        "q2_forecast_vs_actual_by_category",
-        """
-        SELECT d.year, d.quarter, m.disease_category,
-               sum(f.forecast_demand_packs) AS forecast_packs,
-               sum(f.consumed_quantity_packs) AS consumed_packs,
-               round(100.0 * sum(f.consumed_quantity_packs) / nullif(sum(f.forecast_demand_packs), 0), 1) AS actual_to_forecast_pct
-        FROM fact_hospital_demand f
-        JOIN dim_date d ON d.date_key = f.month_date_key
         JOIN dim_medicine m ON m.medicine_key = f.medicine_key
-        WHERE d.year IN (2024, 2025)
-        GROUP BY 1, 2, 3
-        ORDER BY 1, 2, 3
+        WHERE d.year = 2025
+        GROUP BY 1, 2, 3, 4, 5
+        ORDER BY 3, 1, 2, 4
         """,
         """
-        SELECT year, quarter, disease_category,
-               sum(forecast_packs) AS forecast_packs,
-               sum(consumed_packs) AS consumed_packs,
-               round(100.0 * sum(consumed_packs) / nullif(sum(forecast_packs), 0), 1) AS actual_to_forecast_pct
-        FROM agg_demand_category_quarter
-        WHERE year IN (2024, 2025)
-        GROUP BY 1, 2, 3
-        ORDER BY 1, 2, 3
+        SELECT quarter, month_number, region, sales_channel, prescription_class,
+               round(sum(net_sales), 2) AS nsv_usd,
+               round(100.0 * sum(gross_margin) / nullif(sum(net_sales), 0), 1) AS gross_margin_pct,
+               round(sum(net_sales) / nullif(sum(distinct_txns), 0), 2) AS atv_usd,
+               round(100.0 * sum(returned_packs) / nullif(sum(packs_sold), 0), 2) AS return_rate_pct
+        FROM agg_sales_region_channel_rx
+        WHERE year = 2025
+        GROUP BY 1, 2, 3, 4, 5
+        ORDER BY 3, 1, 2, 4
         """,
     ),
-    ("q3_unfulfilled_demand_vs_store_sales_2025", Q3_RAW, None),
+    # Query 2 from Star Schema sheet: Cold-Chain Stockout Days, Unfulfilled Demand, WAPE & Wastage by Trauma Level & Season
+    (
+        "q2_coldchain_stockouts_wape_wastage",
+        """
+        SELECT d.season, hd.trauma_level, m.therapeutic_class, hd.hospital_name,
+               sum(f.stockout_days) AS stockout_days,
+               sum(f.unfulfilled_demand_packs) AS unfulfilled_packs,
+               sum(f.consumed_quantity_packs + f.unfulfilled_demand_packs) AS unconstrained_demand_packs,
+               round(100.0 * sum(abs(f.forecast_demand_packs - f.consumed_quantity_packs)) / nullif(sum(f.consumed_quantity_packs), 0), 1) AS wape_pct,
+               sum(f.wastage_quantity_packs) AS cold_chain_shrinkage_packs
+        FROM fact_hospital_demand f
+        JOIN dim_date d ON d.date_key = f.demand_month_date_key
+        JOIN dim_hospital hd ON hd.hospital_key = f.hospital_key
+        JOIN dim_medicine m ON m.medicine_key = f.medicine_key
+        WHERE m.cold_chain_flag = 'Y' AND d.year IN (2024, 2025)
+        GROUP BY 1, 2, 3, 4
+        ORDER BY stockout_days DESC, unfulfilled_packs DESC
+        LIMIT 25
+        """,
+        """
+        SELECT season, trauma_level, therapeutic_class, hospital_name,
+               sum(stockout_days) AS stockout_days,
+               sum(unfulfilled_packs) AS unfulfilled_packs,
+               sum(consumed_packs + unfulfilled_packs) AS unconstrained_demand_packs,
+               round(100.0 * sum(abs_forecast_err) / nullif(sum(consumed_packs), 0), 1) AS wape_pct,
+               sum(wastage_packs) AS cold_chain_shrinkage_packs
+        FROM agg_coldchain_hospital_season
+        WHERE year IN (2024, 2025)
+        GROUP BY 1, 2, 3, 4
+        ORDER BY stockout_days DESC, unfulfilled_packs DESC
+        LIMIT 25
+        """,
+    ),
+    # Query 3 from Star Schema sheet: Cross-Fact Unconstrained Demand + Near-Expiry + Store OTIF & Shelf Dwell Time
+    ("q3_unconstrained_demand_otif_dwell_top_cities", Q3_RAW, None),
+    # Query 4: Top 10 Products by Net Sales Value
     (
         "q4_top10_products_by_net_sales",
         """
-        SELECT m.med_name, round(sum(f.net_sales_amount), 2) AS net_sales
+        SELECT m.med_name, round(sum(f.net_sales_amount_usd), 2) AS net_sales
         FROM fact_pharmacy_sales f
         JOIN dim_medicine m ON m.medicine_key = f.medicine_key
         GROUP BY 1
@@ -147,11 +183,12 @@ QUERIES = [
         LIMIT 10
         """,
     ),
+    # Query 5: Margin & Return Rate by Standardized Channel
     (
         "q5_margin_and_return_rate_by_channel",
         """
         SELECT j.sales_channel,
-               round(100.0 * (sum(f.net_sales_amount) - sum(f.cost_of_goods_sold)) / nullif(sum(f.net_sales_amount), 0), 1) AS margin_pct,
+               round(100.0 * sum(f.gross_margin_usd) / nullif(sum(f.net_sales_amount_usd), 0), 1) AS margin_pct,
                round(100.0 * sum(f.returned_quantity_packs) / nullif(sum(f.quantity_sold_packs), 0), 2) AS return_rate_pct
         FROM fact_pharmacy_sales f
         JOIN dim_sales_junk j ON j.sales_junk_key = f.sales_junk_key
@@ -160,9 +197,9 @@ QUERIES = [
         """,
         """
         SELECT sales_channel,
-               round(100.0 * (sum(net_sales) - sum(cogs)) / nullif(sum(net_sales), 0), 1) AS margin_pct,
+               round(100.0 * sum(gross_margin) / nullif(sum(net_sales), 0), 1) AS margin_pct,
                round(100.0 * sum(returned_packs) / nullif(sum(packs_sold), 0), 2) AS return_rate_pct
-        FROM agg_sales_region_month
+        FROM agg_sales_region_channel_rx
         GROUP BY 1
         ORDER BY 1
         """,
@@ -190,7 +227,7 @@ def timed(con, name: str, variant: str, sql: str):
         status, err = "ERROR", str(e)[:300]
     ms = round((time.time() - start) * 1000, 2)
     log_query(name, variant, ms, rows, status, err)
-    print(f"[{status}] {name:<42} {variant:<10} {ms:>8.2f} ms ({rows} rows)")
+    print(f"[{status}] {name:<48} {variant:<10} {ms:>8.2f} ms ({rows} rows)")
 
 
 def run(repeats: int = 3):
@@ -221,7 +258,7 @@ def run(repeats: int = 3):
             COPY (
                 SELECT f.*, d.year
                 FROM fact_hospital_demand f
-                JOIN dim_date d ON d.date_key = f.month_date_key
+                JOIN dim_date d ON d.date_key = f.demand_month_date_key
             )
             TO '{hosp_pq}' (FORMAT PARQUET, PARTITION_BY (year), OVERWRITE_OR_IGNORE true)
             """

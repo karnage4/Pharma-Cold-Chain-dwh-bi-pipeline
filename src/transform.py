@@ -30,26 +30,25 @@ FORMS = {
     "solution for injection": "INJ",
     "oral solution": "SOL",
 }
-SHORT_WORDS = {"Pharmacy": "Phcy", "Community": "Comm"}
-LIST_STATUS = {
-    "Formulary": "On approved list",
-    "Restricted": "Limited use",
-    "Non-formulary exception": "Special approval",
-}
 
 SALES_JUNK = [
-    "sales_channel",
     "customer_segment",
     "payer_type",
     "payment_method",
-    "promotion_code",
-    "rx_required",
-    "return_flag",
+    "promo_applied_flag",
+    "prescription_required_flag",
     "sale_status",
-    "online_delivery_status",
-    "expiry_band",
+    "expiry_band_at_sale",
+    "ecommerce_delivery_status",
+    "delivery_otif_flag",
+    "return_flag",
+    "sales_channel",
 ]
-DEMAND_JUNK = ["request_status", "list_status"]
+DEMAND_JUNK = [
+    "medication_request_status",
+    "formulary_status",
+    "stockout_occurred_flag",
+]
 LOC_COLS = ["city", "state_code", "state_name", "region", "country"]
 
 RAW_SCHEMA = "raw"
@@ -63,18 +62,19 @@ NEEDED = {
     "master": [
         "MedicineID", "InternalSKU", "GTIN14", "GenericName", "FictionalBrandName",
         "DiseaseCategory", "ICD10Category", "TherapeuticClass", "DosageForm", "Strength",
-        "RouteOfAdministration", "PackSize", "PrescriptionClass", "ControlledMedicineFlag",
-        "ColdChainFlag", "ProductStatus", "EffectiveFromDate", "_loaded_at_utc",
+        "RouteOfAdministration", "PackSize", "PrescriptionClass", "ColdChainFlag",
+        "ShelfLifeMonths", "WholesalePriceUSD", "RecommendedRetailPriceUSD",
+        "EffectiveFromDate", "_loaded_at_utc",
     ],
     "sales": [
         "SalesTransactionID", "SalesDate", "SalesChannel", "PharmacyID", "PharmacyGLN",
         "PharmacyName", "PharmacyType", "HospitalID", "PharmacyCity", "PharmacyState",
-        "CountryCode", "PharmacyDeliveryDate", "MedicineID", "CustomerSegment",
-        "PayerType", "PaymentMethod", "PromotionCode", "PrescriptionRequiredFlag",
-        "ReturnFlag", "SaleStatus", "EcommerceDeliveryStatus", "DaysToExpiryAtSale",
-        "PharmacyOrderID", "PharmacyDeliveryID", "PrescriptionID", "WarehouseLotID",
-        "ProductionBatchID", "QuantitySoldPacks", "NetSalesAmountUSD",
-        "DiscountAmountUSD", "CostOfGoodsSoldUSD", "ReturnedQuantityPacks", "_loaded_at_utc",
+        "CountryCode", "PharmacyDeliveryDate", "DeliveryOTIFFlag", "MedicineID",
+        "CustomerSegment", "PayerType", "PaymentMethod", "PromotionCode",
+        "PrescriptionRequiredFlag", "ReturnFlag", "SaleStatus", "EcommerceDeliveryStatus",
+        "DaysToExpiryAtSale", "QuantitySoldPacks", "GrossSalesAmountUSD",
+        "DiscountAmountUSD", "NetSalesAmountUSD", "CostOfGoodsSoldUSD",
+        "GrossMarginUSD", "ReturnedQuantityPacks", "_loaded_at_utc",
     ],
     "hospital": [
         "HospitalDemandRecordID", "HospitalID", "HospitalGLN", "HospitalName",
@@ -83,7 +83,7 @@ NEEDED = {
         "State", "CountryCode", "DemandMonth", "MedicineID",
         "MedicationRequestStatus", "FormularyStatus", "ForecastDemandPacks",
         "RequestedQuantityPacks", "ConsumedQuantityPacks", "UnfulfilledDemandPacks",
-        "ClosingStockPacks", "_loaded_at_utc",
+        "ClosingStockPacks", "StockoutDays", "WastageQuantityPacks", "_loaded_at_utc",
     ],
 }
 
@@ -92,7 +92,7 @@ def txt(s: pd.Series) -> pd.Series:
     return s.fillna("").astype(str).str.strip()
 
 
-def yn(s: pd.Series, yes: str, no: str) -> pd.Series:
+def yn(s: pd.Series, yes: str = "Y", no: str = "N") -> pd.Series:
     return txt(s).str.upper().isin(["Y", "YES", "TRUE", "1"]).map({True: yes, False: no})
 
 
@@ -117,7 +117,7 @@ def latest(df: pd.DataFrame, key: str) -> pd.DataFrame:
 
 
 def place(city: pd.Series, state: pd.Series, country: pd.Series) -> pd.DataFrame:
-    c = txt(country).replace({"US": "United States"})
+    c = txt(country).replace({"US": "United States", "": "United States"})
     st = txt(state).str.upper()
     return pd.DataFrame({
         "city": txt(city).str.title(),
@@ -132,136 +132,188 @@ def clean_master(raw: pd.DataFrame) -> pd.DataFrame:
     df = latest(raw, "MedicineID")
     form = txt(df["DosageForm"])
     code = form.str.lower().map(FORMS).fillna(form.str.upper().str[:3])
+    strength = txt(df["Strength"])
+    shelf_raw = num(df["ShelfLifeMonths"])
+    median_shelf = int(shelf_raw[shelf_raw > 0].median()) if (shelf_raw > 0).any() else 24
+    shelf = shelf_raw.where(shelf_raw > 0, median_shelf).astype("Int64")
+
+    brand = txt(df["FictionalBrandName"]).replace({"": "Generic / Unbranded"})
+    icd10 = txt(df["ICD10Category"]).str.upper().replace({"": "UNKNOWN"})
+    rx_class = txt(df["PrescriptionClass"]).replace({
+        "Rx": "Rx Only",
+        "Prescription": "Rx Only",
+        "OTC": "OTC",
+        "Over the counter": "OTC",
+    })
+
+    gtin = txt(df["GTIN14"]).str.replace(r"\.0$", "", regex=True).str.zfill(14)
+
     return pd.DataFrame({
-        "medicine_id": txt(df["MedicineID"]),
-        "internal_sku": txt(df["InternalSKU"]),
-        "gtin14": txt(df["GTIN14"]).str.zfill(14),
+        "medicine_id": txt(df["MedicineID"]).str.upper(),
+        "internal_sku": txt(df["InternalSKU"]).str.upper(),
+        "gtin14": gtin,
         "med_name": txt(df["GenericName"]).str.title(),
-        "brand_name": txt(df["FictionalBrandName"]),
+        "fictional_brand_name": brand,
         "disease_category": txt(df["DiseaseCategory"]).str.title(),
-        "icd10_category": txt(df["ICD10Category"]).str.upper(),
+        "icd10_category": icd10,
         "therapeutic_class": txt(df["TherapeuticClass"]).str.title(),
-        "dose_form_strength": code + " " + txt(df["Strength"]),
-        "route": txt(df["RouteOfAdministration"]),
+        "dosage_form": form.str.title(),
+        "strength": strength,
+        "dosage_strength_label": (code + " " + strength).str.strip(),
+        "route_of_administration": txt(df["RouteOfAdministration"]).str.title(),
         "pack_size": num(df["PackSize"]).astype("Int64"),
-        "prescription_class": txt(df["PrescriptionClass"]).replace({"OTC": "Over the counter"}),
-        "controlled_flag": yn(df["ControlledMedicineFlag"], "Controlled", "Not controlled"),
-        "cold_storage_flag": yn(df["ColdChainFlag"], "Keep cold", "Room temp"),
-        "product_status": txt(df["ProductStatus"]),
+        "prescription_class": rx_class,
+        "cold_chain_flag": yn(df["ColdChainFlag"], "Y", "N"),
+        "shelf_life_months": shelf,
+        "wholesale_price_usd": num(df["WholesalePriceUSD"]).round(2),
+        "recommended_sales_price_usd": num(df["RecommendedRetailPriceUSD"]).round(2),
         "effective_from": to_date(df["EffectiveFromDate"]),
     })
 
 
-def clean_sales(raw: pd.DataFrame) -> pd.DataFrame:
+def clean_sales(raw: pd.DataFrame, mdf: pd.DataFrame) -> pd.DataFrame:
     df = latest(raw, "SalesTransactionID")
+
+    # ExpiryBandAtSale per final Excel: <90 Days (Critical), 90-180 Days, >180 Days (Safe)
     days = num(df["DaysToExpiryAtSale"])
-    band = pd.Series("Over 365 days", index=df.index)
-    band[days < 180] = "Under 180 days"
-    band[(days >= 180) & (days <= 365)] = "180 to 365 days"
+    band = pd.Series(">180 Days (Safe)", index=df.index)
+    band[days < 90] = "<90 Days (Critical)"
+    band[(days >= 90) & (days <= 180)] = "90-180 Days"
     band[days.isna()] = "N/A"
 
-    promo = txt(df["PromotionCode"])
-    promo = promo.where(~promo.str.lower().isin(["", "none", "nan"]), "No promo")
+    promo_raw = txt(df["PromotionCode"])
+    promo_flag = (~promo_raw.str.lower().isin(["", "none", "nan"])).map({True: "Y", False: "N"})
 
-    name = txt(df["PharmacyName"])
-    for a, b in SHORT_WORDS.items():
-        name = name.str.replace(a, b, regex=False)
+    # Derive standardized 3-way SalesChannel per final Excel
+    raw_ch = txt(df["SalesChannel"]).str.lower()
+    raw_ptype = txt(df["PharmacyType"])
+    hosp_id = txt(df["HospitalID"])
+    channel = pd.Series("In-Store Retail", index=df.index)
+    channel[(raw_ptype.str.lower().str.contains("hospital")) | (hosp_id != "")] = "Hospital Dispensary"
+    channel[raw_ch.str.contains("ecom|online")] = "Online E-Commerce"
 
-    gln = txt(df["PharmacyGLN"]).replace({"": None}) if "PharmacyGLN" in df.columns else None
+    ecom_status = txt(df["EcommerceDeliveryStatus"]).replace({"": "N/A - In-Store"})
+    ecom_status = ecom_status.where(channel == "Online E-Commerce", "N/A - In-Store")
+
+    gln = txt(df["PharmacyGLN"]).str.zfill(13).replace({"0000000000000": "UNKNOWN"}) if "PharmacyGLN" in df.columns else "UNKNOWN"
+    otif = yn(df["DeliveryOTIFFlag"], "Y", "N") if "DeliveryOTIFFlag" in df.columns else "Y"
+
+    qty = num(df["QuantitySoldPacks"])
+    net_sales = num(df["NetSalesAmountUSD"]).round(2)
+    discount = num(df["DiscountAmountUSD"]).fillna(0).round(2)
+    cogs = num(df["CostOfGoodsSoldUSD"]).round(2)
+    gross_sales = num(df["GrossSalesAmountUSD"]).round(2) if "GrossSalesAmountUSD" in df.columns else (net_sales + discount).round(2)
+    gross_sales = gross_sales.fillna((net_sales + discount).round(2))
+    gross_margin = num(df["GrossMarginUSD"]).round(2) if "GrossMarginUSD" in df.columns else (net_sales - cogs).round(2)
+    gross_margin = gross_margin.fillna((net_sales - cogs).round(2))
+
+    price_map = mdf.set_index("medicine_id")[["wholesale_price_usd", "recommended_sales_price_usd"]]
+    med_ids = txt(df["MedicineID"]).str.upper()
 
     out = pd.DataFrame({
         "sales_id": txt(df["SalesTransactionID"]),
         "sales_date": to_date(df["SalesDate"]),
         "delivery_date": to_date(df["PharmacyDeliveryDate"]),
-        "medicine_id": txt(df["MedicineID"]),
-        "pharmacy_id": txt(df["PharmacyID"]),
+        "medicine_id": med_ids,
+        "pharmacy_id": txt(df["PharmacyID"]).str.upper(),
         "pharmacy_gln": gln,
-        "pharmacy_name": name,
-        "pharmacy_type": txt(df["PharmacyType"]).str.replace("Pharmacy", "", regex=False).str.strip(),
-        "hospital_id": txt(df["HospitalID"]).replace({"": "N/A"}),
-        "pharmacy_order_id": txt(df["PharmacyOrderID"]),
-        "pharmacy_delivery_id": txt(df["PharmacyDeliveryID"]),
-        "prescription_id": txt(df["PrescriptionID"]).replace({"": "N/A"}),
-        "warehouse_lot_id": txt(df["WarehouseLotID"]),
-        "production_batch_id": txt(df["ProductionBatchID"]),
-        "qty": num(df["QuantitySoldPacks"]),
-        "net_sales": num(df["NetSalesAmountUSD"]),
-        "discount": num(df["DiscountAmountUSD"]).fillna(0),
-        "cogs": num(df["CostOfGoodsSoldUSD"]),
+        "pharmacy_name": txt(df["PharmacyName"]).str.title(),
+        "pharmacy_type": raw_ptype.str.title(),
+        "qty": qty,
         "returned_qty": num(df["ReturnedQuantityPacks"]).fillna(0),
-        "sales_channel": txt(df["SalesChannel"]).replace({"Physical Pharmacy": "In store", "Ecommerce": "Online"}),
-        "customer_segment": txt(df["CustomerSegment"]).str.title(),
-        "payer_type": txt(df["PayerType"]),
-        "payment_method": txt(df["PaymentMethod"]),
-        "promotion_code": promo,
-        "rx_required": yn(df["PrescriptionRequiredFlag"], "Required", "Not required"),
-        "return_flag": yn(df["ReturnFlag"], "Returned", "Not returned"),
-        "sale_status": txt(df["SaleStatus"]),
-        "online_delivery_status": txt(df["EcommerceDeliveryStatus"]).replace({"": "N/A"}),
-        "expiry_band": band,
+        "gross_sales": gross_sales,
+        "discount": discount,
+        "net_sales": net_sales,
+        "cogs": cogs,
+        "gross_margin": gross_margin,
+        "wholesale_price_usd": med_ids.map(price_map["wholesale_price_usd"]).round(2),
+        "recommended_sales_price_usd": med_ids.map(price_map["recommended_sales_price_usd"]).round(2),
+        "customer_segment": txt(df["CustomerSegment"]).str.title().replace({"": "General Retail"}),
+        "payer_type": txt(df["PayerType"]).replace({"": "Self-Pay"}),
+        "payment_method": txt(df["PaymentMethod"]).replace({"": "Cash"}),
+        "promo_applied_flag": promo_flag,
+        "prescription_required_flag": yn(df["PrescriptionRequiredFlag"], "Y", "N"),
+        "sale_status": txt(df["SaleStatus"]).replace({"": "Completed"}),
+        "expiry_band_at_sale": band,
+        "ecommerce_delivery_status": ecom_status,
+        "delivery_otif_flag": otif,
+        "return_flag": yn(df["ReturnFlag"], "Y", "N"),
+        "sales_channel": channel,
     })
     return pd.concat([out, place(df["PharmacyCity"], df["PharmacyState"], df["CountryCode"])], axis=1)
 
 
 def clean_hospital(raw: pd.DataFrame) -> pd.DataFrame:
     df = latest(raw, "HospitalDemandRecordID")
-    beds = num(df["LicensedBeds"])
-    size = pd.Series("Medium", index=df.index)
-    size[beds < 400] = "Small"
-    size[beds > 700] = "Large"
+    beds = num(df["LicensedBeds"]).fillna(0).clip(lower=0).astype("Int64")
+    icu = num(df["ICUBeds"]).fillna(0).clip(lower=0).astype("Int64")
+    icu = pd.Series([min(i, b) for i, b in zip(icu, beds)], index=df.index, dtype="Int64")
 
-    status = txt(df["MedicationRequestStatus"]).replace({"": "N/A"})
-    gln = txt(df["HospitalGLN"]).replace({"": None}) if "HospitalGLN" in df.columns else None
+    stockout_days = num(df["StockoutDays"]).fillna(0).clip(lower=0, upper=31).astype("Int64") if "StockoutDays" in df.columns else pd.Series(0, index=df.index, dtype="Int64")
+    wastage = num(df["WastageQuantityPacks"]).fillna(0).clip(lower=0).astype("Int64") if "WastageQuantityPacks" in df.columns else pd.Series(0, index=df.index, dtype="Int64")
+    occ = num(df["AverageOccupancyRatePct"]).fillna(0).clip(lower=0, upper=100).round(2)
+
+    stockout_flag = (stockout_days > 0).map({True: "Y", False: "N"})
+    gln = txt(df["HospitalGLN"]).str.zfill(13).replace({"0000000000000": "UNKNOWN"}) if "HospitalGLN" in df.columns else "UNKNOWN"
+    formulary = txt(df["FormularyStatus"]).replace({
+        "Formulary": "On Formulary",
+        "Non-formulary exception": "Non-Formulary",
+        "Restricted": "On Formulary",
+    })
 
     out = pd.DataFrame({
         "record_id": txt(df["HospitalDemandRecordID"]),
-        "hospital_id": txt(df["HospitalID"]),
+        "hospital_id": txt(df["HospitalID"]).str.upper(),
         "hospital_gln": gln,
-        "hospital_name": txt(df["HospitalName"]),
-        "hospital_type": txt(df["HospitalType"]),
-        "hospital_pharmacy_id": txt(df["HospitalPharmacyID"]),
-        "trauma_level": txt(df["TraumaLevel"]).replace({"": "Not rated"}),
-        "licensed_beds": beds.astype("Int64"),
-        "bed_size_band": size,
-        "icu_beds": num(df["ICUBeds"]).astype("Int64"),
-        "occupancy_pct": num(df["AverageOccupancyRatePct"]).round(2),
-        "catchment_population": num(df["CatchmentPopulation"]).astype("Int64"),
+        "hospital_name": txt(df["HospitalName"]).str.title(),
+        "hospital_type": txt(df["HospitalType"]).str.title(),
+        "hospital_pharmacy_id": txt(df["HospitalPharmacyID"]).str.upper().replace({"": "NONE"}),
+        "licensed_beds": beds,
+        "icu_beds": icu,
+        "average_occupancy_rate_pct": occ,
+        "trauma_level": txt(df["TraumaLevel"]).replace({"": "Non-Trauma"}),
+        "catchment_population": num(df["CatchmentPopulation"]).fillna(0).astype("Int64"),
         "month_date": to_date(df["DemandMonth"]).dt.to_period("M").dt.to_timestamp(),
-        "medicine_id": txt(df["MedicineID"]),
-        "request_status": status,
-        "list_status": txt(df["FormularyStatus"]).replace(LIST_STATUS),
-        "forecast": num(df["ForecastDemandPacks"]),
-        "requested": num(df["RequestedQuantityPacks"]),
-        "consumed": num(df["ConsumedQuantityPacks"]),
+        "medicine_id": txt(df["MedicineID"]).str.upper(),
+        "medication_request_status": txt(df["MedicationRequestStatus"]).replace({"": "Completed"}),
+        "formulary_status": formulary,
+        "stockout_occurred_flag": stockout_flag,
+        "forecast": num(df["ForecastDemandPacks"]).fillna(0),
+        "requested": num(df["RequestedQuantityPacks"]).fillna(0),
+        "consumed": num(df["ConsumedQuantityPacks"]).fillna(0),
         "unfulfilled": num(df["UnfulfilledDemandPacks"]).fillna(0),
-        "closing_stock": num(df["ClosingStockPacks"]),
+        "closing_stock": num(df["ClosingStockPacks"]).fillna(0),
+        "stockout_days": stockout_days,
+        "wastage_quantity_packs": wastage,
+        "occupancy_rate_pct": occ,
     })
     return pd.concat([out, place(df["City"], df["State"], df["CountryCode"])], axis=1)
 
 
 DDL = """
 CREATE TABLE IF NOT EXISTS dim_date (
-    date_key INTEGER, full_date DATE, year SMALLINT, quarter VARCHAR,
-    month_number TINYINT, month_name VARCHAR, day TINYINT, day_name VARCHAR,
-    is_weekend VARCHAR, season VARCHAR
+    date_key INTEGER, full_date DATE, day_of_week VARCHAR, week_of_year TINYINT,
+    month_number TINYINT, month_name VARCHAR, quarter VARCHAR, year SMALLINT,
+    season VARCHAR
 );
 CREATE TABLE IF NOT EXISTS dim_medicine (
     medicine_key INTEGER, medicine_id VARCHAR, internal_sku VARCHAR, gtin14 VARCHAR,
-    med_name VARCHAR, brand_name VARCHAR, disease_category VARCHAR, icd10_category VARCHAR,
-    therapeutic_class VARCHAR, dose_form_strength VARCHAR, route VARCHAR, pack_size SMALLINT,
-    prescription_class VARCHAR, controlled_flag VARCHAR, cold_storage_flag VARCHAR,
-    product_status VARCHAR, effective_from DATE, effective_to DATE, is_current VARCHAR
+    med_name VARCHAR, fictional_brand_name VARCHAR, disease_category VARCHAR,
+    icd10_category VARCHAR, therapeutic_class VARCHAR, dosage_form VARCHAR,
+    strength VARCHAR, dosage_strength_label VARCHAR, route_of_administration VARCHAR,
+    pack_size SMALLINT, prescription_class VARCHAR, cold_chain_flag VARCHAR,
+    shelf_life_months SMALLINT, effective_from DATE, effective_to DATE, is_current VARCHAR
 );
 CREATE TABLE IF NOT EXISTS dim_pharmacy (
-    pharmacy_key INTEGER, pharmacy_id VARCHAR, pharmacy_gln VARCHAR, pharmacy_name VARCHAR,
-    pharmacy_type VARCHAR, hospital_id VARCHAR, effective_from DATE, effective_to DATE,
-    is_current VARCHAR
+    pharmacy_key INTEGER, pharmacy_id VARCHAR, pharmacy_gln VARCHAR,
+    pharmacy_name VARCHAR, pharmacy_type VARCHAR,
+    effective_from DATE, effective_to DATE, is_current VARCHAR
 );
 CREATE TABLE IF NOT EXISTS dim_hospital (
-    hospital_key INTEGER, hospital_id VARCHAR, hospital_gln VARCHAR, hospital_name VARCHAR,
-    hospital_type VARCHAR, hospital_pharmacy_id VARCHAR, trauma_level VARCHAR,
-    licensed_beds SMALLINT, bed_size_band VARCHAR, icu_beds SMALLINT,
-    occupancy_pct DECIMAL(5,2), catchment_population INTEGER,
+    hospital_key INTEGER, hospital_id VARCHAR, hospital_gln VARCHAR,
+    hospital_name VARCHAR, hospital_type VARCHAR, hospital_pharmacy_id VARCHAR,
+    licensed_beds SMALLINT, icu_beds SMALLINT, average_occupancy_rate_pct DECIMAL(5,2),
+    trauma_level VARCHAR, catchment_population INTEGER,
     effective_from DATE, effective_to DATE, is_current VARCHAR
 );
 CREATE TABLE IF NOT EXISTS dim_location (
@@ -269,29 +321,33 @@ CREATE TABLE IF NOT EXISTS dim_location (
     region VARCHAR, country VARCHAR
 );
 CREATE TABLE IF NOT EXISTS dim_sales_junk (
-    sales_junk_key INTEGER, sales_channel VARCHAR, customer_segment VARCHAR,
-    payer_type VARCHAR, payment_method VARCHAR, promotion_code VARCHAR,
-    rx_required VARCHAR, return_flag VARCHAR, sale_status VARCHAR,
-    online_delivery_status VARCHAR, expiry_band VARCHAR
+    sales_junk_key INTEGER, customer_segment VARCHAR, payer_type VARCHAR,
+    payment_method VARCHAR, promo_applied_flag VARCHAR, prescription_required_flag VARCHAR,
+    sale_status VARCHAR, expiry_band_at_sale VARCHAR, ecommerce_delivery_status VARCHAR,
+    delivery_otif_flag VARCHAR, return_flag VARCHAR, sales_channel VARCHAR
 );
 CREATE TABLE IF NOT EXISTS dim_demand_junk (
-    demand_junk_key INTEGER, request_status VARCHAR, list_status VARCHAR
+    demand_junk_key INTEGER, medication_request_status VARCHAR,
+    formulary_status VARCHAR, stockout_occurred_flag VARCHAR
 );
 CREATE TABLE IF NOT EXISTS fact_pharmacy_sales (
-    sales_key BIGINT, sales_date_key INTEGER, delivery_date_key INTEGER,
-    medicine_key INTEGER, pharmacy_key INTEGER, pharmacy_location_key INTEGER,
-    sales_junk_key INTEGER, sales_transaction_id VARCHAR, pharmacy_order_id VARCHAR,
-    pharmacy_delivery_id VARCHAR, prescription_id VARCHAR, warehouse_lot_id VARCHAR,
-    production_batch_id VARCHAR, quantity_sold_packs INTEGER,
-    net_sales_amount DECIMAL(12,2), discount_amount DECIMAL(12,2),
-    cost_of_goods_sold DECIMAL(12,2), returned_quantity_packs INTEGER
+    pharmacy_sales_key BIGINT, medicine_key INTEGER, pharmacy_key INTEGER,
+    location_key INTEGER, sales_date_key INTEGER, delivery_date_key INTEGER,
+    sales_junk_key INTEGER, sales_transaction_id VARCHAR,
+    quantity_sold_packs INTEGER, returned_quantity_packs INTEGER,
+    gross_sales_amount_usd DECIMAL(12,2), discount_amount_usd DECIMAL(12,2),
+    net_sales_amount_usd DECIMAL(12,2), cost_of_goods_sold_usd DECIMAL(12,2),
+    gross_margin_usd DECIMAL(12,2), wholesale_price_usd DECIMAL(10,2),
+    recommended_sales_price_usd DECIMAL(10,2)
 );
 CREATE TABLE IF NOT EXISTS fact_hospital_demand (
-    demand_key BIGINT, month_date_key INTEGER, hospital_key INTEGER,
-    hospital_location_key INTEGER, medicine_key INTEGER, demand_junk_key INTEGER,
+    demand_key BIGINT, hospital_key INTEGER, medicine_key INTEGER,
+    demand_month_date_key INTEGER, location_key INTEGER, demand_junk_key INTEGER,
     hospital_demand_record_id VARCHAR, forecast_demand_packs INTEGER,
     requested_quantity_packs INTEGER, consumed_quantity_packs INTEGER,
-    unfulfilled_demand_packs INTEGER, closing_stock_packs INTEGER
+    unfulfilled_demand_packs INTEGER, closing_stock_packs INTEGER,
+    stockout_days INTEGER, wastage_quantity_packs INTEGER,
+    occupancy_rate_pct DECIMAL(5,2)
 );
 CREATE OR REPLACE VIEW dim_sale_date AS SELECT * FROM dim_date;
 CREATE OR REPLACE VIEW dim_delivery_date AS SELECT * FROM dim_date;
@@ -303,14 +359,19 @@ CREATE OR REPLACE VIEW dim_hospital_location AS SELECT * FROM dim_location
 DATE_SQL = """
 DELETE FROM dim_date;
 INSERT INTO dim_date
-SELECT CAST(strftime(d, '%Y%m%d') AS INTEGER), d, year(d), 'Q' || quarter(d),
-       month(d), monthname(d), day(d), dayname(d),
-       CASE WHEN dayofweek(d) IN (0, 6) THEN 'Y' ELSE 'N' END,
+SELECT CAST(strftime(d, '%Y%m%d') AS INTEGER),
+       d,
+       dayname(d),
+       weekofyear(d),
+       month(d),
+       monthname(d),
+       'Q' || quarter(d),
+       year(d),
        CASE
-           WHEN month(d) IN (12, 1, 2) THEN 'Winter'
+           WHEN month(d) IN (12, 1, 2) THEN 'Winter/Flu'
            WHEN month(d) IN (3, 4, 5) THEN 'Spring'
            WHEN month(d) IN (6, 7, 8) THEN 'Summer'
-           ELSE 'Fall'
+           ELSE 'Autumn'
        END
 FROM (SELECT CAST(unnest(generate_series(DATE '2023-01-01', DATE '2025-12-31', INTERVAL 1 DAY)) AS DATE) AS d)
 """
@@ -322,14 +383,14 @@ def run_sql(con, script: str):
             con.execute(stmt)
 
 
-def scd_load(con, dim: str, key: str, nk: str, src: str, type1: list[str], type2: list[str]):
-    cols = [nk] + type1 + type2
+def scd_load(con, dim: str, key: str, nk: str, src: str, type0_1: list[str], type2: list[str]):
+    cols = [nk] + type0_1 + type2
     names = ", ".join(cols)
     picked = ", ".join(f"s.{c}" for c in cols)
     changed = " OR ".join(f"{dim}.{c} IS DISTINCT FROM s.{c}" for c in type2)
 
-    if type1:
-        sets = ", ".join(f"{c} = s.{c}" for c in type1)
+    if type0_1:
+        sets = ", ".join(f"{c} = s.{c}" for c in type0_1)
         con.execute(f"UPDATE {dim} SET {sets} FROM {src} s WHERE {dim}.{nk} = s.{nk}")
 
     con.execute(
@@ -410,19 +471,19 @@ def run(staging: dict[str, pd.DataFrame] | None = None):
     staging = staging or load_raw_tables()
 
     mdf = clean_master(staging["master"])
-    sdf = clean_sales(staging["sales"])
+    sdf = clean_sales(staging["sales"], mdf)
     hdf = clean_hospital(staging["hospital"])
 
     pharm = sdf.sort_values("sales_date").drop_duplicates("pharmacy_id", keep="last")[
-        ["pharmacy_id", "pharmacy_gln", "pharmacy_name", "pharmacy_type", "hospital_id"]
+        ["pharmacy_id", "pharmacy_gln", "pharmacy_name", "pharmacy_type"]
     ].copy()
     pharm["effective_from"] = pd.NaT
 
     hosp = hdf.sort_values("month_date").drop_duplicates("hospital_id", keep="last")[
         [
             "hospital_id", "hospital_gln", "hospital_name", "hospital_type",
-            "hospital_pharmacy_id", "trauma_level", "licensed_beds", "bed_size_band",
-            "icu_beds", "occupancy_pct", "catchment_population",
+            "hospital_pharmacy_id", "licensed_beds", "icu_beds",
+            "average_occupancy_rate_pct", "trauma_level", "catchment_population",
         ]
     ].copy()
     hosp["effective_from"] = pd.NaT
@@ -437,20 +498,28 @@ def run(staging: dict[str, pd.DataFrame] | None = None):
         for name, df in [("m", mdf), ("s", sdf), ("h", hdf), ("p", pharm), ("hp", hosp), ("loc", locs)]:
             con.register(name, df)
 
+        # SCD Type 2 attributes aligned to final DWH Excel workbook
         scd_load(
             con, "dim_medicine", "medicine_key", "medicine_id", "m",
-            ["internal_sku", "gtin14", "med_name", "brand_name", "icd10_category", "dose_form_strength", "route", "cold_storage_flag"],
-            ["disease_category", "therapeutic_class", "pack_size", "prescription_class", "controlled_flag", "product_status"],
+            [
+                "internal_sku", "gtin14", "med_name", "fictional_brand_name",
+                "icd10_category", "dosage_form", "strength", "dosage_strength_label",
+                "route_of_administration",
+            ],
+            [
+                "disease_category", "therapeutic_class", "pack_size",
+                "prescription_class", "cold_chain_flag", "shelf_life_months",
+            ],
         )
         scd_load(
             con, "dim_pharmacy", "pharmacy_key", "pharmacy_id", "p",
-            ["pharmacy_gln", "pharmacy_name", "hospital_id"],
+            ["pharmacy_gln", "pharmacy_name"],
             ["pharmacy_type"],
         )
         scd_load(
             con, "dim_hospital", "hospital_key", "hospital_id", "hp",
-            ["hospital_gln", "hospital_name", "hospital_pharmacy_id", "trauma_level", "licensed_beds", "bed_size_band", "icu_beds", "occupancy_pct", "catchment_population"],
-            ["hospital_type"],
+            ["hospital_gln", "hospital_name", "hospital_pharmacy_id", "average_occupancy_rate_pct", "catchment_population"],
+            ["hospital_type", "licensed_beds", "icu_beds", "trauma_level"],
         )
         add_combos(con, "dim_location", "location_key", "loc", LOC_COLS)
         add_combos(con, "dim_sales_junk", "sales_junk_key", "s", SALES_JUNK)
@@ -481,18 +550,20 @@ def run(staging: dict[str, pd.DataFrame] | None = None):
         log_validation("sales", len(sdf), s_valid)
         log_validation("hospital", len(hdf), h_valid)
 
-        # Incremental fact loads (idempotent by transaction/record ID)
+        # Incremental fact loads (idempotent by natural transaction/record ID)
         con.execute(
             f"""
             INSERT INTO fact_pharmacy_sales
-            SELECT (SELECT coalesce(max(sales_key), 0) FROM fact_pharmacy_sales) + row_number() OVER (ORDER BY s.sales_id),
+            SELECT (SELECT coalesce(max(pharmacy_sales_key), 0) FROM fact_pharmacy_sales) + row_number() OVER (ORDER BY s.sales_id),
+                   m.medicine_key, p.pharmacy_key, l.location_key,
                    CAST(strftime(s.sales_date, '%Y%m%d') AS INTEGER),
                    CASE WHEN s.delivery_date BETWEEN DATE '2023-01-01' AND DATE '2025-12-31'
                         THEN CAST(strftime(s.delivery_date, '%Y%m%d') AS INTEGER) END,
-                   m.medicine_key, p.pharmacy_key, l.location_key, j.sales_junk_key,
-                   s.sales_id, s.pharmacy_order_id, s.pharmacy_delivery_id,
-                   s.prescription_id, s.warehouse_lot_id, s.production_batch_id,
-                   s.qty, s.net_sales, s.discount, s.cogs, s.returned_qty
+                   j.sales_junk_key,
+                   s.sales_id,
+                   s.qty, s.returned_qty,
+                   s.gross_sales, s.discount, s.net_sales, s.cogs, s.gross_margin,
+                   s.wholesale_price_usd, s.recommended_sales_price_usd
             FROM s_ok s
             JOIN dim_medicine m ON m.medicine_id = s.medicine_id AND m.is_current = 'Y'
             JOIN dim_pharmacy p ON p.pharmacy_id = s.pharmacy_id AND p.is_current = 'Y'
@@ -506,9 +577,13 @@ def run(staging: dict[str, pd.DataFrame] | None = None):
             f"""
             INSERT INTO fact_hospital_demand
             SELECT (SELECT coalesce(max(demand_key), 0) FROM fact_hospital_demand) + row_number() OVER (ORDER BY h.record_id),
+                   hd.hospital_key, m.medicine_key,
                    CAST(strftime(h.month_date, '%Y%m%d') AS INTEGER),
-                   hd.hospital_key, l.location_key, m.medicine_key, j.demand_junk_key,
-                   h.record_id, h.forecast, h.requested, h.consumed, h.unfulfilled, h.closing_stock
+                   l.location_key, j.demand_junk_key,
+                   h.record_id,
+                   h.forecast, h.requested, h.consumed, h.unfulfilled,
+                   h.closing_stock, h.stockout_days, h.wastage_quantity_packs,
+                   h.occupancy_rate_pct
             FROM h_ok h
             JOIN dim_hospital hd ON hd.hospital_id = h.hospital_id AND hd.is_current = 'Y'
             JOIN dim_location l ON l.city = h.city AND l.state_code = h.state_code

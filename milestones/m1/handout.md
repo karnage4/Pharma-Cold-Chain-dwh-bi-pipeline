@@ -26,16 +26,16 @@ Current submission is Phase 1 Milestone 1 SDI DWH through the Analytical Query &
 
 ## Verified Warehouse & Observability Numbers (22 Nov 2026)
 
-- **DuckDB Star Schema (`src/check.py`)**:
-  - `dim_date`: `1,096` | `dim_medicine` (SCD2): `88` | `dim_pharmacy` (SCD2): `60` | `dim_hospital` (SCD2): `15` | `dim_location`: `18` | `dim_sales_junk`: `3,565` | `dim_demand_junk`: `6`
+- **DuckDB Star Schema (`src/check.py`, 100% aligned to final DWH Excel workbook)**:
+  - `dim_date`: `1,096` | `dim_medicine` (SCD2): `88` | `dim_pharmacy` (SCD2): `60` | `dim_hospital` (SCD2): `15` | `dim_location`: `18` | `dim_sales_junk`: `3,390` | `dim_demand_junk`: `4`
   - `fact_pharmacy_sales`: `550,000` (grew incrementally `500,000 -> 520,000 -> 550,000`, 0 duplicates)
   - `fact_hospital_demand`: `35,020` (grew incrementally `27,216 -> 28,216 -> 35,020`, 0 duplicates)
-- **Query Optimization (`ops.query_log`, 108 runs, 0% error rate)**:
-  - `q1_region_channel_sales_2025`: `9.99 ms -> 2.90 ms` (**3.4x faster**)
-  - `q2_forecast_vs_actual_by_category`: `4.58 ms -> 2.70 ms` (**1.7x faster**)
-  - `q3_unfulfilled_demand_vs_store_sales_2025` (cross-fact): `14.71 ms`
-  - `q4_top10_products_by_net_sales`: `4.42 ms -> 2.72 ms` (**1.6x faster**)
-  - `q5_margin_and_return_rate_by_channel`: `6.67 ms -> 2.83 ms` (**2.4x faster**)
+- **Query Optimization (`ops.query_log`, final Excel Star Schema queries, 0% error rate)**:
+  - `q1_nsv_margin_atv_return_by_channel_rx`: `39.87 ms -> 4.56 ms` (**8.7x faster**, 286 rows)
+  - `q2_coldchain_stockouts_wape_wastage`: `5.44 ms -> 3.52 ms` (**1.5x faster**, 25 rows)
+  - `q3_unconstrained_demand_otif_dwell_top_cities` (cross-fact): `27.71 ms` (25 rows)
+  - `q4_top10_products_by_net_sales`: `4.56 ms -> 2.59 ms` (**1.8x faster**, 10 rows)
+  - `q5_margin_and_return_rate_by_channel`: `5.24 ms -> 2.22 ms` (**2.4x faster**, 3 channels)
 
 ## Current design decision
 

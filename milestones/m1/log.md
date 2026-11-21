@@ -30,3 +30,11 @@ Record each meaningful change with date, branch or commit, result, verification,
 - Recorded required design, mapping, KPI, and query corrections in `docs/m1_excel_foundation_review.md`.
 - Rechecked `m1-instructions.txt` and project plan. Current Phase 1 Milestone 1 ends at queries and requires DE monitoring. Business BI and dashboard refreshing belong to Phase 1 Milestone 2. Corrected worklist, handout, guide, README, and branch terminology.
 - Added separate handout/log tracking for the later Phase 1 BI checkpoint. Next: agree/apply mapping corrections, generator/loader fixes, typed staging, dimensions/facts, and SQL.
+
+### 21 November 2026 Corrected Excel design copy
+
+- Created `outputs/m1-excel-corrected/Milestone.1.SDI.DWH.Excel.xlsx`; preserved `DWH_Template_Filled_KHR.xlsx` unchanged (original SHA-256 verified).
+- Kept seven sheet names and the template's visual conventions. Defined eight dimensions and two facts, including dimChannel, full SCD validity, source/batch lineage, and explicit load-time price and occupancy snapshots.
+- Corrected exact source mappings, PostgreSQL expressions, future date coverage, aggregation and natural-key rules, the three dimensional queries, and the embedded schema diagram. Removed unsupported competitor statistics and labeled illustrative business scenarios.
+- Saved-file checks: 116 mapping pairs match all specified fields; one schema image; no unexpected Excel formulas or error cells. Rendered and inspected every sheet's changed views and the exported diagram layout.
+- Excel design checkpoint is complete; warehouse SQL and runtime verification remain open.

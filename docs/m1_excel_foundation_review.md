@@ -4,6 +4,10 @@ Reviewed 21 November 2026. Input: `DWH_Template_Filled_KHR.xlsx`. The uploaded w
 
 Input SHA-256: `6FB66B7855418C6229FA91051726A3BD838A0AE54EADF6C0A3111DF3A1EA375A`.
 
+## Corrected copy
+
+The requested corrections were applied to `outputs/m1-excel-corrected/Milestone.1.SDI.DWH.Excel.xlsx` on 21 November 2026. The original workbook and the original-cell references below are preserved as review evidence. The copy contains eight dimensions, two facts, updated source transformations, three corrected query descriptions, and a matching schema image. Saved-file mapping checks and visual review were completed; SQL implementation is a later step.
+
 ## Overall assessment
 
 Use the workbook as the starting design after the corrections below. It defines the correct separation between a transactional sales fact and a monthly hospital-demand fact. Conformed medicine, date, and location dimensions, role-playing sale/delivery dates, two junk dimensions, and semi-additive closing stock are appropriate foundations.
@@ -109,4 +113,4 @@ The schema image calls this a fact constellation, which is technically reasonabl
 
 Milestone 1 is Phase 1 SDI DWH through the query layer, plus its data engineering observability and submission artifacts. Phase 1 Milestone 2 adds business BI and automated dashboard refresh. See `docs/milestone_scope.md` for the instruction wording and branch/folder naming distinction.
 
-Next: apply the agreed corrections to the mapping/design, fix the generator and loader, implement typed staging, dimensions and facts, execute the three corrected analytical queries, and capture ingestion/storage/query-monitoring evidence. The uploaded workbook has not been edited, so it remains a reviewed draft pending those corrections. Use the required Milestone.1.SDI.DWH.Excel label on the final submission copy.
+Next: apply the agreed corrections to the mapping/design, fix the generator and loader, implement typed staging, dimensions and facts, execute the three corrected analytical queries, and capture ingestion/storage/query-monitoring evidence. The original uploaded workbook remains unchanged; the corrected copy above incorporates the design decisions. Use the required Milestone.1.SDI.DWH.Excel label on the final submission copy.

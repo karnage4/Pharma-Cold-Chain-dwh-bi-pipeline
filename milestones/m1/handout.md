@@ -12,11 +12,11 @@ Current submission is Phase 1 Milestone 1 SDI DWH through the query layer: inges
 |---|---|---|
 | Project and milestone instructions | Reviewed | `Pharma_Cold_Chain_DWH_BI_Project_Plan.docx`, `m1-instructions.txt` |
 | Seven supplied CSVs | Technical profile completed | `src/profile_sources.py`, `docs/source_profile.json`, `docs/source_data_dictionary.md` |
-| Excel foundation | Reviewed draft; original preserved | `DWH_Template_Filled_KHR.xlsx`; corrections listed in `docs/m1_excel_foundation_review.md` |
+| Excel foundation | Corrected submission copy created and visually checked; original preserved | `outputs/m1-excel-corrected/Milestone.1.SDI.DWH.Excel.xlsx` |
 | Ingestion contract | Documented; partial implementation delivered | `docs/ingestion_contract.md`, integration review |
 | GitHub repository | `main` and three milestone branches published; active branch `milestone/1-sdi` | `https://github.com/karnage4/Pharma-Cold-Chain-dwh-bi-pipeline` |
 | Ingestion, Airflow, PostgreSQL | Teammate implementation pulled at `94864b8`; runtime reproduction pending | See `docs/m1_integration_review.md`; generator and loader fixes required |
-| SDI dimensions and facts | Designed in Excel; SQL implementation remains open | Correct channel grain, SCD validity, source field mappings, and query semantics before building |
+| SDI dimensions and facts | Corrected eight-dimension/two-fact Excel specification ready; SQL implementation remains open | Implement the corrected copy, including transaction channel, SCD validity, and source-aware measures |
 | Generator and two refresh runs | Generator and 14 files committed; successful runs reported by teammate | Historical dates and dependent-key mappings need correction before mart use |
 | DE dashboards, report, video | Grafana reported; export/report/video not committed | Commit operations dashboard definition and report/demo evidence |
 | SDI business BI | Deferred to Phase 1 Milestone 2 | Not a current DWH submission requirement |
@@ -31,20 +31,20 @@ Current submission is Phase 1 Milestone 1 SDI DWH through the query layer: inges
 - IoT: 293,425 unique readings. Warehouse-zone and shipment readings have different asset identifiers.
 - The original consolidated source workbook has seven sheets; master and pharmacy sales sheet names have trailing spaces. The master CSV's `GTIN14` is displayed in scientific notation, so `MedicineID` is the reliable master join key until identifier precision is checked.
 
-## Modeling decisions after Excel review
+## Corrected design decisions
 
-1. Move SalesChannel to transaction-level mapping: 48 of 60 pharmacies appear in both source channels.
-2. Add validity metadata and event-time lookup rules to Type 2 dimensions.
-3. Recover exact GTIN strings from the original source workbook by MedicineID; the CSV collapses all 63 to one value.
-4. Correct source-column names and PostgreSQL syntax; extend dates/partitions for generated periods.
-5. Define source-transaction metrics, returns policy, delivery-weighted OTIF, and honest demand/lead-time/occupancy measures. See the detailed review.
+1. SalesChannel is mapped through dimChannel at transaction level: 48 of 60 pharmacies appear in both source channels.
+2. ValidFrom, ValidTo, IsCurrent and event-date lookup rules are specified for Type 2 dimensions.
+3. GTIN recovery is specified from the original source workbook by MedicineID; the CSV collapses all 63 to one value.
+4. Source-column names and PostgreSQL expressions are corrected; calendar coverage includes generated periods. Start unpartitioned for M1 and add partitions only with measured benefit.
+5. Source-transaction metrics, recorded-revenue/returns policy, distinct-delivery OTIF, and demand/lead-time/occupancy definitions are corrected in the copy.
 6. Use the filled template as design documentation. It does not replace the supplied operational datasets as ingestion input.
 
 ## Submission evidence checklist
 
 - [ ] GitHub profile link text file and visible group/member information.
 - [ ] `Milestone.1.SDI.DWH.Report.pdf` (five pages maximum): Airflow pipeline design; problems and solutions; data engineering dashboard explanations; DWH problem-solving approach; oversampling strategy.
-- [ ] `Milestone.1.SDI.DWH.Excel` workbook submission.
+- [x] Corrected `Milestone.1.SDI.DWH.Excel.xlsx` copy created and checked at `outputs/m1-excel-corrected/Milestone.1.SDI.DWH.Excel.xlsx`.
 - [ ] `Milestone.1.SDI.DWH.Video` (five minutes maximum) explaining the work.
 - [ ] All project code in GitHub, including modular Airflow DAGs.
 - [ ] Oversampled data folder and data dictionary.
@@ -61,7 +61,8 @@ Current submission is Phase 1 Milestone 1 SDI DWH through the query layer: inges
 | 19 Nov 2026 | Milestone branch workflow established | Three branches pushed from main commit `14168f0`; working copy on `milestone/1-sdi`; handout and log files exist for each milestone | Implement Milestone 1 environment and pipeline |
 | 21 Nov 2026 | Teammate implementation integrated and reviewed | Fast-forwarded to `94864b8`; inspected code and generated files; findings in `docs/m1_integration_review.md` | Correct generator/loader, build typed staging and SDI mart, reproduce runtime |
 | 21 Nov 2026 | Excel foundation and scope reviewed | Read all seven design sheets and schema image; compared channel, GTIN, occupancy, delivery and transaction fields with sources | Apply design corrections; implement DWH through SQL; defer business BI to Phase 1 Milestone 2 |
+| 21 Nov 2026 | Corrected Excel copy completed | Original checksum unchanged; seven tabs preserved; 116 mappings match eight dimensions/two facts; rendered tables and schema inspected | Implement generator/loader fixes, typed staging, warehouse tables and SQL |
 
 ## Next actions
 
-Apply the design decisions in `docs/m1_excel_foundation_review.md`; correct the generator and loader; implement typed staging, dimensions, facts, and the three corrected SQL queries. Capture data engineering monitoring and reconciliation evidence for the current report and demo. Update this handout and `log.md` at each checkpoint. Business BI is tracked separately in `milestones/phase1-m2-bi/`.
+Use the corrected Excel copy as the implementation specification; correct the generator and loader; implement typed staging, dimensions, facts, and the three corrected SQL queries. Capture data engineering monitoring and reconciliation evidence for the current report and demo. Update this handout and `log.md` at each checkpoint. Business BI is tracked separately in `milestones/phase1-m2-bi/`.

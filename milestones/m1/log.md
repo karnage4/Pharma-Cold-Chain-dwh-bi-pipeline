@@ -38,3 +38,11 @@ Record each meaningful change with date, branch or commit, result, verification,
 - Corrected exact source mappings, PostgreSQL expressions, future date coverage, aggregation and natural-key rules, the three dimensional queries, and the embedded schema diagram. Removed unsupported competitor statistics and labeled illustrative business scenarios.
 - Saved-file checks: 116 mapping pairs match all specified fields; one schema image; no unexpected Excel formulas or error cells. Rendered and inspected every sheet's changed views and the exported diagram layout.
 - Excel design checkpoint is complete; warehouse SQL and runtime verification remain open.
+
+### 21 November 2026 Original workbook selected for implementation
+
+- User selected `DWH_Template_Filled_KHR.xlsx` as the active baseline and deferred the revised design for later consideration if implementation reveals problems.
+- Updated README, worklist, guide, integration review, and milestone handouts to reflect the original baseline. Preserved the revised copy and earlier review as reference history.
+- Verified the original workbook SHA-256 is unchanged: `6FB66B7855418C6229FA91051726A3BD838A0AE54EADF6C0A3111DF3A1EA375A`.
+- Recorded the user's requirement to ask once before every GitHub push. Changes were first prepared locally; the user subsequently approved publishing this checkpoint with "push it".
+- Next: generator and raw-loader reliability, then typed staging and the original workbook's dimensional model and query objectives, with source reconciliation as implementation proceeds.

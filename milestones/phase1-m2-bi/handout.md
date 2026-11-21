@@ -5,7 +5,7 @@ Updated 21 November 2026. Status: planned. The project plan lists 25 November 20
 ## Completion checklist
 
 - [ ] Integrate the reviewed Phase 1 SDI DWH.
-- [ ] Implement sales and demand business dashboard from the corrected dimensional queries.
+- [ ] Implement sales and demand business dashboard from the validated dimensional queries based on the user-selected workbook.
 - [ ] Orchestrate business dashboard refresh after warehouse success.
 - [ ] Show baseline and two visible updates with retained history and logged timestamps.
 - [ ] Record assumptions, KPI definitions, screenshots, and any checkpoint-specific submission instructions when received.

@@ -12,7 +12,7 @@ This guide turns the supplied project specification and seven source datasets in
 | 14 Dec 2026 | Phase 3 traceability and cold chain mart with two refreshes |
 | Bonus | Enterprise fact constellation and unified inventory and pipeline dashboards |
 
-The specification calls this a three-phase project and separately lists a Phase 4 bonus. It also gives different bonus percentages in different places. Treat the constellation as the bonus and confirm grading details with the instructor. The three phase-specific Excel submissions are listed in the marking rubric, but their required contents are not defined; use the supplied filled DWH design template for the current submission after applying `docs/m1_excel_foundation_review.md`; include source-to-mart reconciliation as implementation evidence.
+The specification calls this a three-phase project and separately lists a Phase 4 bonus. It also gives different bonus percentages in different places. Treat the constellation as the bonus and confirm grading details with the instructor. The three phase-specific Excel submissions are listed in the marking rubric, but their required contents are not defined; use the original `DWH_Template_Filled_KHR.xlsx` as the user-selected baseline for the current submission; defer the proposals in `docs/m1_excel_foundation_review.md` and revisit them if implementation checks reveal a problem; include source-to-mart reconciliation as implementation evidence.
 
 Phase 1 Milestone 1 does not require the business BI dashboard. Its data engineering dashboards remain in scope. See `docs/milestone_scope.md` to distinguish Phase 1 Milestone 2 from the existing Phase 2 inventory branch.
 

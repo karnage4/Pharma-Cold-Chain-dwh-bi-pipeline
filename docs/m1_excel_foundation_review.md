@@ -4,17 +4,21 @@ Reviewed 21 November 2026. Input: `DWH_Template_Filled_KHR.xlsx`. The uploaded w
 
 Input SHA-256: `6FB66B7855418C6229FA91051726A3BD838A0AE54EADF6C0A3111DF3A1EA375A`.
 
-## Corrected copy
+## Current decision: original workbook selected
+
+On 21 November 2026 the user selected the original `DWH_Template_Filled_KHR.xlsx` as the implementation baseline and deferred these proposals. This document preserves earlier findings for later validation; it does not authorize changes to the original model. The revised copy below is a reference alternative. Revisit a finding when implementation checks expose the corresponding issue.
+
+## Corrected copy (reference alternative)
 
 The requested corrections were applied to `outputs/m1-excel-corrected/Milestone.1.SDI.DWH.Excel.xlsx` on 21 November 2026. The original workbook and the original-cell references below are preserved as review evidence. The copy contains eight dimensions, two facts, updated source transformations, three corrected query descriptions, and a matching schema image. Saved-file mapping checks and visual review were completed; SQL implementation is a later step.
 
 ## Overall assessment
 
-Use the workbook as the starting design after the corrections below. It defines the correct separation between a transactional sales fact and a monthly hospital-demand fact. Conformed medicine, date, and location dimensions, role-playing sale/delivery dates, two junk dimensions, and semi-additive closing stock are appropriate foundations.
+The earlier review recommended the changes below; the current user decision is to proceed with the original workbook and defer them. It defines the correct separation between a transactional sales fact and a monthly hospital-demand fact. Conformed medicine, date, and location dimensions, role-playing sale/delivery dates, two junk dimensions, and semi-additive closing stock are appropriate foundations.
 
 The seven sheets are `ReadMe`, `Business.Req.XRay`, `OLTP.XRay`, `Transform.OLTP`, `Dim.Tables`, `Fact.Table`, and `Star.Schema`. This is a design workbook, not an operational dataset: it has no formulas or stored Excel error cells. No workbook recalculation or tab-layout rendering was performed; the embedded schema diagram was visually inspected. The row counts printed in specifications are source counts, not loaded workbook records.
 
-## Required corrections before implementing SQL
+## Deferred review findings
 
 ### 1 Sales channel belongs at transaction grain
 
@@ -113,4 +117,4 @@ The schema image calls this a fact constellation, which is technically reasonabl
 
 Milestone 1 is Phase 1 SDI DWH through the query layer, plus its data engineering observability and submission artifacts. Phase 1 Milestone 2 adds business BI and automated dashboard refresh. See `docs/milestone_scope.md` for the instruction wording and branch/folder naming distinction.
 
-Next: apply the agreed corrections to the mapping/design, fix the generator and loader, implement typed staging, dimensions and facts, execute the three corrected analytical queries, and capture ingestion/storage/query-monitoring evidence. The original uploaded workbook remains unchanged; the corrected copy above incorporates the design decisions. Use the required Milestone.1.SDI.DWH.Excel label on the final submission copy.
+Next: fix the generator and loader, then implement typed staging, dimensions, facts, and the three query objectives using the original workbook. Capture source-to-mart and query checks plus ingestion/storage/query monitoring. Revisit the deferred findings when concrete implementation evidence warrants it. Keep the original unchanged; use the required Milestone.1.SDI.DWH.Excel label on the final submission copy.

@@ -1,10 +1,10 @@
 # Pharma Cold Chain Data Warehouse and BI
 
-Course project for an automated pharmaceutical supply chain data warehouse and BI pipeline. The implementation is organized around Sales and Demand Intelligence (Milestone 1), Inventory and Replenishment (Milestone 2), Traceability and Cold Chain (Milestone 3), and an optional enterprise fact constellation.
+Course project for an automated pharmaceutical supply chain data warehouse and BI pipeline. The implementation has three phases: Sales and Demand Intelligence, Inventory and Replenishment, and Traceability and Cold Chain, followed by an optional enterprise fact constellation. Within Phase 1, Milestone 1 ends at the query layer; Milestone 2 adds business BI and refreshes. See [the scope clarification](docs/milestone_scope.md) for the existing branch naming.
 
 ## Current status
 
-The seven source CSVs have a technical profile and dictionary. Teammate commit `94864b8` adds Docker Compose, the registration API, watcher, raw loader, generator, Airflow DAG, and generated files. The [integration review](docs/m1_integration_review.md) identifies generator and load-retry fixes required before dimensional loading. Typed staging, SDI marts, and analytical queries remain open. A Grafana dashboard is reported in the work log; its export and runtime reproduction are pending. The project owner's Excel foundation is still pending review.
+The seven source CSVs have a technical profile and dictionary. Teammate commit `94864b8` adds Docker Compose, the registration API, watcher, raw loader, generator, Airflow DAG, and generated files. The [integration review](docs/m1_integration_review.md) identifies generator and load-retry fixes required before dimensional loading. Typed staging, SDI marts, and analytical queries remain open. A Grafana dashboard is reported in the work log; its export and runtime reproduction are pending. The [Excel design review](docs/m1_excel_foundation_review.md) is complete; channel grain, SCD metadata, source mappings, and query semantics need correction before SQL implementation. Current Milestone 1 includes data engineering dashboards; the SDI business dashboard is deferred to Phase 1 Milestone 2.
 
 See [the worklist](MILESTONE_WORKLIST.md) and [Milestone 1 handout](milestones/m1/handout.md) for the next tasks and verified checkpoints.
 

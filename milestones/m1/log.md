@@ -22,3 +22,11 @@ Record each meaningful change with date, branch or commit, result, verification,
 - Inspected generated date coverage and natural hospital keys: retained historical periods and four duplicate hospital-medicine-month tuples within each generated hospital file require correction before dimensional loading.
 - The local Docker daemon is unavailable. Earlier deployment and Grafana claims above are teammate-reported; dashboard export and reproducible runtime evidence remain to be captured. References such as `[cite: 9, 10, 12]` above do not identify repository evidence.
 - Next checkpoint: coherent generator batches, retry-safe loading with failure propagation, typed SDI staging and dimensional mart, then SQL and BI refresh demonstrations.
+
+### 21 November 2026 Excel foundation and milestone scope review
+
+- Reviewed `DWH_Template_Filled_KHR.xlsx` without modifying it: seven design sheets, no formulas, and an embedded two-fact schema image.
+- Compared design assumptions against source data: 48 of 60 pharmacies use both channels; all 63 master CSV GTINs are rounded to one string, while the original source workbook retains 63 distinct precise GTINs. Hospital occupancy is constant per hospital in this dataset.
+- Recorded required design, mapping, KPI, and query corrections in `docs/m1_excel_foundation_review.md`.
+- Rechecked `m1-instructions.txt` and project plan. Current Phase 1 Milestone 1 ends at queries and requires DE monitoring. Business BI and dashboard refreshing belong to Phase 1 Milestone 2. Corrected worklist, handout, guide, README, and branch terminology.
+- Added separate handout/log tracking for the later Phase 1 BI checkpoint. Next: agree/apply mapping corrections, generator/loader fixes, typed staging, dimensions/facts, and SQL.

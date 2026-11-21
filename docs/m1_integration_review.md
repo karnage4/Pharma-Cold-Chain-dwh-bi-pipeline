@@ -20,7 +20,7 @@ The commit contains Docker Compose, a FastAPI registration API, PostgreSQL opera
 
 ## Next checkpoint
 
-First correct generator and loader behavior, then implement the SDI staging and mart. Finalize workbook-specific mappings when the Excel foundation arrives. The next demonstrated result should show historical seed data plus two coherent generated periods, source-to-mart reconciliation, and task failure on invalid data. Capture dashboard changes and preserve history for the report and five-minute video.
+First correct generator and loader behavior, then implement the SDI staging and mart. The Excel foundation has now been reviewed; apply `docs/m1_excel_foundation_review.md` before finalizing the mappings. The next demonstrated result should show historical seed data plus two coherent generated periods, source-to-mart reconciliation, and task failure on invalid data. Capture data engineering dashboard evidence and preserve warehouse history for the report and five-minute video. Business dashboard refresh belongs to Phase 1 Milestone 2, as clarified in `docs/milestone_scope.md`.
 
 ## Review evidence
 

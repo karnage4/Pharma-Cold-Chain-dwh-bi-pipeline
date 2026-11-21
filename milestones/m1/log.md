@@ -1,4 +1,4 @@
-﻿# Milestone 1 Work Log
+# Milestone 1 Work Log
 
 Record each meaningful change with date, branch or commit, result, verification, and next action. The handout summarizes the current checkpoint; this log preserves the sequence of work.
 
@@ -15,3 +15,10 @@ Record each meaningful change with date, branch or commit, result, verification,
 - Loaded baseline Phase 1 datasets (`63` master rows, `500,000` pharmacy sales rows, `27,216` hospital demand rows) into PostgreSQL `raw` schema.
 - Executed two end-to-end Airflow DAG runs (`phase1_sdi_pipeline`, `run_001` & `run_002`), generating 14 oversampled batch files in `oversampled/` and ingesting all 17 total batches at a 100% success rate (`520,000` total sales rows / `291.14 MB`)[cite: 9, 10, 12].
 - Built Grafana Data Engineering Dashboard monitoring batch ingestion row counts/durations, 100% batch success rate, and PostgreSQL storage footprint.
+### 21 November 2026 Teammate integration review
+
+- Fast-forwarded the clean local branch to teammate commit `94864b8`; retained all incoming code and generated files.
+- Reviewed Compose, API, watcher, loader, generator, and Airflow DAG. Recorded findings and next implementation order in `docs/m1_integration_review.md`.
+- Inspected generated date coverage and natural hospital keys: retained historical periods and four duplicate hospital-medicine-month tuples within each generated hospital file require correction before dimensional loading.
+- The local Docker daemon is unavailable. Earlier deployment and Grafana claims above are teammate-reported; dashboard export and reproducible runtime evidence remain to be captured. References such as `[cite: 9, 10, 12]` above do not identify repository evidence.
+- Next checkpoint: coherent generator batches, retry-safe loading with failure propagation, typed SDI staging and dimensional mart, then SQL and BI refresh demonstrations.

@@ -4,7 +4,7 @@ Course project for an automated pharmaceutical supply chain data warehouse and B
 
 ## Current status
 
-The supplied seven CSVs have been profiled and a technical data dictionary has been generated. The Milestone 1 ingestion contract is documented. The Airflow pipeline, PostgreSQL staging, marts, dashboards, generator, and demo have not yet been implemented. The project owner's Excel foundation is in progress and will be reviewed before SDI mapping is finalized.
+The seven source CSVs have a technical profile and dictionary. Teammate commit `94864b8` adds Docker Compose, the registration API, watcher, raw loader, generator, Airflow DAG, and generated files. The [integration review](docs/m1_integration_review.md) identifies generator and load-retry fixes required before dimensional loading. Typed staging, SDI marts, and analytical queries remain open. A Grafana dashboard is reported in the work log; its export and runtime reproduction are pending. The project owner's Excel foundation is still pending review.
 
 See [the worklist](MILESTONE_WORKLIST.md) and [Milestone 1 handout](milestones/m1/handout.md) for the next tasks and verified checkpoints.
 

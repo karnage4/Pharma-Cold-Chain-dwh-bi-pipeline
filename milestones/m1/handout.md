@@ -1,6 +1,6 @@
-﻿# Milestone 1 SDI Data Warehouse Handout
+# Milestone 1 SDI Data Warehouse Handout
 
-Updated 19 November 2026. This is the working handout for the Sales and Demand Intelligence data warehouse. It records the current checkpoint and should be updated as implementation, review, and demo evidence become available. Dated activity belongs in `log.md`.
+Updated 21 November 2026. This is the working handout for the Sales and Demand Intelligence data warehouse. It records the current checkpoint and should be updated as implementation, review, and demo evidence become available. Dated activity belongs in `log.md`.
 
 ## Scope and acceptance
 
@@ -15,10 +15,10 @@ Implement the SDI DWH described in the project plan, including automated ingesti
 | Excel foundation | In progress with project owner | Review when the workbook is ready; do not assume its final mappings |
 | Ingestion contract | Documented; implementation pending | `docs/ingestion_contract.md` |
 | GitHub repository | `main` and three milestone branches published; active branch `milestone/1-sdi` | `https://github.com/karnage4/Pharma-Cold-Chain-dwh-bi-pipeline` |
-| Ingestion, Airflow, PostgreSQL | Not implemented in this workspace | Build from the worklist |
+| Ingestion, Airflow, PostgreSQL | Teammate implementation pulled at `94864b8`; runtime reproduction pending | See `docs/m1_integration_review.md`; generator and loader fixes required |
 | SDI dimensions and facts | Not started in this workspace | Finalize mapping after workbook review |
-| Generator and two refresh runs | Not started in this workspace | Produce versioned generated batches and manifests |
-| Dashboards, report, video | Not started in this workspace | Capture evidence throughout implementation |
+| Generator and two refresh runs | Generator and 14 files committed; successful runs reported by teammate | Historical dates and dependent-key mappings need correction before mart use |
+| Dashboards, report, video | Grafana dashboard reported by teammate; export/report/video not committed | Commit dashboard definition and capture reproducible evidence |
 
 ## Source facts already checked
 
@@ -57,7 +57,8 @@ Implement the SDI DWH described in the project plan, including automated ingesti
 | 19 Nov 2026 | Source dictionary and ingestion design | Full scan of 934,448 source rows; all seven source keys have zero duplicates; generated JSON and Markdown dictionary | Environment, API/watcher, staging, Airflow, generator, mart, dashboards |
 | 19 Nov 2026 | GitHub repository created | Initial commit `fad6d12` pushed to `origin/main`; large supplied dataset ignored | Group member details, environment, pipeline, and submission artifacts |
 | 19 Nov 2026 | Milestone branch workflow established | Three branches pushed from main commit `14168f0`; working copy on `milestone/1-sdi`; handout and log files exist for each milestone | Implement Milestone 1 environment and pipeline |
+| 21 Nov 2026 | Teammate implementation integrated and reviewed | Fast-forwarded to `94864b8`; inspected code and generated files; findings in `docs/m1_integration_review.md` | Correct generator/loader, build typed staging and SDI mart, reproduce runtime |
 
 ## Next actions
 
-Implement the reproducible local environment and the ingestion API/watcher next, using `docs/ingestion_contract.md`. On receipt of the Excel workbook, record its exact path and review findings here before changing the SDI mapping. At each completed checkpoint, add a dated row with test output, screenshots, dashboard links, or commit references.
+Correct generator relationships and future-period sampling, then make raw loading retry-safe and propagate errors to Airflow. Next implement typed staging, SDI facts/dimensions, and analytical queries. Use `docs/m1_integration_review.md` for the ordered findings; the teammate infrastructure is now present. On receipt of the Excel workbook, record its exact path and review findings here before changing the SDI mapping. At each completed checkpoint, add a dated row with test output, screenshots, dashboard links, or commit references.

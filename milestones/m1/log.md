@@ -13,12 +13,18 @@ Record each meaningful change with date, branch or commit, result, verification,
 - Deployed 4-container Docker Compose stack (`postgres:15`, `ingestion-api` FastAPI, `airflow:2.9.3`, `grafana:10.4.2`).
 - Implemented SHA-256 idempotent batch registration (`POST /ingestion/batches`) with path-traversal validation and `ops.batch_run` / `ops.batch_state_history` audit logging.
 - Loaded baseline Phase 1 datasets (`63` master rows, `500,000` pharmacy sales rows, `27,216` hospital demand rows) into PostgreSQL `raw` schema.
-- Executed two end-to-end Airflow DAG runs (`phase1_sdi_pipeline`, `run_001` & `run_002`), generating 14 oversampled batch files in `oversampled/` and ingesting all 17 total batches at a 100% success rate (`520,000` total sales rows / `291.14 MB`)[cite: 9, 10, 12].
+- Executed two end-to-end Airflow DAG runs (`phase1_sdi_pipeline`, `run_001` & `run_002`), generating 14 oversampled batch files in `oversampled/` and ingesting all 17 total batches at a 100% success rate (`520,000` total sales rows / `291.14 MB`).
 - Built Grafana Data Engineering Dashboard monitoring batch ingestion row counts/durations, 100% batch success rate, and PostgreSQL storage footprint.
+
+### 2026-11-21 — Teammate Integration, Excel Foundation & Scope Review
+- Fast-forwarded to `94864b8` and recorded integration review in `docs/m1_integration_review.md`.
+- Reviewed `DWH_Template_Filled_KHR.xlsx` (original SHA-256 unchanged: `6FB66B7855418C6229FA91051726A3BD838A0AE54EADF6C0A3111DF3A1EA375A`) and created reference copy `outputs/m1-excel-corrected/Milestone.1.SDI.DWH.Excel.xlsx`.
+- Clarified Milestone 1 (SDI DWH through query layer + DE dashboards) vs. Phase 1 Milestone 2 (business BI + refreshes, tracked in `milestones/phase1-m2-bi/`).
+- User selected `DWH_Template_Filled_KHR.xlsx` as the active Excel baseline.
 
 ### 2026-11-21 — DuckDB Star Schema, Query Optimization Layer & Full 6-Task Airflow DAG Complete
 - Added `ops.validation_log` to `src/proj_db.py` and hardened `ingestion-api` startup in `docker-compose.yml` (`restart: unless-stopped`, pip retries, skip reinstall when cached).
-- Upgraded `src/generator.py` with realistic date shifting (±30d within 2023–2025), consistent quantity/money scaling for sales, whole-hospital Annex cloning for hospital demand, and `oversampled/generation_log.csv` tracking.
+- Upgraded `src/generator.py` with realistic date shifting (±30d within 2023–2025), consistent quantity/money scaling for sales, whole-hospital Annex cloning for hospital demand (resolving hospital grain duplicates), and `oversampled/generation_log.csv` tracking.
 - Implemented `src/transform.py` and `src/check.py` to build the Phase 1 SDI Star Schema in `warehouse/sdi.duckdb` (7 dimensions with SCD Type 2 on medicine/pharmacy/hospital, 5 role-playing views, 2 incremental idempotent fact tables).
 - Implemented `src/query_layer.py` (3 pre-aggregated summary tables, 3 indexes, partitioned Parquet exports, and 5 raw vs. optimized analytical queries logged to `ops.query_log`, achieving 1.6x–3.4x speedups with 0 errors across 108 logged runs).
 - Wired all 6 tasks in `dags/phase1_sdi_dag.py` (`init_postgres_schemas >> oversample_batch_data >> watch_and_register_api >> chunk_load_to_postgres >> transform_star_schema >> optimize_and_query`) and verified 2 consecutive all-green Airflow DAG runs (`fact_pharmacy_sales`: 550,000 rows; `fact_hospital_demand`: 35,020 rows; 38/38 batches loaded at 100% success).

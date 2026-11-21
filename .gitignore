@@ -35,3 +35,7 @@ Thumbs.db
 
 # Video render intermediates
 *.part
+
+# Local spreadsheet authoring and preview intermediates
+.artifact_work/
+*.inspect.ndjson

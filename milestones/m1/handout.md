@@ -1,18 +1,19 @@
 # Milestone 1 SDI Data Warehouse Handout
 
-Updated 22 November 2026. This is the working handout for the Sales and Demand Intelligence (SDI) Data Warehouse. It records the current verified checkpoint, completed engineering layers, and remaining submission deliverables. Dated activity belongs in `log.md`.
+Updated 22 November 2026. This is the working handout for the Sales and Demand Intelligence (SDI) Data Warehouse. It records the current verified checkpoint, completed engineering layers, design baseline, and remaining submission deliverables. Dated activity belongs in `log.md`.
 
 ## Scope and acceptance
 
-Implement the Phase 1 SDI Data Warehouse pipeline up to the Analytical Query & Optimization layer, orchestrated in Apache Airflow, with Data Engineering observability dashboards covering Batch Ingestion, Streaming Ingestion, Storage & Staging, and Query Optimization. The separate `m1-instructions.txt` specifies the GitHub submission deliverables below.
+Current submission is Phase 1 Milestone 1 SDI DWH through the Analytical Query & Optimization layer: oversampling, batch + streaming ingestion, raw/ODS storage, validation, dimensional modeling in DuckDB, analytical SQL & optimization, and Data Engineering observability dashboards. Business BI and business dashboard refreshes belong to Phase 1 Milestone 2 (`milestones/phase1-m2-bi/`). See `docs/milestone_scope.md` and `m1-instructions.txt`.
 
 ## Current status
 
 | Item | Status | Verified evidence / next action |
 |---|---|---|
-| Project and milestone instructions | Reviewed | `Pharma_Cold_Chain_DWH_BI_Project_Plan.docx`, `m1-instructions.txt` |
+| Project and milestone instructions | Reviewed | `Pharma_Cold_Chain_DWH_BI_Project_Plan.docx`, `m1-instructions.txt`, `docs/milestone_scope.md` |
 | Seven supplied CSVs & Data Dictionary | **Complete** | `src/profile_sources.py`, `docs/source_profile.json`, `docs/source_data_dictionary.md` (934,448 rows, 0 duplicate PKs) |
-| Data Oversampling Layer (2%) | **Code & runs complete**; 1–2 page PDF pending | `src/generator.py`, `oversampled/` (35 batch CSVs across all 7 domains), `oversampled/generation_log.csv`, Airflow task `oversample_batch_data` |
+| Excel foundation | Original baseline selected (`DWH_Template_Filled_KHR.xlsx`) | Original SHA-256 unchanged; `outputs/m1-excel-corrected/Milestone.1.SDI.DWH.Excel.xlsx` retained as reference; cross-check against `src/transform.py` next |
+| Data Oversampling Layer (2%) | **Code & runs complete**; 1–2 page PDF pending | `src/generator.py` (fixed hospital grain via Annex cloning + realistic date/amount synthesis), `oversampled/` (35 batch CSVs across all 7 domains), `oversampled/generation_log.csv`, Airflow task `oversample_batch_data` |
 | Batch Data Ingestion Layer + Dashboard (2%) | **Complete & verified** | FastAPI `src/ingestion_api.py`, `src/file_watcher.py`, `src/raw_loader.py` — 38/38 batches loaded (100% success, 620,508 rows), Horizontal Bar Chart in Grafana |
 | Streaming Data Ingestion Layer + Dashboard (2%) | **Complete & verified** | `src/stream_ingest.py`, `ops.stream_metrics`, Airflow task `stream_iot_events` — 1,757 events across 12 windows, 518.7 ev/s avg throughput, 0.290s avg latency, 25 malformed rows caught & logged |
 | Storage & Staging Layer + Dashboard (2%) | **Complete & verified** | PostgreSQL `raw.*` & `ops.*` schemas, `ops.storage_log` (620,508 rows / 339 MB), Date Coverage Span (`2023-01-01` to `2025-12-01`), Donut Chart in Grafana |
@@ -20,8 +21,8 @@ Implement the Phase 1 SDI Data Warehouse pipeline up to the Analytical Query & O
 | Analytical Query Layer & Optimization + Dashboard (2%) | **Complete & verified** | `src/query_layer.py`, `ops.query_log` — 3 summary tables, 3 indexes, partitioned Parquet exports, 5 benchmarked queries (108 runs, 0% errors, 1.6x–3.4x speedups), Raw vs Optimized Bar Chart in Grafana |
 | End-to-End Airflow DAG (`phase1_sdi_pipeline`) | **Complete & verified** | `dags/phase1_sdi_dag.py` — 7 modular tasks, 0 import errors, 2 consecutive all-green end-to-end runs verified in Grid View |
 | Grafana DE Observability Dashboard | **Complete & verified** | `dashboards/de_observability_dashboard.json` (all 4 DE sections imported and live on `http://localhost:3000`) |
-| Main Excel foundation (`Milestone.1.SDI.DWH.Excel`) | Pending upload & cross-check | Cross-check final Excel workbook against `src/transform.py` once provided |
 | Written Reports & Demo Video | Pending | Produce `Milestone.1.SDI.DWH.Report.pdf` (max 5 pages), 1–2 page Oversampling PDF, and `Milestone.1.SDI.DWH.Video` (max 5 mins) |
+| SDI Business BI | Deferred to Phase 1 Milestone 2 | Tracked in `milestones/phase1-m2-bi/` |
 
 ## Verified Warehouse & Observability Numbers (22 Nov 2026)
 
@@ -36,14 +37,20 @@ Implement the Phase 1 SDI Data Warehouse pipeline up to the Analytical Query & O
   - `q4_top10_products_by_net_sales`: `4.42 ms -> 2.72 ms` (**1.6x faster**)
   - `q5_margin_and_return_rate_by_channel`: `6.67 ms -> 2.83 ms` (**2.4x faster**)
 
+## Current design decision
+
+- Use `DWH_Template_Filled_KHR.xlsx` as the user-selected Excel baseline; keep `outputs/m1-excel-corrected/Milestone.1.SDI.DWH.Excel.xlsx` as a reference copy.
+- Use the design workbook for specifications; ingest operational data from `Pharma.Supply.Chain.Dataset/`.
+- Prepare and verify changes locally, then ask the user once before each push to GitHub.
+
 ## Submission evidence checklist (`m1-instructions.txt`)
 
 - [x] All project code in GitHub, including modular 7-task Airflow DAG (`dags/phase1_sdi_dag.py`).
 - [x] Oversampled data folder (`oversampled/`) + `generation_log.csv` + source data dictionary (`docs/source_data_dictionary.md`).
 - [x] Baseline plus two+ appended refresh runs with preserved historical data and updated DWH/Grafana metrics.
-- [x] All 4 Data Engineering observability dashboards implemented (`dashboards/de_observability_dashboard.json`).
+- [x] All 4 Data Engineering observability dashboards implemented and exported (`dashboards/de_observability_dashboard.json`).
 - [ ] Group member names/IDs filled into `README.md` + verify `github-profile-link.txt`.
-- [ ] `Milestone.1.SDI.DWH.Excel` workbook added and cross-checked against `src/transform.py`.
+- [ ] Final `Milestone.1.SDI.DWH.Excel.xlsx` cross-checked against `src/transform.py` and packaged for submission.
 - [ ] `Milestone.1.SDI.DWH.Report.pdf` (five pages maximum) + 1–2 page Oversampling Methodology PDF.
 - [ ] `Milestone.1.SDI.DWH.Video` (five minutes maximum) explaining the pipeline and live refreshes.
 
@@ -55,11 +62,12 @@ Implement the Phase 1 SDI Data Warehouse pipeline up to the Analytical Query & O
 | 19 Nov 2026 | Source dictionary and ingestion design | Full scan of 934,448 source rows; 0 duplicate PKs; generated JSON and Markdown dictionary | Environment, API/watcher, staging, Airflow, generator, mart, dashboards |
 | 19 Nov 2026 | GitHub repository & branch workflow | `main` and 3 milestone branches pushed; active branch `milestone/1-sdi` | Implement Milestone 1 environment and pipeline |
 | 20 Nov 2026 | Docker stack, Ingestion API, Watcher, Raw Loader | 4-container stack live; baseline + 2 oversampled runs loaded (100% success) | DuckDB star schema, query layer, streaming, dashboards |
+| 21 Nov 2026 | Teammate integration & Excel foundation review | Reviewed `DWH_Template_Filled_KHR.xlsx` (selected as active baseline) & created reference copy; clarified M1 DWH vs M2 BI scope | Align code with baseline workbook, complete DWH & DE dashboards |
 | 21 Nov 2026 | DuckDB Star Schema, Query Optimization & 6-task DAG | 2 all-green Airflow runs; `550,000` sales & `35,020` hospital demand; 1.6x–3.4x query speedups | Streaming ingestion, Grafana all-in-one dashboard, Excel/Report/Video |
-| 22 Nov 2026 | Streaming Ingestion & All 4 Grafana DE Dashboards | `src/stream_ingest.py` verified (518.7 ev/s, 0.290s lat, 25 dropped); 7-task DAG; `dashboards/de_observability_dashboard.json` imported & live | Cross-check main Excel workbook, write PDF reports, record 5-min demo video |
+| 22 Nov 2026 | Streaming Ingestion & All 4 Grafana DE Dashboards | `src/stream_ingest.py` verified (518.7 ev/s, 0.290s lat, 25 dropped); 7-task DAG; `dashboards/de_observability_dashboard.json` imported & live | Cross-check `DWH_Template_Filled_KHR.xlsx`, write PDF reports, record 5-min demo video |
 
 ## Next actions
 
-1. Cross-check the main Excel workbook (`Milestone.1.SDI.DWH.Excel`) against `src/transform.py` once shared.
+1. Cross-check `DWH_Template_Filled_KHR.xlsx` against `src/transform.py` and reconcile any differences.
 2. Fill in group member details in `README.md`.
 3. Produce the 1–2 page Oversampling Report PDF, 5-page `Milestone.1.SDI.DWH.Report.pdf`, and 5-minute `Milestone.1.SDI.DWH.Video`.

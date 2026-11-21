@@ -1,4 +1,4 @@
-﻿# Milestone 1 Work Log
+# Milestone 1 Work Log
 
 Record each meaningful change with date, branch or commit, result, verification, and next action. The handout summarizes the current checkpoint; this log preserves the sequence of work.
 
@@ -15,3 +15,15 @@ Record each meaningful change with date, branch or commit, result, verification,
 - Loaded baseline Phase 1 datasets (`63` master rows, `500,000` pharmacy sales rows, `27,216` hospital demand rows) into PostgreSQL `raw` schema.
 - Executed two end-to-end Airflow DAG runs (`phase1_sdi_pipeline`, `run_001` & `run_002`), generating 14 oversampled batch files in `oversampled/` and ingesting all 17 total batches at a 100% success rate (`520,000` total sales rows / `291.14 MB`)[cite: 9, 10, 12].
 - Built Grafana Data Engineering Dashboard monitoring batch ingestion row counts/durations, 100% batch success rate, and PostgreSQL storage footprint.
+
+### 2026-11-21 — DuckDB Star Schema, Query Optimization Layer & Full 6-Task Airflow DAG Complete
+- Added `ops.validation_log` to `src/proj_db.py` and hardened `ingestion-api` startup in `docker-compose.yml` (`restart: unless-stopped`, pip retries, skip reinstall when cached).
+- Upgraded `src/generator.py` with realistic date shifting (±30d within 2023–2025), consistent quantity/money scaling for sales, whole-hospital Annex cloning for hospital demand, and `oversampled/generation_log.csv` tracking.
+- Implemented `src/transform.py` and `src/check.py` to build the Phase 1 SDI Star Schema in `warehouse/sdi.duckdb` (7 dimensions with SCD Type 2 on medicine/pharmacy/hospital, 5 role-playing views, 2 incremental idempotent fact tables).
+- Implemented `src/query_layer.py` (3 pre-aggregated summary tables, 3 indexes, partitioned Parquet exports, and 5 raw vs. optimized analytical queries logged to `ops.query_log`, achieving 1.6x–3.4x speedups with 0 errors across 108 logged runs).
+- Wired all 6 tasks in `dags/phase1_sdi_dag.py` (`init_postgres_schemas >> oversample_batch_data >> watch_and_register_api >> chunk_load_to_postgres >> transform_star_schema >> optimize_and_query`) and verified 2 consecutive all-green Airflow DAG runs (`fact_pharmacy_sales`: 550,000 rows; `fact_hospital_demand`: 35,020 rows; 38/38 batches loaded at 100% success).
+
+### 2026-11-22 — Streaming Ingestion Layer & All 4 Grafana DE Observability Dashboards Complete
+- Added `ops.stream_metrics` table to `src/proj_db.py` and implemented `src/stream_ingest.py` to simulate live IoT telemetry streaming from `07_iot_streaming_data.csv` with `try/except` schema validation (`1,757` events ingested across `12` windows, `518.7 ev/s` avg throughput, `0.290s` avg latency, `25` malformed records caught and logged to `ops.rejected_rows`).
+- Wired `stream_iot_events` into `dags/phase1_sdi_dag.py` (now 7 modular tasks, 0 Airflow import errors).
+- Created and verified `dashboards/de_observability_dashboard.json` covering all 4 required DE observability dashboards in Grafana: (1) Batch Ingestion (Horizontal Bar Chart of load duration, 100% success rate, 620,508 rows), (2) Streaming Ingestion (Throughput & Latency Line Charts, dropped record counter), (3) Storage & Staging (Donut Chart breakdown by domain, 339 MB total, Date Coverage Span 2023–2025), and (4) Analytical Query Optimization (Raw vs. Optimized Column Bar Chart, 108 queries, 0% error rate).

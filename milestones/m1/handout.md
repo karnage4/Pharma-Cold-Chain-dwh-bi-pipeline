@@ -1,63 +1,65 @@
-﻿# Milestone 1 SDI Data Warehouse Handout
+# Milestone 1 SDI Data Warehouse Handout
 
-Updated 19 November 2026. This is the working handout for the Sales and Demand Intelligence data warehouse. It records the current checkpoint and should be updated as implementation, review, and demo evidence become available. Dated activity belongs in `log.md`.
+Updated 22 November 2026. This is the working handout for the Sales and Demand Intelligence (SDI) Data Warehouse. It records the current verified checkpoint, completed engineering layers, and remaining submission deliverables. Dated activity belongs in `log.md`.
 
 ## Scope and acceptance
 
-Implement the SDI DWH described in the project plan, including automated ingestion and Airflow orchestration, staging, dimensional transformations, analytical queries, and data engineering observability. The plan's 25 November 2026 checkpoint adds BI and visible refreshes. The separate `m1-instructions.txt` specifies the submission artifacts below and does not give a date.
+Implement the Phase 1 SDI Data Warehouse pipeline up to the Analytical Query & Optimization layer, orchestrated in Apache Airflow, with Data Engineering observability dashboards covering Batch Ingestion, Streaming Ingestion, Storage & Staging, and Query Optimization. The separate `m1-instructions.txt` specifies the GitHub submission deliverables below.
 
 ## Current status
 
-| Item | Status | Evidence or next action |
+| Item | Status | Verified evidence / next action |
 |---|---|---|
 | Project and milestone instructions | Reviewed | `Pharma_Cold_Chain_DWH_BI_Project_Plan.docx`, `m1-instructions.txt` |
-| Seven supplied CSVs | Technical profile completed | `src/profile_sources.py`, `docs/source_profile.json`, `docs/source_data_dictionary.md` |
-| Excel foundation | In progress with project owner | Review when the workbook is ready; do not assume its final mappings |
-| Ingestion contract | Documented; implementation pending | `docs/ingestion_contract.md` |
-| GitHub repository | `main` and three milestone branches published; active branch `milestone/1-sdi` | `https://github.com/karnage4/Pharma-Cold-Chain-dwh-bi-pipeline` |
-| Ingestion, Airflow, PostgreSQL | Not implemented in this workspace | Build from the worklist |
-| SDI dimensions and facts | Not started in this workspace | Finalize mapping after workbook review |
-| Generator and two refresh runs | Not started in this workspace | Produce versioned generated batches and manifests |
-| Dashboards, report, video | Not started in this workspace | Capture evidence throughout implementation |
+| Seven supplied CSVs & Data Dictionary | **Complete** | `src/profile_sources.py`, `docs/source_profile.json`, `docs/source_data_dictionary.md` (934,448 rows, 0 duplicate PKs) |
+| Data Oversampling Layer (2%) | **Code & runs complete**; 1–2 page PDF pending | `src/generator.py`, `oversampled/` (35 batch CSVs across all 7 domains), `oversampled/generation_log.csv`, Airflow task `oversample_batch_data` |
+| Batch Data Ingestion Layer + Dashboard (2%) | **Complete & verified** | FastAPI `src/ingestion_api.py`, `src/file_watcher.py`, `src/raw_loader.py` — 38/38 batches loaded (100% success, 620,508 rows), Horizontal Bar Chart in Grafana |
+| Streaming Data Ingestion Layer + Dashboard (2%) | **Complete & verified** | `src/stream_ingest.py`, `ops.stream_metrics`, Airflow task `stream_iot_events` — 1,757 events across 12 windows, 518.7 ev/s avg throughput, 0.290s avg latency, 25 malformed rows caught & logged |
+| Storage & Staging Layer + Dashboard (2%) | **Complete & verified** | PostgreSQL `raw.*` & `ops.*` schemas, `ops.storage_log` (620,508 rows / 339 MB), Date Coverage Span (`2023-01-01` to `2025-12-01`), Donut Chart in Grafana |
+| Transformation & Dimensional Modeling Layer (2.5%) | **Complete & verified** | `src/transform.py`, `src/check.py`, `warehouse/sdi.duckdb` — 7 dimensions (SCD Type 2 on medicine/pharmacy/hospital), 5 role-playing views, 2 incremental idempotent fact tables (`550,000` sales, `35,020` hospital demand), `ops.validation_log` |
+| Analytical Query Layer & Optimization + Dashboard (2%) | **Complete & verified** | `src/query_layer.py`, `ops.query_log` — 3 summary tables, 3 indexes, partitioned Parquet exports, 5 benchmarked queries (108 runs, 0% errors, 1.6x–3.4x speedups), Raw vs Optimized Bar Chart in Grafana |
+| End-to-End Airflow DAG (`phase1_sdi_pipeline`) | **Complete & verified** | `dags/phase1_sdi_dag.py` — 7 modular tasks, 0 import errors, 2 consecutive all-green end-to-end runs verified in Grid View |
+| Grafana DE Observability Dashboard | **Complete & verified** | `dashboards/de_observability_dashboard.json` (all 4 DE sections imported and live on `http://localhost:3000`) |
+| Main Excel foundation (`Milestone.1.SDI.DWH.Excel`) | Pending upload & cross-check | Cross-check final Excel workbook against `src/transform.py` once provided |
+| Written Reports & Demo Video | Pending | Produce `Milestone.1.SDI.DWH.Report.pdf` (max 5 pages), 1–2 page Oversampling PDF, and `Milestone.1.SDI.DWH.Video` (max 5 mins) |
 
-## Source facts already checked
+## Verified Warehouse & Observability Numbers (22 Nov 2026)
 
-- Master: 63 medicines; `MedicineID` is unique; 3 have `ColdChainFlag = Y`.
-- Sales: 500,000 unique `SalesTransactionID` values. `SalesChannel` contains Physical Pharmacy and Ecommerce. Hospital sales are identified through `PharmacyType = Hospital Pharmacy` and populated `HospitalID`.
-- Hospital demand: 27,216 unique demand records at hospital, medicine, month grain.
-- Shipment lines: 999 rows and 897 shipment IDs; the unique key is (`ShipmentID`, `ShipmentLineNumber`).
-- Warehouse: 112,184 snapshots. `WarehouseLotID` repeats across dates; use `InventorySnapshotID` as source row key.
-- IoT: 293,425 unique readings. Warehouse-zone and shipment readings have different asset identifiers.
-- The workbook has seven sheets; master and pharmacy sales sheet names have trailing spaces. The master CSV's `GTIN14` is displayed in scientific notation, so `MedicineID` is the reliable master join key until identifier precision is checked.
+- **DuckDB Star Schema (`src/check.py`)**:
+  - `dim_date`: `1,096` | `dim_medicine` (SCD2): `88` | `dim_pharmacy` (SCD2): `60` | `dim_hospital` (SCD2): `15` | `dim_location`: `18` | `dim_sales_junk`: `3,565` | `dim_demand_junk`: `6`
+  - `fact_pharmacy_sales`: `550,000` (grew incrementally `500,000 -> 520,000 -> 550,000`, 0 duplicates)
+  - `fact_hospital_demand`: `35,020` (grew incrementally `27,216 -> 28,216 -> 35,020`, 0 duplicates)
+- **Query Optimization (`ops.query_log`, 108 runs, 0% error rate)**:
+  - `q1_region_channel_sales_2025`: `9.99 ms -> 2.90 ms` (**3.4x faster**)
+  - `q2_forecast_vs_actual_by_category`: `4.58 ms -> 2.70 ms` (**1.7x faster**)
+  - `q3_unfulfilled_demand_vs_store_sales_2025` (cross-fact): `14.71 ms`
+  - `q4_top10_products_by_net_sales`: `4.42 ms -> 2.72 ms` (**1.6x faster**)
+  - `q5_margin_and_return_rate_by_channel`: `6.67 ms -> 2.83 ms` (**2.4x faster**)
 
-## Modeling decisions to confirm after Excel review
+## Submission evidence checklist (`m1-instructions.txt`)
 
-1. Exact source-to-staging fields and whether CSV or workbook sheets are used for routine loads.
-2. SDI reporting channel rule for hospital pharmacy, other physical pharmacy, and e-commerce.
-3. Treatment of partially returned sales in units, revenue, and gross margin.
-4. Hospital forecast-versus-consumption and unfulfilled-demand definitions.
-5. SCD handling for medicine attributes and refresh timing for BI.
-
-## Submission evidence checklist
-
-- [ ] GitHub profile link text file and visible group/member information.
-- [ ] `Milestone.1.SDI.DWH.Report.pdf` (five pages maximum): Airflow pipeline design; problems and solutions; data engineering dashboard explanations; DWH problem-solving approach; oversampling strategy.
-- [ ] `Milestone.1.SDI.DWH.Excel` workbook submission.
-- [ ] `Milestone.1.SDI.DWH.Video` (five minutes maximum) explaining the work.
-- [ ] All project code in GitHub, including modular Airflow DAGs.
-- [ ] Oversampled data folder and data dictionary.
-- [ ] Generation-methodology and statistics PDF requested by the main project plan (1â€“2 pages), pending confirmation whether it may be combined with the milestone report.
-- [ ] Baseline plus two appended refresh runs with changed DWH and BI values and preserved historical data.
+- [x] All project code in GitHub, including modular 7-task Airflow DAG (`dags/phase1_sdi_dag.py`).
+- [x] Oversampled data folder (`oversampled/`) + `generation_log.csv` + source data dictionary (`docs/source_data_dictionary.md`).
+- [x] Baseline plus two+ appended refresh runs with preserved historical data and updated DWH/Grafana metrics.
+- [x] All 4 Data Engineering observability dashboards implemented (`dashboards/de_observability_dashboard.json`).
+- [ ] Group member names/IDs filled into `README.md` + verify `github-profile-link.txt`.
+- [ ] `Milestone.1.SDI.DWH.Excel` workbook added and cross-checked against `src/transform.py`.
+- [ ] `Milestone.1.SDI.DWH.Report.pdf` (five pages maximum) + 1–2 page Oversampling Methodology PDF.
+- [ ] `Milestone.1.SDI.DWH.Video` (five minutes maximum) explaining the pipeline and live refreshes.
 
 ## Checkpoint log
 
 | Date | Checkpoint | Verification | Remaining work |
 |---|---|---|---|
 | 18 Nov 2026 | Requirements and source review | Instructions read; source row counts and grains checked | Environment, ingestion, generator, mart, dashboards, report, demo |
-| 19 Nov 2026 | Source dictionary and ingestion design | Full scan of 934,448 source rows; all seven source keys have zero duplicates; generated JSON and Markdown dictionary | Environment, API/watcher, staging, Airflow, generator, mart, dashboards |
-| 19 Nov 2026 | GitHub repository created | Initial commit `fad6d12` pushed to `origin/main`; large supplied dataset ignored | Group member details, environment, pipeline, and submission artifacts |
-| 19 Nov 2026 | Milestone branch workflow established | Three branches pushed from main commit `14168f0`; working copy on `milestone/1-sdi`; handout and log files exist for each milestone | Implement Milestone 1 environment and pipeline |
+| 19 Nov 2026 | Source dictionary and ingestion design | Full scan of 934,448 source rows; 0 duplicate PKs; generated JSON and Markdown dictionary | Environment, API/watcher, staging, Airflow, generator, mart, dashboards |
+| 19 Nov 2026 | GitHub repository & branch workflow | `main` and 3 milestone branches pushed; active branch `milestone/1-sdi` | Implement Milestone 1 environment and pipeline |
+| 20 Nov 2026 | Docker stack, Ingestion API, Watcher, Raw Loader | 4-container stack live; baseline + 2 oversampled runs loaded (100% success) | DuckDB star schema, query layer, streaming, dashboards |
+| 21 Nov 2026 | DuckDB Star Schema, Query Optimization & 6-task DAG | 2 all-green Airflow runs; `550,000` sales & `35,020` hospital demand; 1.6x–3.4x query speedups | Streaming ingestion, Grafana all-in-one dashboard, Excel/Report/Video |
+| 22 Nov 2026 | Streaming Ingestion & All 4 Grafana DE Dashboards | `src/stream_ingest.py` verified (518.7 ev/s, 0.290s lat, 25 dropped); 7-task DAG; `dashboards/de_observability_dashboard.json` imported & live | Cross-check main Excel workbook, write PDF reports, record 5-min demo video |
 
 ## Next actions
 
-Implement the reproducible local environment and the ingestion API/watcher next, using `docs/ingestion_contract.md`. On receipt of the Excel workbook, record its exact path and review findings here before changing the SDI mapping. At each completed checkpoint, add a dated row with test output, screenshots, dashboard links, or commit references.
+1. Cross-check the main Excel workbook (`Milestone.1.SDI.DWH.Excel`) against `src/transform.py` once shared.
+2. Fill in group member details in `README.md`.
+3. Produce the 1–2 page Oversampling Report PDF, 5-page `Milestone.1.SDI.DWH.Report.pdf`, and 5-minute `Milestone.1.SDI.DWH.Video`.

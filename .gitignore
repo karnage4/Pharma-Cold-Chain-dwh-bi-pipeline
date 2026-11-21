@@ -9,6 +9,7 @@ data/postgres/
 data/airflow/
 *.duckdb
 *.duckdb.wal
+warehouse/*_parquet/
 
 # Credentials and local configuration
 .env

@@ -4,9 +4,13 @@ Course project for an automated pharmaceutical supply chain data warehouse and B
 
 ## Current status
 
-The supplied seven CSVs have been profiled and a technical data dictionary has been generated. The Milestone 1 ingestion contract is documented. The Airflow pipeline, PostgreSQL staging, marts, dashboards, generator, and demo have not yet been implemented. The project owner's Excel foundation is in progress and will be reviewed before SDI mapping is finalized.
+**Milestone 1 (Phase 1 — Sales & Demand Intelligence Data Mart)** engineering pipeline and observability dashboards are implemented and verified on branch `milestone/1-sdi`:
+- **4-container Docker Compose stack**: PostgreSQL 15 (`raw`/`ops` staging & audit), FastAPI Ingestion API (`:8000`), Apache Airflow 2.9.3 (`:8080`), and Grafana 10.4.2 (`:3000`).
+- **7-task modular Airflow DAG** (`dags/phase1_sdi_dag.py`): schema init → 7-domain data oversampling (`src/generator.py`) → file watcher & SHA-256 idempotent API registration (`src/file_watcher.py`, `src/ingestion_api.py`) → chunked Postgres raw load (`src/raw_loader.py`) → IoT streaming ingestion (`src/stream_ingest.py`) → DuckDB star schema & SCD Type 2 transform (`src/transform.py`) → pre-aggregated summary tables, partitioned Parquet & timed query benchmarks (`src/query_layer.py`).
+- **Grafana DE Observability Dashboard** (`dashboards/de_observability_dashboard.json`): live monitoring for Batch Ingestion, Streaming Ingestion, Storage & Staging, and Analytical Query Optimization.
+- Remaining before final M1 submission: cross-check main Excel workbook, finalize PDF reports, and record the 5-minute demo video.
 
-See [the worklist](MILESTONE_WORKLIST.md) and [Milestone 1 handout](milestones/m1/handout.md) for the next tasks and verified checkpoints.
+See [the worklist](MILESTONE_WORKLIST.md) and [Milestone 1 handout](milestones/m1/handout.md) for verified checkpoints and remaining submission items.
 
 ## Repository layout
 

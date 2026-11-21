@@ -64,6 +64,28 @@ CREATE TABLE IF NOT EXISTS ops.query_log (
     status TEXT,
     error_msg TEXT
 );
+
+CREATE TABLE IF NOT EXISTS ops.validation_log (
+    id SERIAL PRIMARY KEY,
+    logged_at_utc TIMESTAMP DEFAULT (now() AT TIME ZONE 'utc'),
+    table_name TEXT,
+    total_rows INT,
+    valid_rows INT,
+    rejected_rows INT
+);
+
+CREATE TABLE IF NOT EXISTS ops.stream_metrics (
+    id SERIAL PRIMARY KEY,
+    logged_at_utc TIMESTAMP DEFAULT (now() AT TIME ZONE 'utc'),
+    run_label TEXT,
+    window_seq INT,
+    events_ingested INT,
+    dropped_records INT,
+    duration_sec NUMERIC,
+    throughput_eps NUMERIC,
+    avg_latency_sec NUMERIC,
+    p95_latency_sec NUMERIC
+);
 """
 
 def init_db():

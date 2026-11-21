@@ -2,21 +2,43 @@ from datetime import datetime, timedelta
 from airflow import DAG
 from airflow.operators.python import PythonOperator
 
+
 def _init_db():
     from proj_db import init_db
     init_db()
 
-def _generate_run_1():
+
+def _generate_batch(**context):
     import generator
-    generator.generate_run("run_001")
+    run_tag = context.get("ts_nodash", "manual")
+    generator.generate_run(run_label=f"dag_{run_tag}")
+
 
 def _register_incoming():
     import file_watcher
     file_watcher.scan_once()
 
+
 def _load_batches():
     import raw_loader
     raw_loader.load_registered_batches()
+
+
+def _stream_iot(**context):
+    import stream_ingest
+    run_tag = context.get("ts_nodash", "manual")
+    stream_ingest.run_stream_simulation(run_label=f"dag_{run_tag}")
+
+
+def _transform_star_schema():
+    import transform
+    transform.run()
+
+
+def _optimize_and_query():
+    import query_layer
+    query_layer.run()
+
 
 with DAG(
     dag_id="phase1_sdi_pipeline",
@@ -27,8 +49,11 @@ with DAG(
     tags=["milestone1", "sdi"],
 ) as dag:
     t_init = PythonOperator(task_id="init_postgres_schemas", python_callable=_init_db)
-    t_gen = PythonOperator(task_id="oversample_batch_data", python_callable=_generate_run_1)
+    t_gen = PythonOperator(task_id="oversample_batch_data", python_callable=_generate_batch)
     t_reg = PythonOperator(task_id="watch_and_register_api", python_callable=_register_incoming)
     t_load = PythonOperator(task_id="chunk_load_to_postgres", python_callable=_load_batches)
+    t_stream = PythonOperator(task_id="stream_iot_events", python_callable=_stream_iot)
+    t_trf = PythonOperator(task_id="transform_star_schema", python_callable=_transform_star_schema)
+    t_qry = PythonOperator(task_id="optimize_and_query", python_callable=_optimize_and_query)
 
-    t_init >> t_gen >> t_reg >> t_load
+    t_init >> t_gen >> t_reg >> t_load >> t_stream >> t_trf >> t_qry

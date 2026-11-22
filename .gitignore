@@ -41,3 +41,4 @@ Thumbs.db
 *.inspect.ndjson
 
 data/processed/
+data/failed/

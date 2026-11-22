@@ -69,7 +69,7 @@ NEEDED = {
     "sales": [
         "SalesTransactionID", "SalesDate", "SalesChannel", "PharmacyID", "PharmacyGLN",
         "PharmacyName", "PharmacyType", "HospitalID", "PharmacyCity", "PharmacyState",
-        "CountryCode", "PharmacyDeliveryDate", "DeliveryOTIFFlag", "MedicineID",
+        "CountryCode", "PharmacyDeliveryDate", "DeliveryOTIFFlag", "MedicineID", "GTIN14",
         "CustomerSegment", "PayerType", "PaymentMethod", "PromotionCode",
         "PrescriptionRequiredFlag", "ReturnFlag", "SaleStatus", "EcommerceDeliveryStatus",
         "DaysToExpiryAtSale", "QuantitySoldPacks", "GrossSalesAmountUSD",
@@ -128,7 +128,7 @@ def place(city: pd.Series, state: pd.Series, country: pd.Series) -> pd.DataFrame
     })
 
 
-def clean_master(raw: pd.DataFrame) -> pd.DataFrame:
+def clean_master(raw: pd.DataFrame, sales_raw: pd.DataFrame | None = None) -> pd.DataFrame:
     df = latest(raw, "MedicineID")
     form = txt(df["DosageForm"])
     code = form.str.lower().map(FORMS).fillna(form.str.upper().str[:3])
@@ -146,10 +146,25 @@ def clean_master(raw: pd.DataFrame) -> pd.DataFrame:
         "Over the counter": "OTC",
     })
 
-    gtin = txt(df["GTIN14"]).str.replace(r"\.0$", "", regex=True).str.zfill(14)
+    med_ids = txt(df["MedicineID"]).str.upper()
+    gtin = txt(df["GTIN14"]).str.replace(r"\.0$", "", regex=True)
+
+    # Recover exact 14-digit GTIN14 from 05_pharmacy_sales when 01_master_data was float-rounded
+    if sales_raw is not None and "GTIN14" in sales_raw.columns and "MedicineID" in sales_raw.columns:
+        s_gtin = pd.DataFrame({
+            "mid": txt(sales_raw["MedicineID"]).str.upper(),
+            "g": txt(sales_raw["GTIN14"]).str.replace(r"\.0$", "", regex=True),
+        })
+        s_gtin = s_gtin[(s_gtin["g"] != "") & (~s_gtin["g"].str.endswith("0000000"))].drop_duplicates("mid")
+        gtin_map = s_gtin.set_index("mid")["g"]
+        rounded_mask = gtin.str.endswith("0000000") | (gtin == "")
+        recovered = med_ids.map(gtin_map)
+        gtin = gtin.where(~(rounded_mask & recovered.notna()), recovered)
+
+    gtin = gtin.str.zfill(14)
 
     return pd.DataFrame({
-        "medicine_id": txt(df["MedicineID"]).str.upper(),
+        "medicine_id": med_ids,
         "internal_sku": txt(df["InternalSKU"]).str.upper(),
         "gtin14": gtin,
         "med_name": txt(df["GenericName"]).str.title(),
@@ -470,7 +485,7 @@ def run(staging: dict[str, pd.DataFrame] | None = None):
     os.makedirs(os.path.dirname(DUCKDB_PATH), exist_ok=True)
     staging = staging or load_raw_tables()
 
-    mdf = clean_master(staging["master"])
+    mdf = clean_master(staging["master"], staging.get("sales"))
     sdf = clean_sales(staging["sales"], mdf)
     hdf = clean_hospital(staging["hospital"])
 

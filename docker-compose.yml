@@ -60,9 +60,10 @@ services:
       - ./dags:/opt/airflow/dags
       - ./src:/opt/airflow/src
       - ./sql:/opt/airflow/sql
+      - ./tests:/opt/airflow/tests:ro
       - ./incoming:/opt/airflow/incoming
       - ./oversampled:/opt/airflow/oversampled
-      - ./Pharma.Supply.Chain.Dataset:/opt/airflow/Pharma.Supply.Chain.Dataset
+      - ./Pharma.Supply.Chain.Dataset:/opt/airflow/Pharma.Supply.Chain.Dataset:ro
       - ./data:/opt/airflow/data
       - ./warehouse:/opt/airflow/warehouse
 
@@ -70,6 +71,9 @@ services:
     image: grafana/grafana:10.4.2
     ports:
       - "3000:3000"
+    volumes:
+      - grafanadata:/var/lib/grafana
 
 volumes:
   pgdata:
+  grafanadata:

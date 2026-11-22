@@ -43,3 +43,11 @@ Record each meaningful change with date, branch or commit, result, verification,
 - Added continuous Airflow scheduling (`schedule="0 */6 * * *"`, `catchup=False`) in `dags/phase1_sdi_dag.py`, extended `dim_date` and validation bounds in `src/transform.py` through `2026-12-31`, and updated `src/raw_loader.py` to archive processed batches into `data/processed/` while keeping `Pharma.Supply.Chain.Dataset/` read-only.
 - Cleaned legacy defective batches and verified clean Baseline (`500,000` sales, `27,216` hospital) -> Refresh 1 (`510,000` / `27,972`) -> Refresh 2 (`520,000` / `28,728`) progression with `tests/audit_oversampling.py` (`0` defects across `20,000` sales & `1,512` hospital rows).
 - Generated `reports/Data_Oversampling_Methodology_Report.pdf` (1–2 page required oversampling methodology & verified statistics report).
+
+### 2026-11-22 — Step 2 Ingestion Layer Hardening, Streaming API & GTIN14 Precision Recovery
+- Hardened `src/ingestion_api.py`: added `GET /health`, server-side file size & SHA-256 verification (HTTP 422 on mismatch), atomic `ON CONFLICT DO NOTHING` batch registration, and new `POST /ingestion/stream` endpoint with `try/except` IoT schema validation logging directly to `ops.stream_metrics` & `ops.rejected_rows`.
+- Routed `src/stream_ingest.py` through `POST /ingestion/stream` (`1,602–2,568 ev/s`, `0.27–0.35s` avg/P95 latency).
+- Hardened `src/raw_loader.py`: honors Excel `sheet_name`, wraps each batch load in a single atomic transaction, archives loaded files under `data/processed/<domain>/`, quarantines failed files under `data/failed/<domain>/`, and raises `RuntimeError` so Airflow propagates task failures.
+- Protected original 7 source files by mounting `Pharma.Supply.Chain.Dataset` as `:ro` (read-only) in `docker-compose.yml`, added `./tests:ro` mount and persistent `grafanadata` volume.
+- Recovered all 63 distinct baseline `GTIN14`s from `raw.raw_pharmacy_sales` in `src/transform.py` (`69/69` unique 14-digit GTIN14s in `dim_medicine`, matching `DWH_Template_KHR.xlsx`).
+- Verified all 6 ingestion guarantees via `tests/test_ingestion_layer.py` (6/6 passed).

@@ -57,3 +57,8 @@ Record each meaningful change with date, branch or commit, result, verification,
 - Extended `ops.storage_log` in `src/proj_db.py` with `storage_layer`, `min_date`, `max_date`, and `distinct_months`.
 - Implemented `src/storage_metrics.py` tracking 20 storage objects across all layers: 7 Postgres `raw.*` tables (`565,441` rows, `353.65 MB` DB total), 9 DuckDB dim/fact tables (`553,742` cumulative DWH rows), and physical OS file sizes via `os.path.getsize()` for `warehouse/sdi.duckdb` (`48.76 MB`), `fact_pharmacy_sales_parquet` (`10.77 MB`), and `fact_hospital_demand_parquet` (`0.46 MB`), plus verified 38-month Date Coverage Span (`2023-01-30` to `2026-02-28`).
 - Wired `collect_storage_metrics` as task #8 in `dags/phase1_sdi_dag.py` (0 Airflow import errors), updated Row 3 of `dashboards/de_observability_dashboard.json`, and verified all 5 storage checks via `tests/test_storage_layer.py` (5/5 passed).
+
+### 2026-11-22 — Step 4 Transformation & Dimensional Modeling Hardening & Verification
+- Added `sql/02_duckdb_star_schema.sql` versioning the exact DuckDB Star Schema DDL (7 dimensions, 5 role-playing views, 2 fact tables) aligned 100% with `DWH_Template_KHR.xlsx`.
+- Upgraded `scd_load()` in `src/transform.py` to enforce true **SCD Type 0 (fixed) / Type 1 (overwrite) / Type 2 (version history)** separation matching `DWH_Template_KHR.xlsx`.
+- Created and passed `tests/test_dimensional_model.py` (5/5 passed): idempotent reload (`520,000` sales, `28,728` hospital demand, `69` medicines), all 14 Star Schema objects verified, `0` orphan FKs across all 11 joins, exact `$0.00` / `0`-pack Postgres `staging.*` ↔ DuckDB `fact_*` reconciliation (`NSV=$6,213,697.93`, `Margin=$1,453,226.33`), and live SCD Type 0/1/2 simulation proof.

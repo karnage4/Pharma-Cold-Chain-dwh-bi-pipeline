@@ -398,14 +398,21 @@ def run_sql(con, script: str):
             con.execute(stmt)
 
 
-def scd_load(con, dim: str, key: str, nk: str, src: str, type0_1: list[str], type2: list[str]):
-    cols = [nk] + type0_1 + type2
+def scd_load(con, dim: str, key: str, nk: str, src: str, type0: list[str], type1: list[str], type2: list[str]):
+    """
+    Implements true SCD Type 0 + Type 1 + Type 2 matching DWH_Template_KHR.xlsx:
+      - Type 0 (Fixed): inserted on first load and NEVER overwritten.
+      - Type 1 (Overwrite): updated in place across existing rows.
+      - Type 2 (Track History): expires active row (effective_to = current_date, is_current = 'N')
+        and inserts a new active version (is_current = 'Y') with a new surrogate key.
+    """
+    cols = [nk] + type0 + type1 + type2
     names = ", ".join(cols)
     picked = ", ".join(f"s.{c}" for c in cols)
     changed = " OR ".join(f"{dim}.{c} IS DISTINCT FROM s.{c}" for c in type2)
 
-    if type0_1:
-        sets = ", ".join(f"{c} = s.{c}" for c in type0_1)
+    if type1:
+        sets = ", ".join(f"{c} = s.{c}" for c in type1)
         con.execute(f"UPDATE {dim} SET {sets} FROM {src} s WHERE {dim}.{nk} = s.{nk}")
 
     con.execute(
@@ -513,28 +520,24 @@ def run(staging: dict[str, pd.DataFrame] | None = None):
         for name, df in [("m", mdf), ("s", sdf), ("h", hdf), ("p", pharm), ("hp", hosp), ("loc", locs)]:
             con.register(name, df)
 
-        # SCD Type 2 attributes aligned to final DWH Excel workbook
+        # True SCD Type 0 (fixed) / Type 1 (overwrite) / Type 2 (track history) per DWH_Template_KHR.xlsx
         scd_load(
             con, "dim_medicine", "medicine_key", "medicine_id", "m",
-            [
-                "internal_sku", "gtin14", "med_name", "fictional_brand_name",
-                "icd10_category", "dosage_form", "strength", "dosage_strength_label",
-                "route_of_administration",
-            ],
-            [
-                "disease_category", "therapeutic_class", "pack_size",
-                "prescription_class", "cold_chain_flag", "shelf_life_months",
-            ],
+            type0=["internal_sku", "gtin14", "dosage_form", "strength", "route_of_administration"],
+            type1=["med_name", "fictional_brand_name", "icd10_category", "dosage_strength_label"],
+            type2=["disease_category", "therapeutic_class", "pack_size", "prescription_class", "cold_chain_flag", "shelf_life_months"],
         )
         scd_load(
             con, "dim_pharmacy", "pharmacy_key", "pharmacy_id", "p",
-            ["pharmacy_gln", "pharmacy_name"],
-            ["pharmacy_type"],
+            type0=["pharmacy_gln"],
+            type1=["pharmacy_name"],
+            type2=["pharmacy_type"],
         )
         scd_load(
             con, "dim_hospital", "hospital_key", "hospital_id", "hp",
-            ["hospital_gln", "hospital_name", "hospital_pharmacy_id", "average_occupancy_rate_pct", "catchment_population"],
-            ["hospital_type", "licensed_beds", "icu_beds", "trauma_level"],
+            type0=["hospital_gln"],
+            type1=["hospital_name", "hospital_pharmacy_id", "average_occupancy_rate_pct", "catchment_population"],
+            type2=["hospital_type", "licensed_beds", "icu_beds", "trauma_level"],
         )
         add_combos(con, "dim_location", "location_key", "loc", LOC_COLS)
         add_combos(con, "dim_sales_junk", "sales_junk_key", "s", SALES_JUNK)

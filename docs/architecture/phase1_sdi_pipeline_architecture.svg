@@ -1,0 +1,294 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" style="font-family:'Segoe UI', Arial, sans-serif; background:#f8fafc;">
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="900" fill="#f8fafc"/>
+
+  <!-- Title Banner -->
+  <rect x="24" y="18" width="1552" height="72" rx="10" fill="#0f172a"/>
+  <text x="48" y="50" font-size="23" font-weight="700" fill="#ffffff">Pharma Cold Chain — Automated DWH &amp; DE Pipeline Architecture (Phase 1: SDI Mart)</text>
+  <text x="48" y="75" font-size="13.5" fill="#94a3b8">Enterprise ODS Pattern: All 7 Domains Ingested into PostgreSQL Raw ODS  &#8594;  Phase 1 Filtered to 01_Master, 05_Sales &amp; 06_Hospital for DuckDB Star Schema</text>
+
+  <!-- ==================== COLUMN 1: SOURCE & OVERSAMPLING ==================== -->
+  <rect x="24" y="108" width="275" height="635" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="24" y="108" width="275" height="36" rx="10" fill="#0369a1"/>
+  <rect x="24" y="132" width="275" height="12" fill="#0369a1"/>
+  <text x="161" y="131" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">1. Source &amp; Oversampling</text>
+
+  <!-- Read-Only Source Box -->
+  <rect x="40" y="160" width="243" height="178" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="161" y="182" text-anchor="middle" font-size="13" font-weight="700" fill="#0c4a6e">Original 7 Source Files (:ro)</text>
+  <text x="161" y="199" text-anchor="middle" font-size="11" fill="#0369a1">Pharma.Supply.Chain.Dataset/ (Untouched)</text>
+  <text x="52" y="220" font-size="11.5" font-weight="700" fill="#15803d">&#9679; 01_master_data.xlsx (63)</text>
+  <text x="52" y="238" font-size="11.5" fill="#475569">&#9675; 02_manufacturing_data.csv (561)</text>
+  <text x="52" y="256" font-size="11.5" fill="#475569">&#9675; 03_manufacturer_delivery.csv (999)</text>
+  <text x="52" y="274" font-size="11.5" fill="#475569">&#9675; 04_warehouse_data.csv (112k)</text>
+  <text x="52" y="292" font-size="11.5" font-weight="700" fill="#15803d">&#9679; 05_pharmacy_sales.xlsx (500k)</text>
+  <text x="52" y="310" font-size="11.5" font-weight="700" fill="#15803d">&#9679; 06_hospital_demand.xlsx (27.2k)</text>
+  <text x="52" y="328" font-size="11.5" fill="#7c3aed">&#9679; 07_iot_streaming_data.csv (293k)</text>
+
+  <!-- Arrow down -->
+  <line x1="161" y1="338" x2="161" y2="372" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+
+  <!-- Oversampling Generator -->
+  <rect x="40" y="376" width="243" height="190" rx="8" fill="#ecfeff" stroke="#0891b2" stroke-width="1.5"/>
+  <text x="161" y="398" text-anchor="middle" font-size="13" font-weight="700" fill="#164e63">Python Oversampling Layer</text>
+  <text x="161" y="415" text-anchor="middle" font-size="11" fill="#0e7490">src/generator.py (All 7 Domains)</text>
+  <text x="52" y="438" font-size="11.5" fill="#1e293b">&#8226; Refresh 1: 2026-01 (+17,839 rows)</text>
+  <text x="52" y="456" font-size="11.5" fill="#1e293b">&#8226; Refresh 2: 2026-02 (+17,839 rows)</text>
+  <text x="52" y="474" font-size="11.5" fill="#1e293b">&#8226; Synced timestamps &amp; expiry (0 err)</text>
+  <text x="52" y="492" font-size="11.5" fill="#1e293b">&#8226; Exact hospital stock balance</text>
+  <text x="52" y="510" font-size="11.5" fill="#1e293b">&#8226; Zero-defect audit: PASS</text>
+  <rect x="52" y="523" width="219" height="32" rx="5" fill="#cffafe"/>
+  <text x="161" y="537" text-anchor="middle" font-size="10.5" font-weight="600" fill="#155e75">Outputs: oversampled/ + generation_log</text>
+  <text x="161" y="550" text-anchor="middle" font-size="10.5" font-weight="600" fill="#155e75">&amp; Drop Zone: incoming/</text>
+
+  <!-- Streaming Producer -->
+  <rect x="40" y="584" width="243" height="142" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="161" y="606" text-anchor="middle" font-size="13" font-weight="700" fill="#4c1d95">IoT Stream Producer</text>
+  <text x="161" y="623" text-anchor="middle" font-size="11" fill="#6d28d9">src/stream_ingest.py (07_iot)</text>
+  <text x="52" y="646" font-size="11.5" fill="#1e293b">&#8226; Micro-batch telemetry windows</text>
+  <text x="52" y="664" font-size="11.5" fill="#1e293b">&#8226; Simulates live event timestamps</text>
+  <text x="52" y="682" font-size="11.5" fill="#1e293b">&#8226; 1.5% malformed guard test</text>
+  <text x="52" y="700" font-size="11.5" font-weight="700" fill="#6d28d9">&#8594; POST /ingestion/stream</text>
+
+  <!-- ==================== COLUMN 2: INGESTION LAYER ==================== -->
+  <rect x="328" y="108" width="275" height="635" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="328" y="108" width="275" height="36" rx="10" fill="#0284c7"/>
+  <rect x="328" y="132" width="275" height="12" fill="#0284c7"/>
+  <text x="465" y="131" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">2. Ingestion Layer (API + Watcher)</text>
+
+  <!-- File Watcher -->
+  <rect x="344" y="160" width="243" height="118" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="465" y="182" text-anchor="middle" font-size="13" font-weight="700" fill="#0c4a6e">Automated File Watcher</text>
+  <text x="465" y="199" text-anchor="middle" font-size="11" fill="#0369a1">src/file_watcher.py</text>
+  <text x="356" y="220" font-size="11.5" fill="#1e293b">&#8226; Watches incoming/ (.csv / .xlsx)</text>
+  <text x="356" y="238" font-size="11.5" fill="#1e293b">&#8226; File stability check + SHA-256</text>
+  <text x="356" y="256" font-size="11.5" fill="#1e293b">&#8226; Maps all 7 approved domains</text>
+
+  <line x1="465" y1="278" x2="465" y2="306" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+
+  <!-- FastAPI Service -->
+  <rect x="344" y="310" width="243" height="225" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="465" y="332" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">FastAPI Ingestion Service</text>
+  <text x="465" y="349" text-anchor="middle" font-size="11" fill="#1d4ed8">src/ingestion_api.py (Port :8000)</text>
+  <rect x="356" y="362" width="219" height="76" rx="5" fill="#dbeafe"/>
+  <text x="364" y="379" font-size="11.5" font-weight="700" fill="#1e40af">POST /ingestion/batches</text>
+  <text x="364" y="396" font-size="10.8" fill="#1e293b">&#8226; Path-traversal guard (HTTP 403)</text>
+  <text x="364" y="412" font-size="10.8" fill="#1e293b">&#8226; Server SHA-256 &amp; size verify (422)</text>
+  <text x="364" y="428" font-size="10.8" fill="#1e293b">&#8226; Atomic ON CONFLICT idempotency</text>
+
+  <rect x="356" y="446" width="219" height="76" rx="5" fill="#ede9fe"/>
+  <text x="364" y="463" font-size="11.5" font-weight="700" fill="#5b21b6">POST /ingestion/stream</text>
+  <text x="364" y="480" font-size="10.8" fill="#1e293b">&#8226; try/except schema &amp; range guard</text>
+  <text x="364" y="496" font-size="10.8" fill="#1e293b">&#8226; Valid &#8594; raw_iot_streaming</text>
+  <text x="364" y="512" font-size="10.8" fill="#1e293b">&#8226; Drops &#8594; ops.rejected_rows</text>
+
+  <line x1="465" y1="535" x2="465" y2="564" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+
+  <!-- Atomic Raw Loader -->
+  <rect x="344" y="568" width="243" height="158" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="465" y="590" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">Atomic Chunked Raw Loader</text>
+  <text x="465" y="607" text-anchor="middle" font-size="11" fill="#15803d">src/raw_loader.py</text>
+  <text x="356" y="628" font-size="11.5" fill="#1e293b">&#8226; Single transaction per batch file</text>
+  <text x="356" y="646" font-size="11.5" fill="#1e293b">&#8226; 25k chunks + Excel sheet_name</text>
+  <text x="356" y="664" font-size="11.5" fill="#1e293b">&#8226; Success &#8594; data/processed/&lt;domain&gt;/</text>
+  <text x="356" y="682" font-size="11.5" fill="#1e293b">&#8226; Error &#8594; data/failed/ + raises to DAG</text>
+  <text x="356" y="700" font-size="11.5" font-weight="700" fill="#15803d">&#8226; 100% Batch Success (17/17)</text>
+
+  <!-- Connectors Col 1 -> Col 2 -->
+  <path d="M 283 470 L 310 470 L 310 218 L 340 218" fill="none" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+  <path d="M 283 655 L 316 655 L 316 484 L 352 484" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arrow-purple)"/>
+
+  <!-- ==================== COLUMN 3: POSTGRES ODS & FILTER ==================== -->
+  <rect x="632" y="108" width="295" height="635" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="632" y="108" width="295" height="36" rx="10" fill="#6d28d9"/>
+  <rect x="632" y="132" width="295" height="12" fill="#6d28d9"/>
+  <text x="779" y="131" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">3. PostgreSQL 15 (ODS &amp; Staging)</text>
+
+  <!-- Raw ODS (All 7) -->
+  <rect x="648" y="160" width="263" height="196" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="779" y="182" text-anchor="middle" font-size="13" font-weight="700" fill="#4c1d95">raw.* Schema (All 7 Domains)</text>
+  <text x="779" y="199" text-anchor="middle" font-size="11" fill="#6d28d9">Unmodified Text ODS (565k rows / 345 MB)</text>
+  <rect x="658" y="210" width="243" height="64" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text x="666" y="227" font-size="11.2" font-weight="700" fill="#14532d">Phase 1 SDI Active (3 Domains):</text>
+  <text x="666" y="244" font-size="11" fill="#166534">&#8226; raw_master (69)  &#8226; raw_pharmacy_sales (520k)</text>
+  <text x="666" y="261" font-size="11" fill="#166534">&#8226; raw_hospital_demand (28,728)</text>
+
+  <rect x="658" y="282" width="243" height="64" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,2"/>
+  <text x="666" y="299" font-size="11.2" font-weight="700" fill="#334155">Parked for Phase 2 &amp; 3 (4 Domains):</text>
+  <text x="666" y="316" font-size="10.8" fill="#475569">&#8226; raw_manufacturing (60) &#8226; raw_delivery (100)</text>
+  <text x="666" y="333" font-size="10.8" fill="#475569">&#8226; raw_warehouse (4k) &#8226; raw_iot_streaming (12.5k)</text>
+
+  <!-- Phase 1 Filter Badge + Arrow -->
+  <line x1="779" y1="356" x2="779" y2="412" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <rect x="676" y="366" width="206" height="28" rx="14" fill="#15803d"/>
+  <text x="779" y="384" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">PHASE 1 FILTER: 01, 05, 06 ONLY</text>
+
+  <!-- Typed Staging -->
+  <rect x="648" y="416" width="263" height="132" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="779" y="438" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">staging.* Typed Views</text>
+  <text x="779" y="455" text-anchor="middle" font-size="11" fill="#15803d">sql/01_typed_staging.sql (SDI Only)</text>
+  <text x="660" y="476" font-size="11.5" fill="#1e293b">&#8226; staging.stg_master (69/69 GTIN14)</text>
+  <text x="660" y="494" font-size="11.5" fill="#1e293b">&#8226; staging.stg_pharmacy_sales (520k)</text>
+  <text x="660" y="512" font-size="11.5" fill="#1e293b">&#8226; staging.stg_hospital_demand (28.7k)</text>
+  <text x="660" y="530" font-size="11" fill="#15803d">Deduplicated, typed DATE/INT/NUMERIC</text>
+
+  <!-- Ops Telemetry Schema -->
+  <rect x="648" y="566" width="263" height="160" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="779" y="588" text-anchor="middle" font-size="13" font-weight="700" fill="#7f1d1d">ops.* Telemetry &amp; Audit DB</text>
+  <text x="779" y="605" text-anchor="middle" font-size="11" fill="#b91c1c">Feeds All 4 Grafana DE Dashboards</text>
+  <text x="660" y="626" font-size="11.2" fill="#1e293b">&#8226; ops.batch_run &amp; batch_state_history</text>
+  <text x="660" y="644" font-size="11.2" fill="#1e293b">&#8226; ops.stream_metrics &amp; rejected_rows</text>
+  <text x="660" y="662" font-size="11.2" fill="#1e293b">&#8226; ops.storage_log (20 objects / 405 MB)</text>
+  <text x="660" y="680" font-size="11.2" fill="#1e293b">&#8226; ops.validation_log (0% rejected)</text>
+  <text x="660" y="698" font-size="11.2" fill="#1e293b">&#8226; ops.query_log (132 runs / 0% err)</text>
+
+  <!-- Connectors Col 2 -> Col 3 -->
+  <path d="M 587 640 L 612 640 L 612 248 L 644 248" fill="none" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <path d="M 587 484 L 620 484 L 620 315 L 644 315" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-purple)"/>
+
+  <!-- ==================== COLUMN 4: DUCKDB STAR SCHEMA & QUERY OPT ==================== -->
+  <rect x="956" y="108" width="305" height="635" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="956" y="108" width="305" height="36" rx="10" fill="#15803d"/>
+  <rect x="956" y="132" width="305" height="12" fill="#15803d"/>
+  <text x="1108" y="131" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">4. DuckDB Star Schema &amp; Query Opt</text>
+
+  <!-- Star Schema -->
+  <rect x="972" y="160" width="273" height="278" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="1108" y="182" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">DuckDB OLAP Star Schema</text>
+  <text x="1108" y="199" text-anchor="middle" font-size="11" fill="#15803d">warehouse/sdi.duckdb (48.76 MB)</text>
+
+  <rect x="984" y="210" width="249" height="72" rx="5" fill="#dcfce7"/>
+  <text x="992" y="227" font-size="11.2" font-weight="700" fill="#14532d">2 Incremental Fact Tables ($0.00 Var):</text>
+  <text x="992" y="244" font-size="11" fill="#1e293b">&#8226; fact_pharmacy_sales (520,000 rows)</text>
+  <text x="992" y="261" font-size="11" fill="#1e293b">&#8226; fact_hospital_demand (28,728 rows)</text>
+  <text x="992" y="276" font-size="10.2" fill="#15803d">0 orphan FKs across all 11 joins</text>
+
+  <rect x="984" y="290" width="249" height="136" rx="5" fill="#ffffff" stroke="#86efac"/>
+  <text x="992" y="307" font-size="11.2" font-weight="700" fill="#14532d">7 Dimensions + 5 Role-Playing Views:</text>
+  <text x="992" y="324" font-size="10.8" fill="#1e293b">&#8226; dim_medicine (69) — SCD Type 0/1/2</text>
+  <text x="992" y="341" font-size="10.8" fill="#1e293b">&#8226; dim_pharmacy (60) &amp; dim_hospital (12)</text>
+  <text x="992" y="358" font-size="10.8" fill="#1e293b">&#8226; dim_date (1,461: 2023-2026) + 3 views</text>
+  <text x="992" y="375" font-size="10.8" fill="#1e293b">&#8226; dim_location (18) + 2 views</text>
+  <text x="992" y="392" font-size="10.8" fill="#1e293b">&#8226; dim_sales_junk (11 flags, 3,390)</text>
+  <text x="992" y="409" font-size="10.8" fill="#1e293b">&#8226; dim_demand_junk (3 flags, 4)</text>
+
+  <line x1="1108" y1="438" x2="1108" y2="466" stroke="#d97706" stroke-width="2.2" marker-end="url(#arrow-amber)"/>
+
+  <!-- Query Optimization Layer -->
+  <rect x="972" y="470" width="273" height="256" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+  <text x="1108" y="492" text-anchor="middle" font-size="13" font-weight="700" fill="#78350f">Analytical Query &amp; Optimization</text>
+  <text x="1108" y="509" text-anchor="middle" font-size="11" fill="#b45309">src/query_layer.py &amp; sql/03_analytical</text>
+  <text x="984" y="532" font-size="11.2" font-weight="700" fill="#92400e">Optimizations Built:</text>
+  <text x="984" y="550" font-size="11" fill="#1e293b">&#8226; 4 Pre-Aggregated Summary Tables</text>
+  <text x="984" y="567" font-size="11" fill="#1e293b">&#8226; 12 OLAP Indexes (Fact.Table sheet)</text>
+  <text x="984" y="584" font-size="11" fill="#1e293b">&#8226; 42 Hive-Partitioned Parquet Files</text>
+  <text x="994" y="600" font-size="10.3" fill="#64748b">(38 mo sales + 4 yr hospital, 11.23 MB)</text>
+
+  <rect x="984" y="612" width="249" height="102" rx="5" fill="#fef3c7"/>
+  <text x="992" y="629" font-size="11.2" font-weight="700" fill="#78350f">Verified Speedups (raw == opt, 0% err):</text>
+  <text x="992" y="646" font-size="10.8" fill="#1e293b">&#8226; Q1 (NSV/Margin/ATV): 40.0 &#8594; 4.2 ms (9.4x)</text>
+  <text x="992" y="663" font-size="10.8" fill="#1e293b">&#8226; Q2 (Cold-Chain WAPE): 5.7 &#8594; 3.4 ms (1.7x)</text>
+  <text x="992" y="680" font-size="10.8" fill="#1e293b">&#8226; Q3 (Cross-Fact OTIF): 28.6 &#8594; 4.1 ms (7.0x)</text>
+  <text x="992" y="697" font-size="10.8" fill="#1e293b">&#8226; Q4 &amp; Q5: 1.6x &amp; 2.3x faster (2.8 ms)</text>
+
+  <!-- Connector Col 3 -> Col 4 -->
+  <path d="M 911 482 L 938 482 L 938 298 L 968 298" fill="none" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+
+  <!-- ==================== COLUMN 5: GRAFANA OBSERVABILITY & PHASE 2/3 ==================== -->
+  <rect x="1290" y="108" width="286" height="635" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="1290" y="108" width="286" height="36" rx="10" fill="#dc2626"/>
+  <rect x="1290" y="132" width="286" height="12" fill="#dc2626"/>
+  <text x="1433" y="131" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">5. Observability &amp; Downstream</text>
+
+  <!-- Grafana Dashboard -->
+  <rect x="1306" y="160" width="254" height="366" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+  <text x="1433" y="182" text-anchor="middle" font-size="13" font-weight="700" fill="#7f1d1d">Grafana DE Observability</text>
+  <text x="1433" y="199" text-anchor="middle" font-size="11" fill="#b91c1c">Port :3000 (20/20 Live SQL Panels)</text>
+
+  <rect x="1318" y="212" width="230" height="68" rx="5" fill="#ffffff" stroke="#fca5a5"/>
+  <text x="1326" y="229" font-size="11.2" font-weight="700" fill="#0369a1">Row 1: Batch Ingestion (2%)</text>
+  <text x="1326" y="246" font-size="10.5" fill="#1e293b">&#8226; 100% Success | 563k rows</text>
+  <text x="1326" y="263" font-size="10.5" fill="#1e293b">&#8226; Horizontal Duration Bar Chart</text>
+
+  <rect x="1318" y="288" width="230" height="68" rx="5" fill="#ffffff" stroke="#fca5a5"/>
+  <text x="1326" y="305" font-size="11.2" font-weight="700" fill="#6d28d9">Row 2: Streaming Ingestion (2%)</text>
+  <text x="1326" y="322" font-size="10.5" fill="#1e293b">&#8226; 990.6 ev/s | 0.296s lat | 34 drops</text>
+  <text x="1326" y="339" font-size="10.5" fill="#1e293b">&#8226; Throughput &amp; Latency Line Charts</text>
+
+  <rect x="1318" y="364" width="230" height="68" rx="5" fill="#ffffff" stroke="#fca5a5"/>
+  <text x="1326" y="381" font-size="11.2" font-weight="700" fill="#15803d">Row 3: Storage &amp; Staging (2%)</text>
+  <text x="1326" y="398" font-size="10.5" fill="#1e293b">&#8226; 1.12M rows | 405 MB | 38 Mo Span</text>
+  <text x="1326" y="415" font-size="10.5" fill="#1e293b">&#8226; 7-Domain Storage Donut Chart</text>
+
+  <rect x="1318" y="440" width="230" height="72" rx="5" fill="#ffffff" stroke="#fca5a5"/>
+  <text x="1326" y="457" font-size="11.2" font-weight="700" fill="#b45309">Row 4: Query Optimization (2%)</text>
+  <text x="1326" y="474" font-size="10.5" fill="#1e293b">&#8226; 132 Queries | 0% Error | 3.14 ms</text>
+  <text x="1326" y="491" font-size="10.5" fill="#1e293b">&#8226; Raw vs. Optimized Column Chart</text>
+
+  <!-- Next Milestones Box -->
+  <rect x="1306" y="544" width="254" height="182" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="1433" y="566" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">Next Milestones (Ready)</text>
+  <text x="1318" y="592" font-size="11.2" font-weight="700" fill="#0369a1">Phase 1 Milestone 2 (BI):</text>
+  <text x="1318" y="610" font-size="10.8" fill="#475569">&#8226; SDI Business BI Dashboards on</text>
+  <text x="1318" y="626" font-size="10.8" fill="#475569">  DuckDB Mart + 2 Live Refreshes</text>
+  <text x="1318" y="654" font-size="11.2" font-weight="700" fill="#475569">Phase 2 &amp; 3 Marts:</text>
+  <text x="1318" y="672" font-size="10.8" fill="#475569">&#8226; Inventory (02, 03, 04) &amp; Telemetry</text>
+  <text x="1318" y="688" font-size="10.8" fill="#475569">  (07) read directly from raw.* ODS</text>
+  <text x="1318" y="708" font-size="10.8" fill="#475569">&#8226; Enterprise Fact Constellation</text>
+
+  <!-- Telemetry feedback arrows into ops.* and Grafana -->
+  <path d="M 1245 595 L 1272 595 L 1272 475 L 1302 475" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#arrow-amber)"/>
+  <path d="M 911 650 L 942 650 L 942 758 L 1278 758 L 1278 340 L 1302 340" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#arrow-slate)"/>
+  <text x="1110" y="753" text-anchor="middle" font-size="10.5" font-weight="600" fill="#b91c1c">Live Telemetry from PostgreSQL ops.* Tables &#8594; Grafana (:3000)</text>
+
+  <!-- ==================== BOTTOM ORCHESTRATION BAR: AIRFLOW ==================== -->
+  <rect x="24" y="772" width="1552" height="106" rx="10" fill="#0f172a"/>
+  <text x="48" y="800" font-size="14" font-weight="700" fill="#38bdf8">Apache Airflow 2.9.3 Orchestrator (Port :8080) — DAG: phase1_sdi_pipeline  |  schedule="0 */6 * * *"  |  catchup=False  |  retries=1</text>
+
+  <!-- 8 Task Pills -->
+  <g font-size="10.8" font-weight="600" text-anchor="middle">
+    <rect x="44" y="816" width="168" height="42" rx="6" fill="#1e293b" stroke="#38bdf8"/><text x="128" y="835" fill="#ffffff">1. init_postgres</text><text x="128" y="850" fill="#94a3b8" font-size="9.5">schemas &amp; ops.*</text>
+    <line x1="212" y1="837" x2="232" y2="837" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+
+    <rect x="234" y="816" width="168" height="42" rx="6" fill="#1e293b" stroke="#38bdf8"/><text x="318" y="835" fill="#ffffff">2. oversample</text><text x="318" y="850" fill="#94a3b8" font-size="9.5">7-domain generator</text>
+    <line x1="402" y1="837" x2="422" y2="837" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+
+    <rect x="424" y="816" width="168" height="42" rx="6" fill="#1e293b" stroke="#38bdf8"/><text x="508" y="835" fill="#ffffff">3. watch_register</text><text x="508" y="850" fill="#94a3b8" font-size="9.5">SHA-256 FastAPI</text>
+    <line x1="592" y1="837" x2="612" y2="837" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+
+    <rect x="614" y="816" width="168" height="42" rx="6" fill="#1e293b" stroke="#38bdf8"/><text x="698" y="835" fill="#ffffff">4. chunk_load</text><text x="698" y="850" fill="#94a3b8" font-size="9.5">atomic PG raw.*</text>
+    <line x1="782" y1="837" x2="802" y2="837" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+
+    <rect x="804" y="816" width="168" height="42" rx="6" fill="#1e293b" stroke="#a78bfa"/><text x="888" y="835" fill="#ffffff">5. stream_iot</text><text x="888" y="850" fill="#c4b5fd" font-size="9.5">POST /stream</text>
+    <line x1="972" y1="837" x2="992" y2="837" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+
+    <rect x="994" y="816" width="168" height="42" rx="6" fill="#1e293b" stroke="#4ade80"/><text x="1078" y="835" fill="#ffffff">6. transform_sdi</text><text x="1078" y="850" fill="#86efac" font-size="9.5">01/05/06 &#8594; DuckDB</text>
+    <line x1="1162" y1="837" x2="1182" y2="837" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+
+    <rect x="1184" y="816" width="168" height="42" rx="6" fill="#1e293b" stroke="#fbbf24"/><text x="1268" y="835" fill="#ffffff">7. optimize_query</text><text x="1268" y="850" fill="#fde68a" font-size="9.5">4 Aggs / 12 Idx / PQ</text>
+    <line x1="1352" y1="837" x2="1372" y2="837" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+
+    <rect x="1374" y="816" width="180" height="42" rx="6" fill="#1e293b" stroke="#f87171"/><text x="1464" y="835" fill="#ffffff">8. storage_metrics</text><text x="1464" y="850" fill="#fca5a5" font-size="9.5">staging.* &amp; ops.*</text>
+  </g>
+</svg>

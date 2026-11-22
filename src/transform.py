@@ -543,28 +543,49 @@ def run(staging: dict[str, pd.DataFrame] | None = None):
         add_combos(con, "dim_sales_junk", "sales_junk_key", "s", SALES_JUNK)
         add_combos(con, "dim_demand_junk", "demand_junk_key", "h", DEMAND_JUNK)
 
-        # Validation rules (2023-2025 baseline + 2026 refresh periods)
+        # Comprehensive Data Validation Gates (Master, Sales, Hospital) logged to ops.validation_log
+        con.execute(
+            """
+            CREATE OR REPLACE TEMP TABLE m_ok AS
+            SELECT * FROM m
+            WHERE medicine_id <> '' AND internal_sku <> ''
+              AND regexp_matches(gtin14, '^[0-9]{14}$')
+              AND pack_size > 0 AND shelf_life_months > 0
+              AND wholesale_price_usd > 0 AND recommended_sales_price_usd > 0
+            """
+        )
         con.execute(
             """
             CREATE OR REPLACE TEMP TABLE s_ok AS
             SELECT * FROM s
-            WHERE qty > 0 AND net_sales IS NOT NULL AND sales_id <> ''
-              AND medicine_id <> '' AND pharmacy_id <> ''
+            WHERE sales_id <> '' AND medicine_id <> '' AND pharmacy_id <> ''
+              AND qty > 0
+              AND returned_qty >= 0 AND returned_qty <= qty
+              AND gross_sales > 0 AND net_sales > 0
+              AND discount >= 0 AND cogs >= 0
+              AND (wholesale_price_usd IS NULL OR wholesale_price_usd > 0)
+              AND (recommended_sales_price_usd IS NULL OR recommended_sales_price_usd > 0)
               AND sales_date BETWEEN DATE '2023-01-01' AND DATE '2026-12-31'
+              AND (delivery_date IS NULL OR delivery_date <= sales_date)
             """
         )
         con.execute(
             """
             CREATE OR REPLACE TEMP TABLE h_ok AS
             SELECT * FROM h
-            WHERE record_id <> '' AND forecast >= 0 AND requested >= 0
-              AND consumed >= 0 AND closing_stock >= 0
+            WHERE record_id <> '' AND hospital_id <> '' AND medicine_id <> ''
+              AND forecast >= 0 AND requested >= 0 AND consumed >= 0
+              AND unfulfilled >= 0 AND closing_stock >= 0 AND wastage_quantity_packs >= 0
+              AND stockout_days BETWEEN 0 AND 31
+              AND occupancy_rate_pct BETWEEN 0 AND 100
               AND month_date BETWEEN DATE '2023-01-01' AND DATE '2026-12-31'
             """
         )
 
+        m_valid = con.execute("SELECT count(*) FROM m_ok").fetchone()[0]
         s_valid = con.execute("SELECT count(*) FROM s_ok").fetchone()[0]
         h_valid = con.execute("SELECT count(*) FROM h_ok").fetchone()[0]
+        log_validation("master", len(mdf), m_valid)
         log_validation("sales", len(sdf), s_valid)
         log_validation("hospital", len(hdf), h_valid)
 

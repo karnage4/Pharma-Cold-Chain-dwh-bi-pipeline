@@ -18,7 +18,7 @@ Current submission is Phase 1 Milestone 1 SDI DWH through the Analytical Query &
 | Streaming Data Ingestion Layer + Dashboard (2%) | **100% Complete & Hardened** | `src/stream_ingest.py` -> FastAPI `POST /ingestion/stream` (`try/except` schema guard, `1,602–2,568 ev/s`, `0.27–0.35s` latency, malformed rows logged to `ops.rejected_rows` & `ops.stream_metrics`), Airflow task `stream_iot_events` |
 | Storage & Staging Layer + Dashboard (2%) | **100% Complete & Verified** | PostgreSQL `raw.*` (7 domains) + typed `staging.*` views (`sql/01_typed_staging.sql`), `src/storage_metrics.py` (`os.path.getsize()` for DuckDB `48.76 MB` & Parquet `11.23 MB`, Postgres `353.65 MB`, 9 DWH dim/fact row counts, 38-month Date Coverage `2023-01-30..2026-02-28`), `tests/test_storage_layer.py` (5/5 passed), Donut Chart in Grafana Row 3 |
 | Transformation & Dimensional Modeling Layer (2.5%) | **100% Complete & Verified** | `src/transform.py` (true SCD Type 0/1/2), `sql/02_duckdb_star_schema.sql`, `warehouse/sdi.duckdb` (7 dims, 5 role-playing views, 2 incremental facts: `520,000` sales & `28,728` hospital demand), `0` orphan FKs across 11 joins, exact `$0.00` Postgres-to-DuckDB reconciliation (`NSV=$6,213,697.93`), `tests/test_dimensional_model.py` (5/5 passed) |
-| Analytical Query Layer & Optimization + Dashboard (2%) | **Complete & verified** | `src/query_layer.py`, `ops.query_log` — 3 summary tables, 3 indexes, partitioned Parquet exports, 5 benchmarked queries (0% errors, up to 11.2x speedup on Q1), Raw vs Optimized Bar Chart in Grafana |
+| Analytical Query Layer & Optimization + Dashboard (2%) | **100% Complete & Verified** | `src/query_layer.py`, `sql/03_analytical_queries.sql`, `tests/test_query_layer.py` — 4 summary tables, 12 OLAP indexes, 38 monthly sales + 4 yearly hospital Parquet partitions, all 5 Excel queries verified `raw == optimized` with 0% error rate (Q1 **9.4x**, Q2 **1.7x**, Q3 cross-fact **7.0x**, Q4 **1.6x**, Q5 **2.3x** faster), Grafana Row 4 Column Chart |
 | End-to-End Airflow DAG (`phase1_sdi_pipeline`) | **Complete & verified** | `dags/phase1_sdi_dag.py` — 8 modular tasks (`schedule="0 */6 * * *"`), 0 import errors |
 | Grafana DE Observability Dashboard | **Complete & verified** | `dashboards/de_observability_dashboard.json` (all 4 DE sections imported and live on `http://localhost:3000`) |
 | Written Reports & Demo Video | Pending | Produce `Milestone.1.SDI.DWH.Report.pdf` (max 5 pages), 1–2 page Oversampling PDF, and `Milestone.1.SDI.DWH.Video` (max 5 mins) |
@@ -26,16 +26,16 @@ Current submission is Phase 1 Milestone 1 SDI DWH through the Analytical Query &
 
 ## Verified Warehouse & Observability Numbers (22 Nov 2026)
 
-- **DuckDB Star Schema (`src/check.py`, 100% aligned to final DWH Excel workbook)**:
-  - `dim_date`: `1,096` | `dim_medicine` (SCD2): `88` | `dim_pharmacy` (SCD2): `60` | `dim_hospital` (SCD2): `15` | `dim_location`: `18` | `dim_sales_junk`: `3,390` | `dim_demand_junk`: `4`
-  - `fact_pharmacy_sales`: `550,000` (grew incrementally `500,000 -> 520,000 -> 550,000`, 0 duplicates)
-  - `fact_hospital_demand`: `35,020` (grew incrementally `27,216 -> 28,216 -> 35,020`, 0 duplicates)
-- **Query Optimization (`ops.query_log`, final Excel Star Schema queries, 0% error rate)**:
-  - `q1_nsv_margin_atv_return_by_channel_rx`: `39.87 ms -> 4.56 ms` (**8.7x faster**, 286 rows)
-  - `q2_coldchain_stockouts_wape_wastage`: `5.44 ms -> 3.52 ms` (**1.5x faster**, 25 rows)
-  - `q3_unconstrained_demand_otif_dwell_top_cities` (cross-fact): `27.71 ms` (25 rows)
-  - `q4_top10_products_by_net_sales`: `4.56 ms -> 2.59 ms` (**1.8x faster**, 10 rows)
-  - `q5_margin_and_return_rate_by_channel`: `5.24 ms -> 2.22 ms` (**2.4x faster**, 3 channels)
+- **DuckDB Star Schema (`src/check.py`, 100% aligned to `DWH_Template_KHR.xlsx`)**:
+  - `dim_date`: `1,461` (2023–2026) | `dim_medicine` (SCD0/1/2): `69` (`69/69` unique `GTIN14`s) | `dim_pharmacy` (SCD0/1/2): `60` | `dim_hospital` (SCD0/1/2): `12` | `dim_location`: `18` | `dim_sales_junk`: `3,390` | `dim_demand_junk`: `4`
+  - `fact_pharmacy_sales`: `520,000` (Baseline `500,000` -> Refresh 1 `510,000` -> Refresh 2 `520,000`, `$0.00` variance)
+  - `fact_hospital_demand`: `28,728` (Baseline `27,216` -> Refresh 1 `27,972` -> Refresh 2 `28,728`, `0` variance)
+- **Query Optimization (`ops.query_log`, all 5 Excel Star Schema queries, `raw == optimized` exact match, 0% error rate)**:
+  - `q1_nsv_margin_atv_return_by_channel_rx`: `40.01 ms -> 4.24 ms` (**9.4x faster**, 286 rows)
+  - `q2_coldchain_stockouts_wape_wastage`: `5.68 ms -> 3.38 ms` (**1.7x faster**, 25 rows)
+  - `q3_unconstrained_demand_otif_dwell_top_cities` (cross-fact): `28.63 ms -> 4.08 ms` (**7.0x faster**, 25 rows)
+  - `q4_top10_products_by_net_sales`: `4.51 ms -> 2.79 ms` (**1.6x faster**, 10 rows)
+  - `q5_margin_and_return_rate_by_channel`: `6.34 ms -> 2.79 ms` (**2.3x faster**, 3 channels)
 
 ## Current design decision
 

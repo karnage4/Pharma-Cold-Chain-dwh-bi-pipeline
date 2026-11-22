@@ -62,3 +62,9 @@ Record each meaningful change with date, branch or commit, result, verification,
 - Added `sql/02_duckdb_star_schema.sql` versioning the exact DuckDB Star Schema DDL (7 dimensions, 5 role-playing views, 2 fact tables) aligned 100% with `DWH_Template_KHR.xlsx`.
 - Upgraded `scd_load()` in `src/transform.py` to enforce true **SCD Type 0 (fixed) / Type 1 (overwrite) / Type 2 (version history)** separation matching `DWH_Template_KHR.xlsx`.
 - Created and passed `tests/test_dimensional_model.py` (5/5 passed): idempotent reload (`520,000` sales, `28,728` hospital demand, `69` medicines), all 14 Star Schema objects verified, `0` orphan FKs across all 11 joins, exact `$0.00` / `0`-pack Postgres `staging.*` ↔ DuckDB `fact_*` reconciliation (`NSV=$6,213,697.93`, `Margin=$1,453,226.33`), and live SCD Type 0/1/2 simulation proof.
+
+### 2026-11-22 — Step 5 Analytical Query Layer & Optimization Hardening & Verification
+- Added pre-aggregated cross-fact summary table `agg_city_month_unconstrained_demand` + `Q3_OPT` and all 12 OLAP indexes matching `DWH_Template_KHR.xlsx` (`Fact.Table`) in `src/query_layer.py`.
+- Created `sql/03_analytical_queries.sql` versioning all 4 summary tables, 12 OLAP indexes, and 5 analytical SQL queries cleanly.
+- Cleaned legacy pre-Excel draft query names from `ops.query_log` so Grafana Row 4 shows only the 5 final Excel-aligned queries.
+- Created and passed `tests/test_query_layer.py`: verified exact row-for-row value equality (`raw == optimized`) on all 5 queries, Hive-partitioned Parquet reconciliation (`520,000` sales across 38 monthly partitions, `28,728` hospital demand across 4 yearly partitions), error-rate logging guard, and sub-5ms optimized performance across all 5 queries (Q1 **9.4x** `40.01->4.24 ms`, Q2 **1.7x** `5.68->3.38 ms`, Q3 cross-fact **7.0x** `28.63->4.08 ms`, Q4 **1.6x** `4.51->2.79 ms`, Q5 **2.3x** `6.34->2.79 ms`, `0%` error rate).

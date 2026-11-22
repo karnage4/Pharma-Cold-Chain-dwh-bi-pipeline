@@ -84,7 +84,10 @@ docker compose exec airflow airflow tasks list phase1_sdi_pipeline
 
 ## 4. Airflow UI Screenshots
 
-### Full 8-Task `phase1_sdi_pipeline` Grid View (5/5 All-Green Runs, Schedule `0 */6 * * *`)
+### Full 8-Task `phase1_sdi_pipeline` Graph View & 6/6 All-Green Run History
+![Airflow 8-Task Graph View](screenshots/03_airflow_8task_graph_view.png)
+
+### Full 8-Task `phase1_sdi_pipeline` Grid & Summary Details View
 ![Airflow 8-Task Grid View](screenshots/02_airflow_8task_grid_view.png)
 
 ### Earlier 6-Task Baseline Grid View (All-Green Verification)

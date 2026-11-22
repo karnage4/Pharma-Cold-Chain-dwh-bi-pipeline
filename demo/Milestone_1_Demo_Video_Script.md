@@ -70,7 +70,7 @@
 ### Segment 4 — Dimensional Design & Validation (`2:20 – 3:05`, 45 sec)
 - **Visual**: **Slide 6** (DuckDB Star Schema & Validation Gates)
 - **Narration**:
-  > "Next, Step 5 builds our **Sales and Demand Intelligence Warehouse** inside **DuckDB** (`warehouse/sdi.duckdb`), aligned 100% to our Excel template (`DWH_Template_KHR.xlsx`).
+  > "Next, Step 5 builds our **Sales and Demand Intelligence Warehouse** inside **DuckDB** (`warehouse/sdi.duckdb`), aligned 100% to our Excel template (`Milestone.1.SDI.DWH.Excel.xlsx`).
   >
   > Here we filter strictly to **Master Data, Pharmacy Sales, and Hospital Demand**. Before any row enters DuckDB, it passes **12 automated validation gates**—checking positive prices and quantities, valid 2023–2026 date bounds, non-null SKU IDs, exact 14-digit `GTIN14` barcode recovery, stockout day limits, and hospital occupancy bounds—all logged to `ops.validation_log` with **zero rejected rows** across valid loads.
   >

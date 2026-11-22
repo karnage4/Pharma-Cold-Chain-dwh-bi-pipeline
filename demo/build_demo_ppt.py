@@ -348,8 +348,18 @@ def build():
         cp2.font.size = Pt(10.5)
         cp2.font.color.rgb = RGBColor(203, 213, 225)
 
-    # Repo footer
-    rf = s1.shapes.add_textbox(Inches(0.85), Inches(6.55), Inches(8.0), Inches(0.5))
+    # Team & Repo footer
+    tf_team = s1.shapes.add_textbox(Inches(0.85), Inches(5.95), Inches(8.1), Inches(0.55))
+    tt = tf_team.text_frame
+    tt.word_wrap = True
+    tp1 = tt.paragraphs[0]
+    tp1.text = "Team: Karam Hussain (27857)  •  Muhammad Ramz (28423)  •  Syed Hamza Ahsan (28903)"
+    tp1.font.name = FONT_HEAD
+    tp1.font.size = Pt(11.5)
+    tp1.font.bold = True
+    tp1.font.color.rgb = WHITE
+
+    rf = s1.shapes.add_textbox(Inches(0.85), Inches(6.55), Inches(8.1), Inches(0.5))
     rtf = rf.text_frame
     rp = rtf.paragraphs[0]
     rp.text = "GitHub: github.com/karnage4/Pharma-Cold-Chain-dwh-bi-pipeline   |   Stack: Docker • FastAPI • PostgreSQL 15 • DuckDB • Airflow 2.9 • Grafana 10.4"
@@ -382,7 +392,7 @@ def build():
         ("7. Monitor:", "Postgres ops.* logs drive 20-panel Grafana DE dashboard."),
     ], accent=NAVY, font_size=10.5)
 
-    add_notes(s2, "0:10–0:45 — Walk through the Enterprise ODS design: all 7 domains are generated and landed in Postgres raw.* for enterprise completeness & IoT streaming, while Phase 1 SDI transformations strictly filter to 01_master_data, 05_pharmacy_sales_data, and 06_hospital_demand_data per DWH_Template_KHR.xlsx.")
+    add_notes(s2, "0:10–0:45 — Walk through the Enterprise ODS design: all 7 domains are generated and landed in Postgres raw.* for enterprise completeness & IoT streaming, while Phase 1 SDI transformations strictly filter to 01_master_data, 05_pharmacy_sales_data, and 06_hospital_demand_data per Milestone.1.SDI.DWH.Excel.xlsx.")
 
     # =========================================================================
     # SLIDE 3 — APACHE AIRFLOW ORCHESTRATION
@@ -436,12 +446,12 @@ def build():
 
     # Live Airflow Screenshot on left
     add_card(s3, 0.55, 2.28, 8.35, 4.65, fill=WHITE, border=BORDER)
-    add_picture_fit(s3, "02_airflow_8task_grid_view.png", 0.65, 2.38, 8.15, 4.45, border=False)
+    add_picture_fit(s3, "03_airflow_8task_graph_view.png", 0.65, 2.38, 8.15, 4.45, border=False)
 
     # Right highlights
     add_card(s3, 9.1, 2.28, 3.68, 4.65, fill=WHITE, border=BORDER, top_stripe=GREEN)
     add_bullets(s3, 9.28, 2.48, 3.32, 4.3, "Production DAG Highlights", [
-        ("5 / 5 All-Green Runs:", "0 failed runs; Mean duration 3m 34s across all 8 PythonOperators."),
+        ("6 / 6 All-Green Runs:", "0 failed runs; continuous automated execution across all 8 tasks."),
         ("Continuous Automation:", "Scheduled 0 */6 * * * (every 6h), catchup=False, retries=1 (20s delay)."),
         ("Lazy Imports:", "Zero DAG import errors; fast Scheduler heartbeat parsing."),
         ("Single-Writer Safe:", "Sequential ordering avoids DuckDB write-lock contention."),
@@ -562,7 +572,7 @@ def build():
     # =========================================================================
     s6 = prs.slides.add_slide(blank)
     add_header(s6, "Step 5: SDI Star Schema, SCD 0/1/2 & 12-Rule Validation (DuckDB)",
-               "Strictly filters to 01_master_data, 05_pharmacy_sales & 06_hospital_demand — 100% aligned to DWH_Template_KHR.xlsx", 6)
+               "Strictly filters to 01_master_data, 05_pharmacy_sales & 06_hospital_demand — 100% aligned to Milestone.1.SDI.DWH.Excel.xlsx", 6)
 
     # Left: Star schema inventory table
     add_card(s6, 0.55, 1.25, 7.15, 5.68, fill=WHITE, border=BORDER, top_stripe=NAVY)
@@ -620,41 +630,25 @@ def build():
     add_header(s7, "Step 7: Data Engineering Observability in Grafana (4 Rows, 20 Panels)",
                "Powered by PostgreSQL ops.* audit tables — monitors DE pipeline health (Business BI dashboards belong to Milestone 2)", 7)
 
-    # Top-left image: Batch & Streaming
-    add_card(s7, 0.55, 1.22, 7.55, 3.2, fill=WHITE, border=BORDER)
-    add_picture_fit(s7, "01_grafana_batch_and_streaming.jpg", 0.63, 1.28, 7.39, 3.08, border=False)
-
-    # Bottom-left image: Storage & Query stats
-    add_card(s7, 0.55, 4.54, 7.55, 2.42, fill=WHITE, border=BORDER)
-    add_picture_fit(s7, "02_grafana_storage_and_query_stats.png", 0.63, 4.6, 7.39, 2.3, border=False)
-
-    # Right 4-row legend cards
-    rows_info = [
-        ("Row 1 — Batch Ingestion", GREEN, "Success rate (100%), batches loaded (31), rows/sec, load duration, and 7-domain raw volume donut."),
-        ("Row 2 — Streaming Ingestion", BLUE, "Live throughput (~2,389 ev/s), latency (0.29s), valid vs dropped counts & ops.rejected_rows table."),
-        ("Row 3 — Storage & Staging", TEAL, "Real disk MB via os.path.getsize() (Postgres 368 MB, DuckDB 91 MB, Parquet 11.7 MB) + 39-month span."),
-        ("Row 4 — Analytical Queries", NAVY, "Queries logged, 0% error rate, avg latency, and side-by-side Raw vs Optimized speedup bars."),
+    # 2x2 crisp grid of all 4 brand-new live Grafana rows!
+    g_cards = [
+        (0.55, 1.24, "Row 1 — Batch Ingestion (100% • 38 Batches • 616k Rows)", GREEN, "01_grafana_row1_batch_ingestion.png"),
+        (6.78, 1.24, "Row 2 — IoT Streaming (2.88K ops/s • 280 ms • 110 Caught)", BLUE, "02_grafana_row2_streaming_iot.png"),
+        (0.55, 4.18, "Row 3 — Storage & Staging (1.21M Rows • 471 MB • 39 Mo)", TEAL, "03_grafana_row3_storage_staging.png"),
+        (6.78, 4.18, "Row 4 — Query Optimization (222 Queries • 0% Err • 3.70 ms)", NAVY, "04_grafana_row4_query_optimization.png"),
     ]
-    for i, (rt, col, desc) in enumerate(rows_info):
-        ry = 1.22 + i * 1.46
-        add_card(s7, 8.3, ry, 4.48, 1.32, fill=WHITE, border=BORDER, top_stripe=col)
-        tb = s7.shapes.add_textbox(Inches(8.46), Inches(ry + 0.14), Inches(4.16), Inches(1.1))
-        tf = tb.text_frame
-        tf.word_wrap = True
-        p1 = tf.paragraphs[0]
-        p1.text = rt
-        p1.font.name = FONT_HEAD
-        p1.font.size = Pt(11.5)
-        p1.font.bold = True
-        p1.font.color.rgb = col
-        p2 = tf.add_paragraph()
-        p2.space_before = Pt(3)
-        p2.text = desc
-        p2.font.name = FONT_BODY
-        p2.font.size = Pt(10)
-        p2.font.color.rgb = TEXT_BODY
+    for gx, gy, gtitle, gcol, gimg in g_cards:
+        add_card(s7, gx, gy, 6.0, 2.78, fill=WHITE, border=BORDER, top_stripe=gcol)
+        gtb = s7.shapes.add_textbox(Inches(gx + 0.14), Inches(gy + 0.11), Inches(5.72), Inches(0.28))
+        gp = gtb.text_frame.paragraphs[0]
+        gp.text = gtitle
+        gp.font.name = FONT_HEAD
+        gp.font.size = Pt(10.5)
+        gp.font.bold = True
+        gp.font.color.rgb = gcol
+        add_picture_fit(s7, gimg, gx + 0.1, gy + 0.42, 5.8, 2.28, border=False)
 
-    add_notes(s7, "3:05–3:45 — Show the 4-row, 20-panel Grafana DE Observability dashboard and switch to live Grafana (localhost:3000) to scroll through Batch, Streaming, Storage, and Query panels. Re-emphasize that Business BI dashboards are Milestone 2.")
+    add_notes(s7, "3:05–3:45 — Show all 4 live rows of the 20-panel Grafana DE Observability dashboard: Batch (100%, 38 batches), Streaming (2.88K ops/s, 280ms, 110 caught), Storage (1.21M rows, 471 MB, 39 months, 7-domain donut), and Query (222 queries, 0% error, 3.70ms avg opt). Re-emphasize Business BI is Milestone 2.")
 
     # =========================================================================
     # SLIDE 8 — REFRESH EVIDENCE & END-TO-END RECONCILIATION
@@ -736,7 +730,7 @@ def build():
     # Top optimization strategy cards
     opt_cards = [
         ("4 Summary Tables", TEAL, "agg_sales_region_channel_rx, agg_medicine_month, agg_coldchain_hospital_season, agg_city_month_unconstrained_demand"),
-        ("12 OLAP Indexes", BLUE, "Composite FK & grain indexes aligned to Fact.Table in DWH_Template_KHR.xlsx for instant join filtering"),
+        ("12 OLAP Indexes", BLUE, "Composite FK & grain indexes aligned to Fact.Table in Milestone.1.SDI.DWH.Excel.xlsx for instant join filtering"),
         ("43 Parquet Partitions", NAVY, "Hive-partitioned by year/month (39 sales + 4 hospital) — only 11.67 MB vs 91.26 MB DuckDB (7.8× smaller)"),
     ]
     for i, (ot, col, desc) in enumerate(opt_cards):
@@ -784,15 +778,15 @@ def build():
     style_table(qt, [3.15, 0.9, 0.9, 0.9, 0.95], header_bg=NAVY, font_size=9.8)
 
     # Right: Grafana speedup chart + highlight box
-    add_card(s9, 7.9, 2.74, 4.88, 1.98, fill=WHITE, border=BORDER, top_stripe=NAVY)
-    gt = s9.shapes.add_textbox(Inches(8.06), Inches(2.88), Inches(4.56), Inches(0.3))
+    add_card(s9, 7.9, 2.74, 4.88, 2.02, fill=WHITE, border=BORDER, top_stripe=NAVY)
+    gt = s9.shapes.add_textbox(Inches(8.06), Inches(2.86), Inches(4.56), Inches(0.28))
     gp = gt.text_frame.paragraphs[0]
     gp.text = "Grafana Row 4 — Raw (Green) vs Optimized (Yellow)"
     gp.font.name = FONT_HEAD
-    gp.font.size = Pt(11)
+    gp.font.size = Pt(10.5)
     gp.font.bold = True
     gp.font.color.rgb = NAVY
-    add_picture_fit(s9, "03_grafana_query_optimization_bars.png", 8.0, 3.22, 4.68, 1.38, border=False)
+    add_picture_fit(s9, "04_grafana_row4_query_optimization.png", 7.98, 3.16, 4.72, 1.52, border=False)
 
     add_card(s9, 7.9, 4.88, 4.88, 2.06, fill=TEAL_LIGHT, border=TEAL)
     add_bullets(s9, 8.08, 5.02, 4.52, 1.82, "Verified Accuracy & Error Rate", [

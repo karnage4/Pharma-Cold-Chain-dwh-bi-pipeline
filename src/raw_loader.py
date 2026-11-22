@@ -1,9 +1,13 @@
 import os
+import shutil
 import time
 from datetime import datetime, timezone
 import pandas as pd
 from sqlalchemy import text
+from proj_config import BASE
 from proj_db import engine, init_db, transition_batch
+
+PROCESSED_DIR = os.path.join(BASE, "data", "processed")
 
 def load_registered_batches():
     init_db()
@@ -43,7 +47,8 @@ def load_registered_batches():
                 accepted_rows=total_rows,
                 rejected_rows=0,
             )
-            os.remove(b.file_path)
+            os.makedirs(PROCESSED_DIR, exist_ok=True)
+            shutil.move(b.file_path, os.path.join(PROCESSED_DIR, os.path.basename(b.file_path)))
             print(f"[LOADED] batch={b.batch_id} source={b.source_name} rows={total_rows} time={dur}s")
         except Exception as e:
             transition_batch(

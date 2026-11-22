@@ -10,8 +10,13 @@ def _init_db():
 
 def _generate_batch(**context):
     import generator
-    run_tag = context.get("ts_nodash", "manual")
-    generator.generate_run(run_label=f"dag_{run_tag}")
+    dag_run = context.get("dag_run")
+    conf = (dag_run.conf or {}) if dag_run else {}
+    run_label = conf.get("run_label")
+    if not run_label:
+        ts = context.get("ts_nodash", "manual")
+        run_label = f"sched_{ts}"
+    generator.generate_run(run_label=run_label)
 
 
 def _register_incoming():
@@ -43,7 +48,7 @@ def _optimize_and_query():
 with DAG(
     dag_id="phase1_sdi_pipeline",
     start_date=datetime(2026, 11, 1),
-    schedule=None,
+    schedule="0 */6 * * *",
     catchup=False,
     default_args={"retries": 1, "retry_delay": timedelta(seconds=20)},
     tags=["milestone1", "sdi"],

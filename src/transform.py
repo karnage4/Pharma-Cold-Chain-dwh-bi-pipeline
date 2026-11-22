@@ -373,7 +373,7 @@ SELECT CAST(strftime(d, '%Y%m%d') AS INTEGER),
            WHEN month(d) IN (6, 7, 8) THEN 'Summer'
            ELSE 'Autumn'
        END
-FROM (SELECT CAST(unnest(generate_series(DATE '2023-01-01', DATE '2025-12-31', INTERVAL 1 DAY)) AS DATE) AS d)
+FROM (SELECT CAST(unnest(generate_series(DATE '2023-01-01', DATE '2026-12-31', INTERVAL 1 DAY)) AS DATE) AS d)
 """
 
 
@@ -525,14 +525,14 @@ def run(staging: dict[str, pd.DataFrame] | None = None):
         add_combos(con, "dim_sales_junk", "sales_junk_key", "s", SALES_JUNK)
         add_combos(con, "dim_demand_junk", "demand_junk_key", "h", DEMAND_JUNK)
 
-        # Validation rules
+        # Validation rules (2023-2025 baseline + 2026 refresh periods)
         con.execute(
             """
             CREATE OR REPLACE TEMP TABLE s_ok AS
             SELECT * FROM s
             WHERE qty > 0 AND net_sales IS NOT NULL AND sales_id <> ''
               AND medicine_id <> '' AND pharmacy_id <> ''
-              AND sales_date BETWEEN DATE '2023-01-01' AND DATE '2025-12-31'
+              AND sales_date BETWEEN DATE '2023-01-01' AND DATE '2026-12-31'
             """
         )
         con.execute(
@@ -541,7 +541,7 @@ def run(staging: dict[str, pd.DataFrame] | None = None):
             SELECT * FROM h
             WHERE record_id <> '' AND forecast >= 0 AND requested >= 0
               AND consumed >= 0 AND closing_stock >= 0
-              AND month_date BETWEEN DATE '2023-01-01' AND DATE '2025-12-31'
+              AND month_date BETWEEN DATE '2023-01-01' AND DATE '2026-12-31'
             """
         )
 
@@ -557,7 +557,7 @@ def run(staging: dict[str, pd.DataFrame] | None = None):
             SELECT (SELECT coalesce(max(pharmacy_sales_key), 0) FROM fact_pharmacy_sales) + row_number() OVER (ORDER BY s.sales_id),
                    m.medicine_key, p.pharmacy_key, l.location_key,
                    CAST(strftime(s.sales_date, '%Y%m%d') AS INTEGER),
-                   CASE WHEN s.delivery_date BETWEEN DATE '2023-01-01' AND DATE '2025-12-31'
+                   CASE WHEN s.delivery_date BETWEEN DATE '2023-01-01' AND DATE '2026-12-31'
                         THEN CAST(strftime(s.delivery_date, '%Y%m%d') AS INTEGER) END,
                    j.sales_junk_key,
                    s.sales_id,

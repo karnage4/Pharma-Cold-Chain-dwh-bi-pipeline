@@ -55,15 +55,15 @@
 ### Segment 3 — Data Generation, Batch Ingestion & Streaming (`1:25 – 2:20`, 55 sec)
 - **Visual**: **Slide 4** (Generation & Batch Ingestion, 30s) → **Slide 5** (IoT Streaming Simulation, 25s)
 - **Narration**:
-  > "Let's walk through how data enters the platform across Steps 1 to 4.
+  > "Here is how data enters the pipeline across Steps 1 to 4.
   >
-  > First, our Python generator (`src/generator.py`) creates coherent, defect-free refresh batches across all seven domains for non-overlapping future months—January, February, and March 2026—while keeping the original `Pharma.Supply.Chain.Dataset` folder mounted **read-only**. It synchronizes sales dates, UTC timestamps, delivery dates, expiry margins, financial math, and the exact hospital stock-balance equation (`Opening + Received - Dispensed - Wastage = Closing`).
+  > First, our Python generator creates realistic monthly refresh batches across all seven domains—for January, February, and March 2026—while keeping the original source files read-only and untouched, with valid dates, expiry windows, and hospital stock balances.
   >
-  > Second, our file watcher inspects `incoming/`, computes **SHA-256 checksums**, and registers each file through our **FastAPI** ingestion service (`POST /ingestion/batches`). The API enforces path-traversal protection (HTTP 403), server-side checksum validation (HTTP 422), and atomic `ON CONFLICT DO NOTHING` deduplication—so replaying a file can never create duplicate rows.
+  > Second, our file watcher detects new files in `incoming/` and registers them through FastAPI using SHA-256 checksums, which automatically blocks duplicate or tampered files.
   >
-  > Third, our raw loader appends records into PostgreSQL in 25,000-row chunks inside **one atomic transaction per file**, tagging every record with `batch_id` lineage, archiving succeeded files to `data/processed/`, and quarantining failed files to `data/failed/`. Across **31 batches**, we achieved a **100% load success rate** totaling nearly **600,000 raw rows**.
+  > Third, our raw loader writes each file into PostgreSQL in one atomic transaction with full batch lineage, moving loaded files to `processed/` and errors to `failed/`. Across **31 batches**, we achieved a **100% load success rate** totaling nearly **600,000 raw rows**.
   >
-  > Fourth, to simulate real-time telemetry, `stream_ingest.py` streams IoT cold-chain micro-batches through `POST /ingestion/stream`. A `try/except` schema and range guard catches malformed events—like out-of-range temperatures or missing IDs—and routes them to `ops.rejected_rows`, while valid events land in `raw.raw_iot_streaming` at roughly **2,389 events per second** with sub-second latency (**0.29s**)."
+  > Fourth, to simulate real-time cold-chain telemetry, IoT sensor micro-batches flow through FastAPI. A validation guard checks required IDs and temperature ranges—saving **6,013 valid events** into PostgreSQL and safely quarantining **73 malformed records** into `ops.rejected_rows` without crashing the stream, at **2,389 events per second** and **0.29 seconds** latency."
 
 ---
 

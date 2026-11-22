@@ -451,111 +451,111 @@ def build():
     add_notes(s3, "0:45–1:25 — Explain the 8 sequential PythonOperator tasks and switch briefly to the live Airflow UI (localhost:8080) to show 5/5 green runs, 8 tasks, and the 0 */6 * * * schedule.")
 
     # =========================================================================
-    # SLIDE 4 — DATA GENERATION & BATCH INGESTION (STEPS 1–3)
+    # SLIDE 4 — DATA GENERATION & BATCH INGESTION (STEPS 1–3) [SIMPLIFIED]
     # =========================================================================
     s4 = prs.slides.add_slide(blank)
-    add_header(s4, "Steps 1–3: Oversampling, Checksum Registration & Atomic Raw Load",
-               "Zero-defect 7-domain data generation paired with hardened FastAPI registration and single-transaction PostgreSQL ingestion", 4)
+    add_header(s4, "Steps 1–3: Data Generation & Batch Ingestion",
+               "Refresh data is generated safely, checked for duplicates via FastAPI, and loaded cleanly into PostgreSQL", 4)
 
-    # 3 vertical architectural columns
     cols = [
-        ("Step 1 — Data Oversampling", TEAL, [
-            ("Source Preservation:", "Original 7 datasets mounted read-only (:ro) — never mutated."),
-            ("7-Domain Refresh Batches:", "Non-overlapping future windows: 2026-01, 2026-02, 2026-03."),
-            ("Zero-Defect Audit:", "0 stale UTC timestamps, 0 post-expiry sales, 0 financial mismatches."),
-            ("Exact Hospital Identity:", "Opening + Received − Dispensed − Wastage == Closing (0 errors)."),
-            ("Audit Trail:", "Logs every generated file & row count to oversampled/generation_log.csv."),
+        ("1. Generate Refresh Data", TEAL, [
+            ("7-Domain Batches:", "Creates realistic monthly refresh files (Jan–Mar 2026)."),
+            ("Originals Untouched:", "Source files stay mounted read-only and never change."),
+            ("Consistent Rules:", "Valid dates, expiry windows, and hospital stock balances."),
         ]),
-        ("Step 2 — Detect & Register (API)", BLUE, [
-            ("File Watcher:", "src/file_watcher.py verifies file stability before computing SHA-256."),
-            ("FastAPI Service (:8000):", "POST /ingestion/batches validates every incoming file."),
-            ("Security Guards:", "Rejects path traversal (HTTP 403) and tampered size/hash (HTTP 422)."),
-            ("Atomic Deduplication:", "INSERT ... ON CONFLICT (source_name, sha256) DO NOTHING."),
-            ("Zero Duplicate Replays:", "Verified by automated idempotency test suite (6/6 passed)."),
+        ("2. Detect & Register", BLUE, [
+            ("Auto Detection:", "File watcher monitors incoming/ for new files."),
+            ("SHA-256 Checksum:", "FastAPI registers each file and blocks duplicates."),
+            ("Safety Checks:", "Rejects tampered hashes or invalid file paths."),
         ]),
-        ("Step 3 — Atomic Raw Storage", NAVY, [
-            ("1 Transaction per File:", "src/raw_loader.py streams 25,000-row chunks into Postgres raw.*."),
-            ("Full Batch Lineage:", "Every raw row carries batch_id & ingested_at; state history tracked."),
-            ("Excel & CSV Support:", "Honors workbook sheet_name for multi-tab baseline files."),
-            ("Archive & Quarantine:", "Succeeded → data/processed/<domain>/; Failed → data/failed/ + raises."),
-            ("Live Telemetry:", "31 / 31 batches loaded (100% success), 598,635 raw rows persisted."),
+        ("3. Store Raw Data", NAVY, [
+            ("Atomic Loading:", "One PostgreSQL transaction per file (all-or-nothing)."),
+            ("Full Lineage:", "Every raw record keeps its batch_id & load timestamp."),
+            ("Clean Routing:", "Loaded files move to processed/; errors go to failed/."),
         ]),
     ]
     for i, (title, col, bullets) in enumerate(cols):
         cx = 0.55 + i * 4.18
-        add_card(s4, cx, 1.28, 3.88, 4.35, fill=WHITE, border=BORDER, top_stripe=col)
-        add_bullets(s4, cx + 0.18, 1.48, 3.52, 4.05, title, bullets, accent=col, font_size=10.5)
+        add_card(s4, cx, 1.45, 3.88, 3.75, fill=WHITE, border=BORDER, top_stripe=col)
+        add_bullets(s4, cx + 0.22, 1.72, 3.44, 3.3, title, bullets, accent=col, font_size=12.5)
 
-    # Bottom KPI bar
-    add_kpi(s4, 0.55, 5.82, 2.9, 1.12, "31 / 31", "Batches Loaded", "100% success rate in ops.batch_run", GREEN)
-    add_kpi(s4, 3.65, 5.82, 2.9, 1.12, "598,635", "Raw Rows Persisted", "Across all 7 ODS domains", NAVY)
-    add_kpi(s4, 6.75, 5.82, 2.9, 1.12, "0 Defects", "Oversampling Audit", "20k sales & 1,512 hospital audited", TEAL)
-    add_kpi(s4, 9.85, 5.82, 2.93, 1.12, "6 / 6 PASS", "Ingestion Test Suite", "403, 422, replay & quarantine verified", BLUE)
+    # Bottom 3 clean KPI cards
+    add_kpi(s4, 0.55, 5.52, 3.88, 1.28, "31 / 31", "Batches Loaded", "100% success rate in PostgreSQL", GREEN)
+    add_kpi(s4, 4.73, 5.52, 3.88, 1.28, "598,635", "Raw Rows Stored", "Across all 7 supply-chain domains", NAVY)
+    add_kpi(s4, 8.91, 5.52, 3.87, 1.28, "0 Defects", "Data Quality Audit", "Verified dates, expiry & stock math", TEAL)
 
-    add_notes(s4, "1:25–1:55 — Cover Steps 1–3: read-only source isolation, zero-defect 7-domain oversampling, FastAPI SHA-256 deduplication + security guards, and single-transaction PostgreSQL loading with 31/31 batches (100% success).")
+    add_notes(s4, "1:25–1:55 — Keep it simple: Python generates monthly refresh batches across all 7 domains while keeping originals read-only. The file watcher registers files through FastAPI with SHA-256 checksums to prevent duplicates. Then the loader inserts each file in one atomic PostgreSQL transaction with batch lineage — 31 out of 31 batches loaded cleanly.")
 
     # =========================================================================
-    # SLIDE 5 — STEP 4: REAL-TIME IoT STREAMING SIMULATION
+    # SLIDE 5 — STEP 4: REAL-TIME IoT STREAMING SIMULATION [SIMPLIFIED]
     # =========================================================================
     s5 = prs.slides.add_slide(blank)
-    add_header(s5, "Step 4: Real-Time IoT Cold-Chain Streaming Simulation",
-               "Micro-batches flow through FastAPI POST /ingestion/stream with live schema validation, quarantine & telemetry", 5)
+    add_header(s5, "Step 4: Real-Time IoT Streaming Simulation",
+               "Cold-chain sensor micro-batches flow through FastAPI — valid events stored, malformed events caught & logged", 5)
 
-    # Top flow diagram (4 boxes)
+    # Clean 4-step visual pipeline flow
     s_flow = [
-        ("IoT Micro-Batch Producer", "src/stream_ingest.py\nStreams cold-chain events\n(+1.5% fault injection)", NAVY),
-        ("FastAPI Stream Endpoint", "POST /ingestion/stream\ntry/except schema & range\nvalidation guard", BLUE),
-        ("Valid Events Storage", "PostgreSQL\nraw.raw_iot_streaming\n(6,013 valid events)", GREEN),
-        ("Quarantine & Telemetry", "ops.rejected_rows (73)\nops.stream_metrics\n(42 live windows)", AMBER),
+        ("1. IoT Producer", "Streams live cold-chain\nsensor micro-batches", NAVY),
+        ("2. FastAPI Guard", "Checks schema, IDs &\ntemperature ranges", BLUE),
+        ("3. Valid Events", "Saved directly into\nraw.raw_iot_streaming", GREEN),
+        ("4. Error Quarantine", "Malformed rows logged\nto ops.rejected_rows", AMBER),
     ]
     for idx, (t, body, col) in enumerate(s_flow):
         sx = 0.55 + idx * 3.15
-        add_card(s5, sx, 1.32, 2.78, 1.52, fill=WHITE, border=col, top_stripe=col)
-        tb = s5.shapes.add_textbox(Inches(sx + 0.14), Inches(1.48), Inches(2.5), Inches(1.25))
+        add_card(s5, sx, 1.55, 2.78, 1.75, fill=WHITE, border=col, top_stripe=col)
+        tb = s5.shapes.add_textbox(Inches(sx + 0.16), Inches(1.8), Inches(2.46), Inches(1.3))
         tf = tb.text_frame
         tf.word_wrap = True
         p1 = tf.paragraphs[0]
+        p1.alignment = PP_ALIGN.CENTER
         p1.text = t
         p1.font.name = FONT_HEAD
-        p1.font.size = Pt(11.5)
+        p1.font.size = Pt(13.5)
         p1.font.bold = True
         p1.font.color.rgb = col
         p2 = tf.add_paragraph()
-        p2.space_before = Pt(4)
+        p2.alignment = PP_ALIGN.CENTER
+        p2.space_before = Pt(8)
         p2.text = body
         p2.font.name = FONT_BODY
-        p2.font.size = Pt(10)
+        p2.font.size = Pt(11.5)
         p2.font.color.rgb = TEXT_BODY
         if idx < 3:
-            arr = s5.shapes.add_textbox(Inches(sx + 2.82), Inches(1.86), Inches(0.3), Inches(0.4))
+            arr = s5.shapes.add_textbox(Inches(sx + 2.81), Inches(2.18), Inches(0.32), Inches(0.45))
             ap = arr.text_frame.paragraphs[0]
             ap.alignment = PP_ALIGN.CENTER
-            ap.text = "➜"
-            ap.font.size = Pt(16)
+            ap.text = "→"
+            ap.font.size = Pt(18)
             ap.font.bold = True
             ap.font.color.rgb = TEAL
 
-    # KPI Row
-    add_kpi(s5, 0.55, 3.1, 2.32, 1.22, "2,389 ev/s", "Avg Throughput", "Peak >2,560 events/sec", TEAL)
-    add_kpi(s5, 3.05, 3.1, 2.32, 1.22, "0.289 s", "Avg / P95 Latency", "Sub-second micro-batch API", BLUE)
-    add_kpi(s5, 5.55, 3.1, 2.32, 1.22, "6,013", "Valid Events Stored", "raw.raw_iot_streaming", GREEN)
-    add_kpi(s5, 8.05, 3.1, 2.32, 1.22, "73 Caught", "Malformed Rejected", "Logged to ops.rejected_rows", AMBER)
-    add_kpi(s5, 10.55, 3.1, 2.23, 1.22, "42 Windows", "Logged Stream Runs", "Visible live in Grafana Row 2", NAVY)
+    # Clean 4-KPI Row
+    add_kpi(s5, 0.55, 3.72, 2.86, 1.38, "2,389 ev/s", "Avg Throughput", "Live API ingestion speed", TEAL)
+    add_kpi(s5, 3.67, 3.72, 2.86, 1.38, "0.29 sec", "Avg Latency", "Sub-second micro-batches", BLUE)
+    add_kpi(s5, 6.79, 3.72, 2.86, 1.38, "6,013", "Valid Events", "Stored in PostgreSQL", GREEN)
+    add_kpi(s5, 9.91, 3.72, 2.87, 1.38, "73 Caught", "Malformed Rows", "Quarantined & audited", AMBER)
 
-    # Bottom detail card
-    add_card(s5, 0.55, 4.56, 12.23, 2.36, fill=WHITE, border=BORDER, top_stripe=NAVY)
-    add_bullets(s5, 0.78, 4.76, 5.7, 2.05, "Schema & Range Guard Checks (try/except)", [
-        ("Required Identifiers:", "Rejects missing sensor_id, batch_id, or event_timestamp."),
-        ("Physical Cold-Chain Bounds:", "Flags extreme/corrupt temperatures (outside -80°C to +60°C) & invalid humidity (0–100%)."),
-        ("Non-Blocking Resilience:", "Bad records never crash the stream; valid events in the same window still commit cleanly."),
-    ], accent=NAVY, font_size=10.5)
-    add_bullets(s5, 6.75, 4.76, 5.8, 2.05, "Why Streaming Lives in the Enterprise ODS", [
-        ("Cold-Chain Monitoring Ready:", "Captures IoT excursion telemetry in real time alongside batch sales."),
-        ("Full Auditability:", "Every rejected payload & exact rejection reason is queryable in ops.rejected_rows."),
-        ("Zero Phase-1 Bloat:", "Isolated in raw.raw_iot_streaming — does not pollute Phase 1 SDI DuckDB tables."),
-    ], accent=TEAL, font_size=10.5)
+    # Single-sentence clean takeaway strip
+    add_card(s5, 0.55, 5.52, 12.23, 1.22, fill=NAVY, border=None)
+    st = s5.shapes.add_textbox(Inches(0.85), Inches(5.74), Inches(11.63), Inches(0.8))
+    stf = st.text_frame
+    stf.word_wrap = True
+    sp1 = stf.paragraphs[0]
+    sp1.alignment = PP_ALIGN.CENTER
+    sp1.text = "Key Takeaway: Built-In Streaming Resilience"
+    sp1.font.name = FONT_HEAD
+    sp1.font.size = Pt(13)
+    sp1.font.bold = True
+    sp1.font.color.rgb = RGBColor(94, 234, 212)
+    sp2 = stf.add_paragraph()
+    sp2.alignment = PP_ALIGN.CENTER
+    sp2.space_before = Pt(4)
+    sp2.text = "Malformed sensor events never crash the stream — invalid rows are safely quarantined while valid events commit in real time."
+    sp2.font.name = FONT_BODY
+    sp2.font.size = Pt(12)
+    sp2.font.color.rgb = WHITE
 
-    add_notes(s5, "1:55–2:20 — Explain Step 4: live IoT micro-batches via FastAPI POST /ingestion/stream, try/except schema & range guard catching 73 malformed records cleanly into ops.rejected_rows while sustaining ~2,389 events/sec and 0.289s latency.")
+    add_notes(s5, "1:55–2:20 — Keep it crisp: IoT sensor micro-batches stream through FastAPI. A validation guard checks IDs and temperature ranges, saving 6,013 valid events to PostgreSQL and quarantining 73 malformed rows into ops.rejected_rows without crashing the stream — averaging 2,389 events/sec at 0.29s latency.")
 
     # =========================================================================
     # SLIDE 6 — STEP 5: DIMENSIONAL DESIGN & VALIDATION (DUCKDB)

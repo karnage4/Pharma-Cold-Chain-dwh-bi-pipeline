@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1240" viewBox="0 0 2400 1240">
+  <defs>
+    <filter id="cardShadow" x="-4%" y="-6%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrDark" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#0F766E"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#1D4ED8"/>
+    </marker>
+    <marker id="arrSlate" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#475569"/>
+    </marker>
+    <style>
+      .h-title   { font-family: 'Segoe UI', Arial, sans-serif; font-size: 38px; font-weight: 700; fill: #FFFFFF; }
+      .h-sub     { font-family: 'Segoe UI', Arial, sans-serif; font-size: 20px; font-weight: 400; fill: #BAE6FD; }
+      .rail-txt  { font-family: 'Segoe UI', Arial, sans-serif; font-size: 21px; font-weight: 700; fill: #0B1F3A; }
+      .rail-sub  { font-family: 'Segoe UI', Arial, sans-serif; font-size: 18px; font-weight: 500; fill: #0F766E; }
+      .step-num  { font-family: 'Segoe UI', Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #FFFFFF; text-anchor: middle; }
+      .c-title   { font-family: 'Segoe UI', Arial, sans-serif; font-size: 25px; font-weight: 700; fill: #0F172A; }
+      .c-bullet  { font-family: 'Segoe UI', Arial, sans-serif; font-size: 20px; font-weight: 400; fill: #334155; }
+      .c-bold    { font-family: 'Segoe UI', Arial, sans-serif; font-size: 20px; font-weight: 700; fill: #0F172A; }
+      .pill-txt  { font-family: 'Segoe UI', Arial, sans-serif; font-size: 17px; font-weight: 700; text-anchor: middle; }
+      .foot-txt  { font-family: 'Segoe UI', Arial, sans-serif; font-size: 17px; font-weight: 500; fill: #64748B; }
+    </style>
+  </defs>
+
+  <!-- Ice-Slate Canvas Background -->
+  <rect x="0" y="0" width="2400" height="1240" fill="#F4F7FB"/>
+
+  <!-- Top Deep Navy Header Banner -->
+  <rect x="0" y="0" width="2400" height="132" fill="#0B1F3A"/>
+  <rect x="0" y="132" width="2400" height="8" fill="#0D9488"/>
+  <text x="72" y="64" class="h-title">Pharma Cold Supply Chain &#8212; Automated SDI Pipeline Overview</text>
+  <text x="72" y="104" class="h-sub">Phase 1 Milestone 1: Sales &amp; Demand Intelligence (SDI) Data Warehouse &#8226; End-to-End Automation &amp; DE Observability</text>
+
+  <!-- Right Header Scope Pill -->
+  <rect x="1810" y="34" width="518" height="62" rx="31" ry="31" fill="#143056" stroke="#0D9488" stroke-width="2.5"/>
+  <text x="2069" y="72" class="pill-txt" fill="#5EEAD4">Docker Stack: FastAPI &#8226; Postgres &#8226; DuckDB &#8226; Airflow &#8226; Grafana</text>
+
+  <!-- ==================== AIRFLOW ORCHESTRATION TOP RAIL ==================== -->
+  <rect x="72" y="176" width="2256" height="72" rx="14" ry="14" fill="#E6F7F5" stroke="#0D9488" stroke-width="2.5" filter="url(#cardShadow)"/>
+  <rect x="72" y="176" width="16" height="72" rx="6" ry="6" fill="#0D9488"/>
+  <text x="114" y="220" class="rail-txt">Apache Airflow 2.9.3 Orchestrator  &#8212;  DAG: phase1_sdi_pipeline</text>
+  <text x="1170" y="220" class="rail-sub">8 Sequential PythonOperator Tasks  &#8226;  Schedule: 0 */6 * * * (Every 6h)  &#8226;  5/5 All-Green Runs  &#8226;  0 Import Errors</text>
+
+  <!-- Subtle Dashed Orchestration Connectors Down to Row 1 -->
+  <line x1="335" y1="248" x2="335" y2="300" stroke="#0D9488" stroke-width="2.5" stroke-dasharray="6,5" marker-end="url(#arrDark)"/>
+  <line x1="910" y1="248" x2="910" y2="300" stroke="#0D9488" stroke-width="2.5" stroke-dasharray="6,5" marker-end="url(#arrDark)"/>
+  <line x1="1485" y1="248" x2="1485" y2="300" stroke="#0D9488" stroke-width="2.5" stroke-dasharray="6,5" marker-end="url(#arrDark)"/>
+  <line x1="2060" y1="248" x2="2060" y2="300" stroke="#0D9488" stroke-width="2.5" stroke-dasharray="6,5" marker-end="url(#arrDark)"/>
+
+  <!-- ==================== ROW 1: 4 CORE PIPELINE STAGES (LEFT -> RIGHT) ==================== -->
+  <!-- Card geometry: x = 72, 647, 1222, 1797 | width = 528 | gap = 47 | y = 310 | height = 415 -->
+
+  <!-- STAGE 01: OVERSAMPLING -->
+  <rect x="72" y="310" width="528" height="415" rx="18" ry="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" filter="url(#cardShadow)"/>
+  <rect x="72" y="310" width="528" height="12" rx="6" ry="6" fill="#0F766E"/>
+  <rect x="102" y="346" width="58" height="36" rx="10" ry="10" fill="#0F766E"/>
+  <text x="131" y="370" class="step-num">01</text>
+  <text x="178" y="373" class="c-title">Data Oversampling</text>
+  <line x1="102" y1="402" x2="570" y2="402" stroke="#E2E8F0" stroke-width="2"/>
+
+  <text x="106" y="446" class="c-bullet">&#9656; Python generator (<tspan class="c-bold">src/generator.py</tspan>)</text>
+  <text x="106" y="492" class="c-bullet">&#9656; Synthesizes <tspan class="c-bold">all 7 domains</tspan> cleanly</text>
+  <text x="106" y="538" class="c-bullet">&#9656; Originals stay <tspan class="c-bold">read-only (:ro)</tspan></text>
+  <text x="106" y="584" class="c-bullet">&#9656; Future refreshes: <tspan class="c-bold">2026-01 to 03</tspan></text>
+
+  <rect x="102" y="642" width="468" height="52" rx="12" ry="12" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.5"/>
+  <text x="336" y="674" class="pill-txt" fill="#0F766E">Zero-Defect Audit: 0 Date / Expiry / Stock Errors</text>
+
+  <!-- Arrow 01 -> 02 -->
+  <line x1="600" y1="517" x2="639" y2="517" stroke="#0F766E" stroke-width="4" marker-end="url(#arrDark)"/>
+
+  <!-- STAGE 02: INGESTION & STREAMING -->
+  <rect x="647" y="310" width="528" height="415" rx="18" ry="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" filter="url(#cardShadow)"/>
+  <rect x="647" y="310" width="528" height="12" rx="6" ry="6" fill="#1D4ED8"/>
+  <rect x="677" y="346" width="58" height="36" rx="10" ry="10" fill="#1D4ED8"/>
+  <text x="706" y="370" class="step-num">02</text>
+  <text x="753" y="373" class="c-title">Ingestion &amp; Streaming</text>
+  <line x1="677" y1="402" x2="1145" y2="402" stroke="#E2E8F0" stroke-width="2"/>
+
+  <text x="681" y="446" class="c-bullet">&#9656; File Watcher + <tspan class="c-bold">FastAPI (:8000)</tspan></text>
+  <text x="681" y="492" class="c-bullet">&#9656; <tspan class="c-bold">SHA-256</tspan> checksum deduplication</text>
+  <text x="681" y="538" class="c-bullet">&#9656; Atomic <tspan class="c-bold">1-tx / file</tspan> chunk loader</text>
+  <text x="681" y="584" class="c-bullet">&#9656; Live <tspan class="c-bold">IoT stream</tspan> + schema guard</text>
+
+  <rect x="677" y="642" width="468" height="52" rx="12" ry="12" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5"/>
+  <text x="911" y="674" class="pill-txt" fill="#1D4ED8">31/31 Batches (100%) &#8226; ~2,389 ev/s &#8226; 0.29s Lat</text>
+
+  <!-- Arrow 02 -> 03 -->
+  <line x1="1175" y1="517" x2="1214" y2="517" stroke="#1D4ED8" stroke-width="4" marker-end="url(#arrBlue)"/>
+
+  <!-- STAGE 03: POSTGRESQL ODS & STAGING -->
+  <rect x="1222" y="310" width="528" height="415" rx="18" ry="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" filter="url(#cardShadow)"/>
+  <rect x="1222" y="310" width="528" height="12" rx="6" ry="6" fill="#4338CA"/>
+  <rect x="1252" y="346" width="58" height="36" rx="10" ry="10" fill="#4338CA"/>
+  <text x="1281" y="370" class="step-num">03</text>
+  <text x="1328" y="373" class="c-title">PostgreSQL ODS &amp; Staging</text>
+  <line x1="1252" y1="402" x2="1720" y2="402" stroke="#E2E8F0" stroke-width="2"/>
+
+  <text x="1256" y="446" class="c-bullet">&#9656; <tspan class="c-bold">raw.*</tspan> Enterprise ODS (all 7 files)</text>
+  <text x="1256" y="492" class="c-bullet">&#9656; <tspan class="c-bold">Phase 1 filter:</tspan> 01, 05, 06 only</text>
+  <text x="1256" y="538" class="c-bullet">&#9656; Typed, deduped <tspan class="c-bold">staging.*</tspan> views</text>
+  <text x="1256" y="584" class="c-bullet">&#9656; Batch lineage + <tspan class="c-bold">ops.rejected_rows</tspan></text>
+
+  <rect x="1252" y="642" width="468" height="52" rx="12" ry="12" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1.5"/>
+  <text x="1486" y="674" class="pill-txt" fill="#4338CA">598k Raw Rows &#8226; 4 Domains Parked for Phase 2/3</text>
+
+  <!-- Arrow 03 -> 04 -->
+  <line x1="1750" y1="517" x2="1789" y2="517" stroke="#0F766E" stroke-width="4" marker-end="url(#arrDark)"/>
+
+  <!-- STAGE 04: DUCKDB SDI STAR SCHEMA -->
+  <rect x="1797" y="310" width="531" height="415" rx="18" ry="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" filter="url(#cardShadow)"/>
+  <rect x="1797" y="310" width="531" height="12" rx="6" ry="6" fill="#0369A1"/>
+  <rect x="1827" y="346" width="58" height="36" rx="10" ry="10" fill="#0369A1"/>
+  <text x="1856" y="370" class="step-num">04</text>
+  <text x="1903" y="373" class="c-title">DuckDB SDI Star Schema</text>
+  <line x1="1827" y1="402" x2="2298" y2="402" stroke="#E2E8F0" stroke-width="2"/>
+
+  <text x="1831" y="446" class="c-bullet">&#9656; <tspan class="c-bold">12 validation gates</tspan> + GTIN14 fix</text>
+  <text x="1831" y="492" class="c-bullet">&#9656; True <tspan class="c-bold">SCD Type 0 / 1 / 2</tspan> + junk dims</text>
+  <text x="1831" y="538" class="c-bullet">&#9656; <tspan class="c-bold">2 facts + 7 dims + 5 views</tspan></text>
+  <text x="1831" y="584" class="c-bullet">&#9656; Incremental load (<tspan class="c-bold">39 months</tspan>)</text>
+
+  <rect x="1827" y="642" width="471" height="52" rx="12" ry="12" fill="#F0F9FF" stroke="#BAE6FD" stroke-width="1.5"/>
+  <text x="2062" y="674" class="pill-txt" fill="#0369A1">540k Sales &#8226; 30.2k Hosp &#8226; $0.00 Variance</text>
+
+  <!-- ==================== CLEAN ORTHOGONAL CONNECTORS TO ROW 2 ==================== -->
+  <!-- From Stage 04 (DuckDB) -> Stage 05 (Analytical Query Layer, bottom-right) -->
+  <line x1="2062" y1="725" x2="2062" y2="795" stroke="#047857" stroke-width="4" marker-end="url(#arrDark)"/>
+  <!-- From Stage 03 (Postgres ops.*) -> Stage 06 (Grafana DE Observability, bottom-left) -->
+  <path d="M 1486 725 L 1486 762 L 620 762 L 620 795" fill="none" stroke="#475569" stroke-width="3.5" stroke-dasharray="8,5" marker-end="url(#arrSlate)"/>
+  <!-- Telemetry arrow from Stage 05 (query_log) -> Stage 06 (Grafana) -->
+  <line x1="1222" y1="985" x2="1183" y2="985" stroke="#475569" stroke-width="3.5" stroke-dasharray="8,5" marker-end="url(#arrSlate)"/>
+
+  <!-- ==================== ROW 2: 2 PARALLEL CONSUMPTION & GOVERNANCE PILLARS ==================== -->
+  <!-- Left Card (06 - Grafana DE Observability): x=72, width=1103, y=805, height=345 -->
+  <rect x="72" y="805" width="1103" height="345" rx="18" ry="18" fill="#FFFFFF" stroke="#0B1F3A" stroke-width="2.5" filter="url(#cardShadow)"/>
+  <rect x="72" y="805" width="1103" height="12" rx="6" ry="6" fill="#0B1F3A"/>
+  <rect x="104" y="840" width="58" height="36" rx="10" ry="10" fill="#0B1F3A"/>
+  <text x="133" y="864" class="step-num">06</text>
+  <text x="180" y="867" class="c-title">Data Engineering Observability (Grafana :3000)</text>
+  <line x1="104" y1="896" x2="1143" y2="896" stroke="#E2E8F0" stroke-width="2"/>
+
+  <text x="108" y="942" class="c-bullet">&#9656; Fed by PostgreSQL <tspan class="c-bold">ops.*</tspan> tables: <tspan class="c-bold">batch_run &#8226; stream_metrics &#8226; storage_log &#8226; query_log &#8226; validation_log</tspan></text>
+  <text x="108" y="988" class="c-bullet">&#9656; <tspan class="c-bold">4-Row, 20-Panel Dashboard:</tspan> Batch Ingestion &#8226; IoT Streaming &#8226; Storage Footprint &#8226; Query Speedups</text>
+  <text x="108" y="1034" class="c-bullet">&#9656; Tracks live disk sizes via <tspan class="c-bold">os.path.getsize()</tspan> (Postgres 368 MB &#8226; DuckDB 91 MB &#8226; Parquet 11.7 MB)</text>
+
+  <rect x="104" y="1072" width="1039" height="50" rx="12" ry="12" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="623" y="1103" class="pill-txt" fill="#0B1F3A">Scope Note: Grafana monitors Data Engineering health in Milestone 1  |  Business BI Dashboards belong to Milestone 2</text>
+
+  <!-- Right Card (05 - Analytical Query Layer & Optimization): x=1222, width=1106, y=805, height=345 -->
+  <rect x="1222" y="805" width="1106" height="345" rx="18" ry="18" fill="#FFFFFF" stroke="#047857" stroke-width="2.5" filter="url(#cardShadow)"/>
+  <rect x="1222" y="805" width="1106" height="12" rx="6" ry="6" fill="#047857"/>
+  <rect x="1254" y="840" width="58" height="36" rx="10" ry="10" fill="#047857"/>
+  <text x="1283" y="864" class="step-num">05</text>
+  <text x="1330" y="867" class="c-title">Analytical Query Layer &amp; Optimization</text>
+  <line x1="1254" y1="896" x2="2296" y2="896" stroke="#E2E8F0" stroke-width="2"/>
+
+  <text x="1258" y="942" class="c-bullet">&#9656; <tspan class="c-bold">4 Summary Tables</tspan> + <tspan class="c-bold">12 OLAP Indexes</tspan> + <tspan class="c-bold">43 Hive-Partitioned Parquet Files</tspan></text>
+  <text x="1258" y="988" class="c-bullet">&#9656; <tspan class="c-bold">5 Excel-Aligned Queries</tspan> benchmarked Raw vs Optimized (<tspan class="c-bold">100% row-for-row parity</tspan>)</text>
+  <text x="1258" y="1034" class="c-bullet">&#9656; Verified speedups: <tspan class="c-bold">Q1 9.4&#215;</tspan> (40.0 &#8594; 4.2 ms) &#8226; <tspan class="c-bold">Q3 Cross-Fact 7.0&#215;</tspan> (28.6 &#8594; 4.1 ms) &#8226; <tspan class="c-bold">0% error</tspan></text>
+
+  <rect x="1254" y="1072" width="1042" height="50" rx="12" ry="12" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
+  <text x="1775" y="1103" class="pill-txt" fill="#047857">Milestone 2 Ready: Pre-Aggregated DuckDB Tables &amp; Partitioned Parquet Lake Power Business BI</text>
+
+  <!-- Subtle Footer Legend -->
+  <text x="72" y="1202" class="foot-txt">Solid Arrows: Active Data Flow   &#8226;   Dashed Arrows: Orchestration &amp; Operational Telemetry (ops.* &#8594; Grafana)   &#8226;   5/5 Automated Verification Suites Passing</text>
+</svg>

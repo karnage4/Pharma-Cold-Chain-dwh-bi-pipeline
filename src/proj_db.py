@@ -51,8 +51,17 @@ CREATE TABLE IF NOT EXISTS ops.storage_log (
     logged_at_utc TIMESTAMP DEFAULT (now() AT TIME ZONE 'utc'),
     table_name TEXT,
     row_count BIGINT,
-    size_mb NUMERIC
+    size_mb NUMERIC,
+    storage_layer TEXT DEFAULT 'postgres_raw',
+    min_date TEXT,
+    max_date TEXT,
+    distinct_months INT
 );
+
+ALTER TABLE ops.storage_log ADD COLUMN IF NOT EXISTS storage_layer TEXT DEFAULT 'postgres_raw';
+ALTER TABLE ops.storage_log ADD COLUMN IF NOT EXISTS min_date TEXT;
+ALTER TABLE ops.storage_log ADD COLUMN IF NOT EXISTS max_date TEXT;
+ALTER TABLE ops.storage_log ADD COLUMN IF NOT EXISTS distinct_months INT;
 
 CREATE TABLE IF NOT EXISTS ops.query_log (
     id SERIAL PRIMARY KEY,

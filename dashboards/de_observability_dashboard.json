@@ -231,37 +231,37 @@
     {
       "id": 12,
       "type": "stat",
-      "title": "Total Staging Rows (All 7 Domains)",
+      "title": "Total Staging + DWH Rows",
       "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 4, "w": 8, "x": 0, "y": 25 },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 25 },
       "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "blue" } } },
       "targets": [
         {
           "format": "table",
-          "rawSql": "WITH latest AS (SELECT DISTINCT ON (table_name) table_name, row_count FROM ops.storage_log ORDER BY table_name, logged_at_utc DESC) SELECT sum(row_count) AS total_rows FROM latest;"
+          "rawSql": "WITH latest AS (SELECT DISTINCT ON (table_name) table_name, row_count, storage_layer FROM ops.storage_log ORDER BY table_name, logged_at_utc DESC) SELECT sum(row_count) AS total_rows FROM latest WHERE storage_layer IN ('postgres_raw', 'duckdb_dwh');"
         }
       ]
     },
     {
       "id": 13,
       "type": "stat",
-      "title": "Total Storage Footprint (MB)",
+      "title": "Total Storage Footprint (Postgres + DuckDB + Parquet)",
       "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 4, "w": 8, "x": 8, "y": 25 },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 25 },
       "fieldConfig": { "defaults": { "unit": "decmbytes", "color": { "mode": "fixed", "fixedColor": "purple" } } },
       "targets": [
         {
           "format": "table",
-          "rawSql": "WITH latest AS (SELECT DISTINCT ON (table_name) table_name, size_mb FROM ops.storage_log ORDER BY table_name, logged_at_utc DESC) SELECT round(sum(size_mb), 2) AS total_mb FROM latest;"
+          "rawSql": "WITH latest AS (SELECT DISTINCT ON (table_name) table_name, size_mb, storage_layer FROM ops.storage_log ORDER BY table_name, logged_at_utc DESC) SELECT round(sum(size_mb), 2) AS total_mb FROM latest WHERE storage_layer IN ('postgres_raw', 'duckdb_file', 'parquet_lake');"
         }
       ]
     },
     {
       "id": 14,
       "type": "stat",
-      "title": "Date Coverage Span (2023–2025 Validation)",
+      "title": "Date Coverage Span (2023–2026 Validation)",
       "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 4, "w": 8, "x": 16, "y": 25 },
+      "gridPos": { "h": 4, "w": 12, "x": 12, "y": 25 },
       "options": {
         "reduceOptions": { "values": false, "calcs": ["lastNotNull"], "fields": "/.*/" },
         "textMode": "value"
@@ -270,14 +270,14 @@
       "targets": [
         {
           "format": "table",
-          "rawSql": "SELECT min(\"DemandMonth\") || ' to ' || max(\"DemandMonth\") AS date_coverage_span FROM raw.raw_hospital_demand;"
+          "rawSql": "SELECT min_date || ' to ' || max_date || ' (' || distinct_months || ' Months)' AS date_coverage_span FROM ops.storage_log WHERE table_name = 'dwh.fact_pharmacy_sales' ORDER BY logged_at_utc DESC LIMIT 1;"
         }
       ]
     },
     {
       "id": 15,
       "type": "piechart",
-      "title": "Storage Breakdown (% MB by Source Domain)",
+      "title": "Storage Breakdown (% MB by 7 Source Domains)",
       "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
       "gridPos": { "h": 7, "w": 12, "x": 0, "y": 29 },
       "options": {
@@ -289,20 +289,20 @@
       "targets": [
         {
           "format": "table",
-          "rawSql": "SELECT DISTINCT ON (table_name) table_name, round(size_mb, 2) AS size_mb FROM ops.storage_log ORDER BY table_name, logged_at_utc DESC;"
+          "rawSql": "SELECT DISTINCT ON (table_name) table_name, round(size_mb, 2) AS size_mb FROM ops.storage_log WHERE storage_layer = 'postgres_raw' ORDER BY table_name, logged_at_utc DESC;"
         }
       ]
     },
     {
       "id": 16,
       "type": "table",
-      "title": "Table Row Count & Storage Size (MB)",
+      "title": "Storage Inventory (Postgres Raw, DuckDB Dim/Fact & Parquet)",
       "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
       "gridPos": { "h": 7, "w": 12, "x": 12, "y": 29 },
       "targets": [
         {
           "format": "table",
-          "rawSql": "SELECT DISTINCT ON (table_name) table_name, row_count, round(size_mb, 2) AS size_mb, logged_at_utc FROM ops.storage_log ORDER BY table_name, logged_at_utc DESC;"
+          "rawSql": "SELECT DISTINCT ON (table_name) storage_layer, table_name, row_count, round(size_mb, 2) AS size_mb, min_date, max_date, distinct_months FROM ops.storage_log WHERE storage_layer IN ('postgres_raw', 'duckdb_dwh', 'duckdb_file', 'parquet_lake') ORDER BY table_name, logged_at_utc DESC;"
         }
       ]
     },

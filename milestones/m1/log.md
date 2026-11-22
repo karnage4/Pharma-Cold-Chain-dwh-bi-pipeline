@@ -51,3 +51,9 @@ Record each meaningful change with date, branch or commit, result, verification,
 - Protected original 7 source files by mounting `Pharma.Supply.Chain.Dataset` as `:ro` (read-only) in `docker-compose.yml`, added `./tests:ro` mount and persistent `grafanadata` volume.
 - Recovered all 63 distinct baseline `GTIN14`s from `raw.raw_pharmacy_sales` in `src/transform.py` (`69/69` unique 14-digit GTIN14s in `dim_medicine`, matching `DWH_Template_KHR.xlsx`).
 - Verified all 6 ingestion guarantees via `tests/test_ingestion_layer.py` (6/6 passed).
+
+### 2026-11-22 — Step 3 Storage & Staging Layer Hardening, Typed Staging & Telemetry Verification
+- Created `sql/01_typed_staging.sql` defining typed, deduplicated PostgreSQL staging views (`staging.stg_master` with 69/69 unique GTIN14s, `staging.stg_pharmacy_sales` 520,000 rows, `staging.stg_hospital_demand` 28,728 rows), clearly separating raw text landing (`raw.*`) from typed staging (`staging.*`).
+- Extended `ops.storage_log` in `src/proj_db.py` with `storage_layer`, `min_date`, `max_date`, and `distinct_months`.
+- Implemented `src/storage_metrics.py` tracking 20 storage objects across all layers: 7 Postgres `raw.*` tables (`565,441` rows, `353.65 MB` DB total), 9 DuckDB dim/fact tables (`553,742` cumulative DWH rows), and physical OS file sizes via `os.path.getsize()` for `warehouse/sdi.duckdb` (`48.76 MB`), `fact_pharmacy_sales_parquet` (`10.77 MB`), and `fact_hospital_demand_parquet` (`0.46 MB`), plus verified 38-month Date Coverage Span (`2023-01-30` to `2026-02-28`).
+- Wired `collect_storage_metrics` as task #8 in `dags/phase1_sdi_dag.py` (0 Airflow import errors), updated Row 3 of `dashboards/de_observability_dashboard.json`, and verified all 5 storage checks via `tests/test_storage_layer.py` (5/5 passed).

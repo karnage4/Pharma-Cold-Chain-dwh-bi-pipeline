@@ -45,6 +45,11 @@ def _optimize_and_query():
     query_layer.run()
 
 
+def _collect_storage_metrics():
+    import storage_metrics
+    storage_metrics.collect_storage_metrics()
+
+
 with DAG(
     dag_id="phase1_sdi_pipeline",
     start_date=datetime(2026, 11, 1),
@@ -60,5 +65,6 @@ with DAG(
     t_stream = PythonOperator(task_id="stream_iot_events", python_callable=_stream_iot)
     t_trf = PythonOperator(task_id="transform_star_schema", python_callable=_transform_star_schema)
     t_qry = PythonOperator(task_id="optimize_and_query", python_callable=_optimize_and_query)
+    t_store = PythonOperator(task_id="collect_storage_metrics", python_callable=_collect_storage_metrics)
 
-    t_init >> t_gen >> t_reg >> t_load >> t_stream >> t_trf >> t_qry
+    t_init >> t_gen >> t_reg >> t_load >> t_stream >> t_trf >> t_qry >> t_store

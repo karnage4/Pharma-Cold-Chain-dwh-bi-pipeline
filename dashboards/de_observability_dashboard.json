@@ -10,29 +10,75 @@
     }
   ],
   "__requires": [
-    { "type": "grafana", "id": "grafana", "name": "Grafana", "version": "10.4.0" },
-    { "type": "datasource", "id": "postgres", "name": "PostgreSQL", "version": "1.0.0" }
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "10.4.0"
+    },
+    {
+      "type": "datasource",
+      "id": "postgres",
+      "name": "PostgreSQL",
+      "version": "1.0.0"
+    }
   ],
   "title": "Pharma Cold Chain — DE Observability (Batch, Streaming, Storage & Query)",
   "uid": "pharma-de-obs-m1",
   "schemaVersion": 39,
   "version": 2,
   "refresh": "30s",
-  "time": { "from": "now-24h", "to": "now" },
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
   "panels": [
     {
       "type": "row",
       "title": "1. Batch Data Ingestion Layer",
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
       "id": 100
     },
     {
       "id": 1,
       "type": "stat",
       "title": "Batch Success Rate (%)",
-      "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 1 },
-      "fieldConfig": { "defaults": { "unit": "percent", "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 95 }] } } },
+      "datasource": {
+        "type": "postgres",
+        "uid": "${DS_POSTGRESQL}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 95
+              }
+            ]
+          }
+        }
+      },
       "targets": [
         {
           "format": "table",
@@ -44,9 +90,24 @@
       "id": 2,
       "type": "stat",
       "title": "Total Batches Loaded",
-      "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 1 },
-      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "blue" } } },
+      "datasource": {
+        "type": "postgres",
+        "uid": "${DS_POSTGRESQL}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        }
+      },
       "targets": [
         {
           "format": "table",
@@ -58,9 +119,24 @@
       "id": 3,
       "type": "stat",
       "title": "Total Rows Processed (Batch)",
-      "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 1 },
-      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "super-light-blue" } } },
+      "datasource": {
+        "type": "postgres",
+        "uid": "${DS_POSTGRESQL}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "super-light-blue"
+          }
+        }
+      },
       "targets": [
         {
           "format": "table",
@@ -72,9 +148,25 @@
       "id": 4,
       "type": "stat",
       "title": "Avg Batch Load Duration (sec)",
-      "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 1 },
-      "fieldConfig": { "defaults": { "unit": "s", "color": { "mode": "fixed", "fixedColor": "green" } } },
+      "datasource": {
+        "type": "postgres",
+        "uid": "${DS_POSTGRESQL}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        }
+      },
       "targets": [
         {
           "format": "table",
@@ -86,10 +178,29 @@
       "id": 5,
       "type": "barchart",
       "title": "Batch Load Duration (Seconds) per Source Domain (Horizontal)",
-      "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 5 },
-      "options": { "orientation": "horizontal", "showValue": "always" },
-      "fieldConfig": { "defaults": { "unit": "s", "color": { "mode": "fixed", "fixedColor": "semi-dark-green" } } },
+      "datasource": {
+        "type": "postgres",
+        "uid": "${DS_POSTGRESQL}"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 5
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "semi-dark-green"
+          }
+        }
+      },
       "targets": [
         {
           "format": "table",
@@ -101,8 +212,16 @@
       "id": 6,
       "type": "table",
       "title": "Recent Batch Loads (Rows & Duration)",
-      "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 5 },
+      "datasource": {
+        "type": "postgres",
+        "uid": "${DS_POSTGRESQL}"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 5
+      },
       "targets": [
         {
           "format": "table",
@@ -113,16 +232,37 @@
     {
       "type": "row",
       "title": "2. Streaming Data Ingestion Layer (IoT Telemetry)",
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 12 },
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      },
       "id": 200
     },
     {
       "id": 7,
       "type": "stat",
       "title": "Avg Stream Throughput (Events/Sec)",
-      "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 4, "w": 8, "x": 0, "y": 13 },
-      "fieldConfig": { "defaults": { "unit": "ops", "color": { "mode": "fixed", "fixedColor": "blue" } } },
+      "datasource": {
+        "type": "postgres",
+        "uid": "${DS_POSTGRESQL}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 0,
+        "y": 13
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        }
+      },
       "targets": [
         {
           "format": "table",
@@ -134,9 +274,25 @@
       "id": 8,
       "type": "stat",
       "title": "Avg End-to-End Latency (Seconds)",
-      "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 4, "w": 8, "x": 8, "y": 13 },
-      "fieldConfig": { "defaults": { "unit": "s", "color": { "mode": "fixed", "fixedColor": "green" } } },
+      "datasource": {
+        "type": "postgres",
+        "uid": "${DS_POSTGRESQL}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 8,
+        "y": 13
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        }
+      },
       "targets": [
         {
           "format": "table",
@@ -148,9 +304,24 @@
       "id": 9,
       "type": "stat",
       "title": "Malformed / Dropped Record Count",
-      "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 4, "w": 8, "x": 16, "y": 13 },
-      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "orange" } } },
+      "datasource": {
+        "type": "postgres",
+        "uid": "${DS_POSTGRESQL}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 16,
+        "y": 13
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          }
+        }
+      },
       "targets": [
         {
           "format": "table",
@@ -162,11 +333,21 @@
       "id": 10,
       "type": "xychart",
       "title": "Stream Throughput (Events/Sec) Over Simulation Run (Line Chart)",
-      "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 17 },
+      "datasource": {
+        "type": "postgres",
+        "uid": "${DS_POSTGRESQL}"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 17
+      },
       "options": {
         "seriesMapping": "auto",
-        "dims": { "x": "window_num" },
+        "dims": {
+          "x": "window_num"
+        },
         "series": [
           {
             "name": "Events/Sec",
@@ -174,11 +355,20 @@
             "y": "throughput_eps",
             "show": "lines+points",
             "lineWidth": 2,
-            "pointSize": { "fixed": 6 }
+            "pointSize": {
+              "fixed": 6
+            }
           }
         ]
       },
-      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "light-blue" } } },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "light-blue"
+          }
+        }
+      },
       "targets": [
         {
           "format": "table",
@@ -190,11 +380,21 @@
       "id": 11,
       "type": "xychart",
       "title": "End-to-End Latency (Seconds) — Avg vs P95 Over Simulation Run",
-      "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 17 },
+      "datasource": {
+        "type": "postgres",
+        "uid": "${DS_POSTGRESQL}"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 17
+      },
       "options": {
         "seriesMapping": "auto",
-        "dims": { "x": "window_num" },
+        "dims": {
+          "x": "window_num"
+        },
         "series": [
           {
             "name": "Avg Latency (s)",
@@ -202,7 +402,9 @@
             "y": "avg_latency_sec",
             "show": "lines+points",
             "lineWidth": 2,
-            "pointSize": { "fixed": 5 }
+            "pointSize": {
+              "fixed": 5
+            }
           },
           {
             "name": "P95 Latency (s)",
@@ -210,11 +412,17 @@
             "y": "p95_latency_sec",
             "show": "lines+points",
             "lineWidth": 2,
-            "pointSize": { "fixed": 5 }
+            "pointSize": {
+              "fixed": 5
+            }
           }
         ]
       },
-      "fieldConfig": { "defaults": { "unit": "s" } },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
+      },
       "targets": [
         {
           "format": "table",
@@ -225,16 +433,36 @@
     {
       "type": "row",
       "title": "3. Storage & Staging Layer (PostgreSQL)",
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 24 },
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 24
+      },
       "id": 300
     },
     {
       "id": 12,
       "type": "stat",
       "title": "Total Staging + DWH Rows",
-      "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 25 },
-      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "blue" } } },
+      "datasource": {
+        "type": "postgres",
+        "uid": "${DS_POSTGRESQL}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 25
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        }
+      },
       "targets": [
         {
           "format": "table",
@@ -246,9 +474,25 @@
       "id": 13,
       "type": "stat",
       "title": "Total Storage Footprint (Postgres + DuckDB + Parquet)",
-      "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 25 },
-      "fieldConfig": { "defaults": { "unit": "decmbytes", "color": { "mode": "fixed", "fixedColor": "purple" } } },
+      "datasource": {
+        "type": "postgres",
+        "uid": "${DS_POSTGRESQL}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 25
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decmbytes",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          }
+        }
+      },
       "targets": [
         {
           "format": "table",
@@ -260,13 +504,34 @@
       "id": 14,
       "type": "stat",
       "title": "Date Coverage Span (2023–2026 Validation)",
-      "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 4, "w": 12, "x": 12, "y": 25 },
+      "datasource": {
+        "type": "postgres",
+        "uid": "${DS_POSTGRESQL}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 12,
+        "y": 25
+      },
       "options": {
-        "reduceOptions": { "values": false, "calcs": ["lastNotNull"], "fields": "/.*/" },
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/"
+        },
         "textMode": "value"
       },
-      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "green" } } },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        }
+      },
       "targets": [
         {
           "format": "table",
@@ -278,14 +543,39 @@
       "id": 15,
       "type": "piechart",
       "title": "Storage Breakdown (% MB by 7 Source Domains)",
-      "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 29 },
+      "datasource": {
+        "type": "postgres",
+        "uid": "${DS_POSTGRESQL}"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 29
+      },
       "options": {
         "pieType": "donut",
-        "reduceOptions": { "values": true, "calcs": ["lastNotNull"], "fields": "" },
-        "legend": { "displayMode": "table", "placement": "right", "values": ["percent", "value"] }
+        "reduceOptions": {
+          "values": true,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "values": [
+            "percent",
+            "value"
+          ]
+        }
       },
-      "fieldConfig": { "defaults": { "unit": "decmbytes" } },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decmbytes"
+        }
+      },
       "targets": [
         {
           "format": "table",
@@ -297,8 +587,16 @@
       "id": 16,
       "type": "table",
       "title": "Storage Inventory (Postgres Raw, DuckDB Dim/Fact & Parquet)",
-      "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 29 },
+      "datasource": {
+        "type": "postgres",
+        "uid": "${DS_POSTGRESQL}"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 29
+      },
       "targets": [
         {
           "format": "table",
@@ -309,16 +607,36 @@
     {
       "type": "row",
       "title": "4. Analytical Query Layer & Optimization (DuckDB)",
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 36 },
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 36
+      },
       "id": 400
     },
     {
       "id": 17,
       "type": "stat",
       "title": "Daily Active Query Count",
-      "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 4, "w": 8, "x": 0, "y": 37 },
-      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "blue" } } },
+      "datasource": {
+        "type": "postgres",
+        "uid": "${DS_POSTGRESQL}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 0,
+        "y": 37
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        }
+      },
       "targets": [
         {
           "format": "table",
@@ -330,9 +648,37 @@
       "id": 18,
       "type": "stat",
       "title": "Query Error Rate (%)",
-      "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 4, "w": 8, "x": 8, "y": 37 },
-      "fieldConfig": { "defaults": { "unit": "percent", "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] } } },
+      "datasource": {
+        "type": "postgres",
+        "uid": "${DS_POSTGRESQL}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 8,
+        "y": 37
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
       "targets": [
         {
           "format": "table",
@@ -344,9 +690,25 @@
       "id": 19,
       "type": "stat",
       "title": "Avg Optimized Execution Time (ms)",
-      "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 4, "w": 8, "x": 16, "y": 37 },
-      "fieldConfig": { "defaults": { "unit": "ms", "color": { "mode": "fixed", "fixedColor": "green" } } },
+      "datasource": {
+        "type": "postgres",
+        "uid": "${DS_POSTGRESQL}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 16,
+        "y": 37
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        }
+      },
       "targets": [
         {
           "format": "table",
@@ -358,10 +720,25 @@
       "id": 20,
       "type": "barchart",
       "title": "Avg Query Execution Time (ms): Raw Star Schema vs Optimized Summary Tables",
-      "datasource": { "type": "postgres", "uid": "${DS_POSTGRESQL}" },
-      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 41 },
-      "options": { "orientation": "vertical", "showValue": "always" },
-      "fieldConfig": { "defaults": { "unit": "ms" } },
+      "datasource": {
+        "type": "postgres",
+        "uid": "${DS_POSTGRESQL}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 41
+      },
+      "options": {
+        "orientation": "vertical",
+        "showValue": "always"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        }
+      },
       "targets": [
         {
           "format": "table",

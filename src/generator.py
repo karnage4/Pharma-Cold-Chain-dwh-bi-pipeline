@@ -12,7 +12,46 @@ REFRESH_PERIODS = {
     "refresh_01": ("2026-01-01", "2026-01-31", 101),
     "refresh_02": ("2026-02-01", "2026-02-28", 202),
     "refresh_03": ("2026-03-01", "2026-03-31", 303),
+    "refresh_04": ("2026-04-01", "2026-04-30", 404),
+    "refresh_05": ("2026-05-01", "2026-05-31", 505),
+    "refresh_06": ("2026-06-01", "2026-06-30", 606),
+    "refresh_07": ("2026-07-01", "2026-07-31", 707),
+    "refresh_08": ("2026-08-01", "2026-08-31", 808),
+    "refresh_09": ("2026-09-01", "2026-09-30", 909),
+    "refresh_10": ("2026-10-01", "2026-10-31", 1010),
+    "refresh_11": ("2026-11-01", "2026-11-30", 1111),
+    "refresh_12": ("2026-12-01", "2026-12-31", 1212),
 }
+
+
+def _next_unallocated_month() -> tuple[str, str]:
+    """
+    Inspect oversampled/generation_log.csv and advance to the next calendar month
+    within 2026 (capped at 2026-12) so every automated Airflow refresh adds a
+    distinct, visible non-overlapping month to the DWH and BI dashboard.
+    """
+    log_path = os.path.join(OVERSAMPLED_DIR, "generation_log.csv")
+    last_end = dt.date(2026, 2, 28)
+    if os.path.exists(log_path):
+        try:
+            ldf = pd.read_csv(log_path)
+            if "period_end" in ldf.columns and not ldf.empty:
+                parsed = pd.to_datetime(ldf["period_end"], errors="coerce").dropna()
+                if not parsed.empty:
+                    last_end = parsed.max().date()
+        except Exception:
+            pass
+    next_start = last_end + dt.timedelta(days=1)
+    if next_start.year > 2026:
+        next_start = dt.date(2026, 12, 1)
+    # First day of month to last day of month
+    y, m = next_start.year, next_start.month
+    first_day = dt.date(y, m, 1)
+    if m == 12:
+        last_day = dt.date(y, 12, 31)
+    else:
+        last_day = dt.date(y, m + 1, 1) - dt.timedelta(days=1)
+    return first_day.strftime("%Y-%m-%d"), last_day.strftime("%Y-%m-%d")
 
 
 def _as_text(series: pd.Series) -> pd.Series:
@@ -223,8 +262,10 @@ def generate_run(
         period_end = period_end or def_end
         seed = seed if seed is not None else def_seed
     else:
-        period_start = period_start or "2026-03-01"
-        period_end = period_end or "2026-03-31"
+        if not period_start or not period_end:
+            auto_start, auto_end = _next_unallocated_month()
+            period_start = period_start or auto_start
+            period_end = period_end or auto_end
         seed = seed if seed is not None else abs(hash(run_label)) % (2**31 - 1)
 
     rng = np.random.default_rng(seed)

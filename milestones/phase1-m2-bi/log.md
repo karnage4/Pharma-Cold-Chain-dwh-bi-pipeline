@@ -1,5 +1,16 @@
-# Phase 1 Milestone 2 SDI BI Work Log
+# Phase 1 Milestone 2 Work Log
 
-| Date | Work | Evidence | Next action |
-|---|---|---|---|
-| 21 Nov 2026 | Separated BI checkpoint from current SDI DWH submission | Project plan wording recorded in `docs/milestone_scope.md` | Begin BI after reviewed DWH/query completion |
+## 2026-11-25
+- Completed the full 25-prompt `BI.Dynamics` blueprint in `DAWH.BI.Template.xlsx` aligned 100% with `Milestone.1.SDI.DWH.Excel.xlsx` and `warehouse/sdi.duckdb`.
+- Generated 3 standalone BI design artifacts in `docs/bi_prototype/` (`sdi_bi_dashboard_mockup.png`, `sdi_kpi_tree.png`, `sdi_dashboard_wireframe_sketch.png`) and embedded them inside `BI.Dynamics`.
+
+## 2026-11-28
+- Created branch `milestone/1-sdi-bi` for Phase 1 Milestone 2 (SDI Business BI & Live Refreshing) per `m2-instructions.txt`.
+- Upgraded `src/proj_db.py` with PostgreSQL Gold BI schema `mart_sdi` and operational refresh audit table `ops.bi_refresh_log`.
+- Upgraded `src/generator.py` with `REFRESH_PERIODS` through `2026-12` and `_next_unallocated_month()` so every automated Airflow refresh advances cleanly to the next non-overlapping calendar month.
+- Created `src/bi_publisher.py` (`publish_bi_mart()`) computing and atomically publishing 4 filter-ready Gold BI tables (`mart_sdi.sales_cube`, `mart_sdi.hospital_cube`, `mart_sdi.coldchain_velocity`, `mart_sdi.city_sku_action`) closing all `BI.Dynamics` Row 41 KPI gaps (*Discount Leakage %*, *Price Realization Variance %*, *Clinical Consumption Density*, *Fast/Slow Cold-Chain Velocity*).
+- Extended `dags/phase1_sdi_dag.py` to 9 sequential tasks ending with `publish_bi_mart` (0 DAG import errors).
+- Built containerized Streamlit + Plotly F/Z-pattern Executive BI Dashboard (`bi_app/app.py`, `bi_app/requirements.txt`, `docker-compose.yml` service `bi-dashboard` on `http://localhost:8501`).
+- Created automated BI verification test suite `tests/test_bi_mart.py`.
+- Assembled complete 7-sheet `Milestone.1.SDI.BI.Excel.xlsx` combining all 6 completed DWH sheets + `BI.Dynamics`.
+- Executed Baseline BI publish (`baseline_2026_03`: 39 months, 590k sales, $7.05M NSV) + Live Airflow Refresh #1 (`dag_20261127T120000`: 40 months, 600k sales, $7.17M NSV, 9/9 tasks green) + triggered Live Airflow Refresh #2 (`refresh_06`).

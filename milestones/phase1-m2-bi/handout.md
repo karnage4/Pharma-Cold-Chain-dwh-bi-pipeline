@@ -1,15 +1,14 @@
 # Phase 1 Milestone 2 SDI BI Handout
 
-Updated 21 November 2026. Status: planned. The project plan lists 25 November 2026 for the complete Phase 1 pipeline with business BI and refreshing. Current Phase 1 Milestone 1 ends at the query layer and has its own DE monitoring requirements.
+Updated 28 November 2026 on branch `milestone/1-sdi-bi`.
 
 ## Completion checklist
 
-- [ ] Integrate the reviewed Phase 1 SDI DWH.
-- [ ] Implement sales and demand business dashboard from the validated dimensional queries based on the user-selected workbook.
-- [ ] Orchestrate business dashboard refresh after warehouse success.
-- [ ] Show baseline and two visible updates with retained history and logged timestamps.
-- [ ] Record assumptions, KPI definitions, screenshots, and any checkpoint-specific submission instructions when received.
-
-## Current checkpoint
-
-Scope clarified against the project plan. Planned branch: `milestone/1-sdi-bi`, to be created when BI work begins. The existing `milestone/2-inventory` branch is Phase 2, not this checkpoint.
+- [x] Integrate the reviewed Phase 1 SDI DWH (`warehouse/sdi.duckdb` + `mart_sdi.*` Gold BI serving layer).
+- [x] Implement live interactive Sales & Demand Intelligence business dashboard (`bi_app/app.py`, Streamlit + Plotly in Docker `:8501`) following the F/Z-pattern design in `Milestone.1.SDI.BI.Excel.xlsx` (`BI.Dynamics`).
+- [x] Close `BI.Dynamics` Row 41 DWH KPI gaps (*Discount Leakage %*, *Price Realization Variance %*, *Clinical Consumption Density*, *Fast vs. Slow-Moving Cold-Chain Velocity*, *Cross-Fact City-SKU Action Table*).
+- [x] Orchestrate automated BI refresh after warehouse success via Airflow Task 9 (`publish_bi_mart` in `dags/phase1_sdi_dag.py`) + auto-advancing monthly generator (`src/generator.py`).
+- [x] Verify Baseline + two live Airflow refreshes (`baseline_2026_03` → Refresh #1 → Refresh #2 `refresh_06`) with retained `2023–2026` history and logged timestamps in `ops.bi_refresh_log` (`tests/test_bi_mart.py`).
+- [x] Assemble complete 7-sheet `Milestone.1.SDI.BI.Excel.xlsx` (6 DWH tabs + filled `BI.Dynamics` tab with 3 embedded diagrams).
+- [x] Generate `Milestone.1.SDI.BI.Report.pdf` (≤ 5 pages) with live refresh progression & BI problem-solving approach.
+- [ ] Record & link `Milestone.2.SDI.BI.Video` (≤ 5 mins) using `demo/Milestone_2_BI_Demo_Video_Script.md`.

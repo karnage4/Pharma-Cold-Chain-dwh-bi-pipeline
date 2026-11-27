@@ -1,0 +1,24 @@
+In this milstone, implement SDI BI (for details see project document)
+
+Update your GitHub profile with the following:
+
+1) A brief Project Report (PDF) labeled Milestone.1.SDI.BI.Report  (max 5 pages) - should contain a) implementation problems you faced and their solutions, and b) your problem-solving approach for BI 
+
+2) Excel files labeled Milestone.1.SDI.BI.Excel
+
+3) Demo video of your work labeled Milestone.2.SDI.BI.Video - in which you explain what you have done (5 mins max) - should include dashboard and DWH being refreshed twice
+
+4) All code (Airflow etc.)
+
+Business Intelligence Layer:
+•	This layer implements the BI Dashboard
+•	The dashboard and the data mart need to be refreshed at least twice in your demo.
+•	You can also think about implementing a data lake architecture if you want (medallion).
+
+Milestone 2 Deadline: 25th November 2026 (complete pipeline with BI and refreshing)
+•	Data Engineering Tasks (change as you deem fit – you can simplify): Build Airflow ingestion DAGs to extract raw sales and hospital logs; perform data validation (price > 0, valid dates, non-null SKU IDs); load into staging; execute dimensional lookup transformations.
+•	Potential BI Dashboards (change as you deem fit); 
+•	Hospital Forecast vs. Actual Consumption Ratio and Unfulfilled Demand Analysis.
+•	Channel Revenue Split & Gross Margin Comparison (Retail vs. Hospital vs. E-commerce).
+•	Top 10 Fast-moving vs. Slow-moving Cold Chain Medicines by Therapeutic Class.
+

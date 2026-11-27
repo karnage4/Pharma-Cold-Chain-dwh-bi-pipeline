@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" viewBox="0 0 1400 860">
+  <defs>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+    </pattern>
+    <marker id="arrRed" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#DC2626"/>
+    </marker>
+    <style>
+      .sk-h { font-family: 'Comic Sans MS', 'Segoe Print', cursive, sans-serif; font-size: 22px; font-weight: 700; fill: #1E293B; }
+      .sk-t { font-family: 'Comic Sans MS', 'Segoe Print', cursive, sans-serif; font-size: 14px; font-weight: 700; fill: #1E293B; }
+      .sk-s { font-family: 'Comic Sans MS', 'Segoe Print', cursive, sans-serif; font-size: 12px; fill: #334155; }
+      .flow { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #DC2626; }
+    </style>
+  </defs>
+
+  <!-- Sketchpad Paper Background -->
+  <rect x="0" y="0" width="1400" height="860" fill="#FFFEF9"/>
+  <rect x="0" y="0" width="1400" height="860" fill="url(#grid)"/>
+
+  <!-- Outer Hand-Drawn Frame -->
+  <path d="M 32 30 Q 700 26 1368 32 Q 1372 430 1366 830 Q 700 834 34 828 Q 28 430 32 30 Z" fill="none" stroke="#1E293B" stroke-width="3"/>
+
+  <!-- Header Sketch -->
+  <text x="58" y="70" class="sk-h">WIREFRAME SKETCH: Pharma Cold-Chain SDI Dashboard (F / Z Reading Pattern)</text>
+  <rect x="54" y="86" width="1290" height="44" rx="6" fill="#F1F5F9" stroke="#334155" stroke-width="2" stroke-dasharray="8,4"/>
+  <text x="72" y="114" class="sk-t">[Global Filters Bar]   Year/Month [v]   |   Region/City [v]   |   Channel [v]   |   Cold-Chain (Y/N) [v]   |   Rx/OTC [v]   |   Season [v]</text>
+
+  <!-- Band 1: Top 5 KPI Boxes -->
+  <text x="58" y="156" class="flow">STEP 1 (Top Scan L &#8594; R): 5 Executive KPI Cards (Gestalt Grouped: Commercial Left, Clinical/Supply Risk Right)</text>
+  <rect x="54" y="168" width="242" height="92" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+  <text x="175" y="198" text-anchor="middle" class="sk-t">KPI 1: Net Sales ($)</text>
+  <text x="175" y="224" text-anchor="middle" class="sk-s">$6.45M (+YoY %)</text>
+  <text x="175" y="246" text-anchor="middle" class="sk-s">ATV &amp; Txn Count</text>
+
+  <rect x="316" y="168" width="242" height="92" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+  <text x="437" y="198" text-anchor="middle" class="sk-t">KPI 2: Gross Margin %</text>
+  <text x="437" y="224" text-anchor="middle" class="sk-s">23.4% (vs 22% Tgt)</text>
+  <text x="437" y="246" text-anchor="middle" class="sk-s">Return Rate %</text>
+
+  <rect x="578" y="168" width="242" height="92" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+  <text x="699" y="198" text-anchor="middle" class="sk-t">KPI 3: Unconstrained</text>
+  <text x="699" y="224" text-anchor="middle" class="sk-s">Retail + Hospital</text>
+  <text x="699" y="246" text-anchor="middle" class="sk-s">+ Unfulfilled Packs</text>
+
+  <rect x="840" y="168" width="242" height="92" rx="6" fill="#FEF3C7" stroke="#B45309" stroke-width="2.5"/>
+  <text x="961" y="198" text-anchor="middle" class="sk-t">KPI 4: Stockout Days</text>
+  <text x="961" y="224" text-anchor="middle" class="sk-s">Cold-Chain Alert (!)</text>
+  <text x="961" y="246" text-anchor="middle" class="sk-s">WAPE Forecast Err %</text>
+
+  <rect x="1102" y="168" width="242" height="92" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+  <text x="1223" y="198" text-anchor="middle" class="sk-t">KPI 5: OTIF &amp; Expiry</text>
+  <text x="1223" y="224" text-anchor="middle" class="sk-s">Store OTIF 91.4%</text>
+  <text x="1223" y="246" text-anchor="middle" class="sk-s">&lt;90d Expiry &amp; Dwell</text>
+
+  <!-- Band 2: Layer of Charts -->
+  <text x="58" y="294" class="flow">STEP 2 (Middle Scan): Layer of 3 Core Analytical Charts (Monitor &#8594; Compare &#8594; Diagnose)</text>
+
+  <!-- Sketch Chart 1 -->
+  <rect x="54" y="306" width="460" height="238" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+  <text x="72" y="334" class="sk-t">Chart 1: Monthly NSV ($) + Margin % Trend</text>
+  <path d="M 88 510 L 88 360 M 88 510 L 485 510" stroke="#334155" stroke-width="2"/>
+  <rect x="108" y="450" width="26" height="60" fill="#CBD5E1" stroke="#334155"/>
+  <rect x="150" y="430" width="26" height="80" fill="#CBD5E1" stroke="#334155"/>
+  <rect x="192" y="410" width="26" height="100" fill="#CBD5E1" stroke="#334155"/>
+  <rect x="234" y="425" width="26" height="85" fill="#CBD5E1" stroke="#334155"/>
+  <rect x="276" y="395" width="26" height="115" fill="#CBD5E1" stroke="#334155"/>
+  <rect x="318" y="380" width="26" height="130" fill="#99F6E4" stroke="#0F766E"/>
+  <rect x="360" y="370" width="26" height="140" fill="#99F6E4" stroke="#0F766E"/>
+  <polyline fill="none" stroke="#0B1F3A" stroke-width="2.5" points="121,425 163,415 205,405 247,412 289,392 331,384 373,376 440,368"/>
+  <text x="110" y="532" class="sk-s">Bars = Monthly NSV | Line = Gross Margin %</text>
+
+  <!-- Sketch Chart 2 -->
+  <rect x="534" y="306" width="390" height="238" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+  <text x="552" y="334" class="sk-t">Chart 2: Region x Channel Sales</text>
+  <text x="555" y="382" class="sk-s">NE</text><rect x="595" y="366" width="270" height="22" fill="#94A3B8" stroke="#1E293B"/>
+  <text x="555" y="422" class="sk-s">S</text><rect x="595" y="406" width="205" height="22" fill="#94A3B8" stroke="#1E293B"/>
+  <text x="555" y="462" class="sk-s">W</text><rect x="595" y="446" width="175" height="22" fill="#94A3B8" stroke="#1E293B"/>
+  <text x="555" y="502" class="sk-s">MW</text><rect x="595" y="486" width="145" height="22" fill="#94A3B8" stroke="#1E293B"/>
+  <text x="555" y="532" class="sk-s">Stacked: In-Store | Hospital | Online</text>
+
+  <!-- Sketch Chart 3 -->
+  <rect x="944" y="306" width="400" height="238" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+  <text x="962" y="334" class="sk-t">Chart 3: Cold-Chain Stockouts</text>
+  <text x="962" y="380" class="sk-s">Insulin</text><rect x="1060" y="365" width="240" height="20" fill="#FCA5A5" stroke="#991B1B"/>
+  <text x="962" y="418" class="sk-s">Vaccines</text><rect x="1060" y="403" width="195" height="20" fill="#FDBA74" stroke="#9A3412"/>
+  <text x="962" y="456" class="sk-s">Oncology</text><rect x="1060" y="441" width="150" height="20" fill="#FDE68A" stroke="#92400E"/>
+  <text x="962" y="494" class="sk-s">Antibiotics</text><rect x="1060" y="479" width="105" height="20" fill="#99F6E4" stroke="#0F766E"/>
+  <text x="962" y="532" class="sk-s">Sorted descending; click to cross-filter</text>
+
+  <!-- Band 3: Bottom Report Table -->
+  <text x="58" y="578" class="flow">STEP 3 (Bottom Action Sweep): Detailed Cross-Fact Report Table (One Click / Export to Excel)</text>
+  <rect x="54" y="590" width="1290" height="214" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+  <rect x="54" y="590" width="1290" height="36" fill="#E2E8F0" stroke="#1E293B" stroke-width="2"/>
+  <text x="72" y="614" class="sk-t">City  |  Medicine (SKU)  |  Cold-Chain  |  Unconstrained Demand  |  NSV ($)  |  Margin %  |  Stockout Days  |  &lt;90d Expiry  |  OTIF %  |  Action</text>
+  <line x1="54" y1="666" x2="1344" y2="666" stroke="#CBD5E1" stroke-width="1.5"/>
+  <line x1="54" y1="706" x2="1344" y2="706" stroke="#CBD5E1" stroke-width="1.5"/>
+  <line x1="54" y1="746" x2="1344" y2="746" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="72" y="652" class="sk-s">New York  |  Insulin Glargine  |  [2-8C]  |  14,820 packs  |  $412k  |  24.8%  |  19 days (!)  |  4.2%  |  87.5%  |  [URGENT: Emergency Replenish]</text>
+  <text x="72" y="692" class="sk-s">Los Angeles  |  Adalimumab  |  [2-8C]  |  11,340 packs  |  $368k  |  25.1%  |  12 days  |  8.6% (!)  |  90.2%  |  [ROUTE FEFO: Cut Expiry Risk]</text>
+  <text x="72" y="732" class="sk-s">Chicago  |  Pneumococcal Vac  |  [2-8C]  |  9,650 packs  |  $285k  |  22.9%  |  11 days  |  4.2%  |  92.4%  |  [ADJUST FORECAST: WAPE 15%]</text>
+  <text x="72" y="776" class="sk-s">... (Paginated / Drill-through to full SKU-Hospital-Month rows; CSV / Excel export button in top-right)</text>
+
+  <!-- Z-Pattern Reading Overlay Arrow -->
+  <path d="M 80 214 L 1310 214 L 100 425 L 1310 425 L 100 695 L 1310 695" fill="none" stroke="#DC2626" stroke-width="3" stroke-opacity="0.32" stroke-dasharray="12,8" marker-end="url(#arrRed)"/>
+</svg>

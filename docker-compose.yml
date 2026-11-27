@@ -74,6 +74,26 @@ services:
     volumes:
       - grafanadata:/var/lib/grafana
 
+  bi-dashboard:
+    image: python:3.11-slim
+    restart: unless-stopped
+    working_dir: /app/bi_app
+    command: >
+      bash -c "(python -c 'import streamlit, plotly, pandas, sqlalchemy, psycopg2' 2>/dev/null ||
+      pip install --no-cache-dir --retries 10 --timeout 60 -r /app/bi_app/requirements.txt) &&
+      streamlit run /app/bi_app/app.py --server.port=8501 --server.address=0.0.0.0 --server.headless=true"
+    depends_on:
+      - postgres
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./bi_app:/app/bi_app
+
 volumes:
   pgdata:
   grafanadata:

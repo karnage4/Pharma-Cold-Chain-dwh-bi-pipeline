@@ -8,7 +8,7 @@ An end-to-end, containerized **Pharmaceutical Cold Supply Chain Automated Data W
 
 ### Project Scope & Roadmap
 - **Phase 1 — Milestone 1 (Completed & Verified on `main` / `milestone/1-sdi`)**: **Sales & Demand Intelligence (SDI) Data Warehouse** — automated 7-domain oversampling, hardened batch & streaming ingestion, PostgreSQL Enterprise ODS & typed staging, DuckDB Kimball Star Schema (7 dimensions, 5 role-playing views, 2 incremental facts, true SCD Type 0/1/2, 12 validation gates), analytical query optimization (4 summary tables, 12 OLAP indexes, 43 Hive Parquet partitions), 8-task scheduled Apache Airflow DAG (`0 */6 * * *`), and 20-panel Grafana Data Engineering observability.
-- **Phase 1 — Milestone 2 (`milestones/phase1-m2-bi/`)**: Executive **Business BI Dashboards** and scheduled BI refreshes reading directly from our pre-aggregated DuckDB tables and Parquet lake. *(Grafana in Milestone 1 strictly monitors Data Engineering pipeline health.)*
+- **Phase 1 — Milestone 2 (Completed & Verified on `milestone/1-sdi-bi`)**: **SDI Business Intelligence & Live Refreshing** — full Medallion Gold BI Serving Layer (`mart_sdi.*` + `ops.bi_refresh_log`), Airflow Task 9 (`publish_bi_mart`), auto-advancing monthly synthesis (`2026-04..12`), containerized **Streamlit + Plotly F/Z-Pattern Executive BI Dashboard** (`bi_app/app.py` on `http://localhost:8501`), verified across **Baseline + 2 live Airflow refreshes** (`39 → 40 → 41 months`, `590k → 600k → 610k` sales, `$7.05M → $7.17M → $7.29M` NSV, `$0.00` DuckDB-to-BI reconciliation variance).
 - **Phases 2 & 3 (Pre-Landed in ODS)**: Inventory & Replenishment Mart (`02`, `03`, `04`) and Cold-Chain Traceability & IoT Telemetry Mart (`07`), already ingested and audited in PostgreSQL `raw.*`.
 
 ---
@@ -35,6 +35,18 @@ An end-to-end, containerized **Pharmaceutical Cold Supply Chain Automated Data W
 | **4** | **All Code (Airflow, FastAPI, ETL, SQL, Tests, Grafana)** | [`dags/`](dags/), [`src/`](src/), [`sql/`](sql/), [`tests/`](tests/), [`dashboards/`](dashboards/), [`docker-compose.yml`](docker-compose.yml) | Complete (5/5 test suites passing; 6/6 Airflow runs green) |
 | **5** | **Oversampled Data Folder + Data Dictionary** | [`oversampled/`](oversampled/) & [`oversampled/DATA_DICTIONARY.md`](oversampled/DATA_DICTIONARY.md) | Complete (all 7 domains + `generation_log.csv` + full dictionary) |
 | **6** | **Architecture Diagrams, Airflow & Grafana Guides** | [`docs/architecture/`](docs/architecture/), [`docs/airflow/`](docs/airflow/), [`docs/grafana/`](docs/grafana/) | Complete with live UI screenshots |
+
+---
+
+## Phase 1 — Milestone 2 Submission Deliverables (`m2-instructions.txt`)
+
+| # | Required Deliverable | Direct Repository Path | Status |
+|---|---|---|---|
+| **1** | **BI Project Report PDF (≤ 5 pages)** | [`Milestone.1.SDI.BI.Report.pdf`](Milestone.1.SDI.BI.Report.pdf) *(also in [`reports/`](reports/Milestone.1.SDI.BI.Report.pdf))* | Complete (5 pages exact; problems/solutions, BI approach, KPI contracts, 2× live refresh proof) |
+| **2** | **Complete DWH + BI Excel Workbook** | [`Milestone.1.SDI.BI.Excel.xlsx`](Milestone.1.SDI.BI.Excel.xlsx) | Complete (all 6 DWH tabs + completed `BI.Dynamics` tab with 3 embedded visuals) |
+| **3** | **Live Executive SDI Business BI Dashboard** | [`bi_app/app.py`](bi_app/app.py) (`http://localhost:8501` in Docker) + [`src/bi_publisher.py`](src/bi_publisher.py) | Complete (F/Z-pattern: 6 slicers, 5 KPIs, 4 charts, action report table + CSV export + Refresh Audit tab) |
+| **4** | **Airflow Task 9 & 2× Live Refresh Proof** | [`dags/phase1_sdi_dag.py`](dags/phase1_sdi_dag.py) (`publish_bi_mart`) + [`tests/test_bi_mart.py`](tests/test_bi_mart.py) | Verified 5/5 PASS (`39 → 40 → 41 months`, `$7.05M → $7.17M → $7.29M` NSV, `$0.00` variance) |
+| **5** | **BI Demo Video (`Milestone.2.SDI.BI.Video`, ≤ 5 mins)** | [`demo/Milestone_2_BI_Demo_Video_Script.md`](demo/Milestone_2_BI_Demo_Video_Script.md) | Script ready for 5-minute live recording |
 
 ---
 
@@ -169,16 +181,18 @@ All **5 automated test suites** in [`tests/`](tests/) pass: `audit_oversampling.
 docker compose up -d
 
 # 2. Access web interfaces
-#    Airflow UI : http://localhost:8080  (password: docker compose exec airflow cat /opt/airflow/standalone_admin_password.txt)
-#    Grafana UI : http://localhost:3000  (import dashboards/de_observability_dashboard.json)
-#    FastAPI    : http://localhost:8000/health
+#    Executive BI App (M2) : http://localhost:8501  (Streamlit + Plotly F/Z SDI Business BI)
+#    Airflow UI            : http://localhost:8080  (password: docker compose exec airflow cat /opt/airflow/standalone_admin_password.txt)
+#    Grafana DE Monitor    : http://localhost:3000  (import dashboards/de_observability_dashboard.json)
+#    FastAPI Ingestion     : http://localhost:8000/health
 
-# 3. Run all 5 automated verification suites inside the Airflow container
+# 3. Run all 6 automated verification suites inside the Airflow container
 docker compose exec airflow python /opt/airflow/tests/audit_oversampling.py
 docker compose exec airflow python /opt/airflow/tests/test_ingestion_layer.py
 docker compose exec airflow python /opt/airflow/tests/test_storage_layer.py
 docker compose exec airflow python /opt/airflow/tests/test_dimensional_model.py
 docker compose exec airflow python /opt/airflow/tests/test_query_layer.py
+docker compose exec airflow python /opt/airflow/tests/test_bi_mart.py
 ```
 
 > **Local Dataset Note**: Place the 7 supplied baseline files in `Pharma.Supply.Chain.Dataset/` at the repository root (excluded from Git via `.gitignore` due to size; mounted read-only `:ro` into Docker). Use `docker compose stop` / `docker compose start` instead of `down` to preserve Airflow run history and Grafana settings.

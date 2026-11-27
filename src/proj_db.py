@@ -7,6 +7,7 @@ DDL = """
 CREATE SCHEMA IF NOT EXISTS raw;
 CREATE SCHEMA IF NOT EXISTS staging;
 CREATE SCHEMA IF NOT EXISTS ops;
+CREATE SCHEMA IF NOT EXISTS mart_sdi;
 
 CREATE TABLE IF NOT EXISTS ops.batch_run (
     batch_id SERIAL PRIMARY KEY,
@@ -94,6 +95,22 @@ CREATE TABLE IF NOT EXISTS ops.stream_metrics (
     throughput_eps NUMERIC,
     avg_latency_sec NUMERIC,
     p95_latency_sec NUMERIC
+);
+
+CREATE TABLE IF NOT EXISTS ops.bi_refresh_log (
+    id SERIAL PRIMARY KEY,
+    refreshed_at_utc TIMESTAMP DEFAULT (now() AT TIME ZONE 'utc'),
+    run_label TEXT,
+    min_date TEXT,
+    max_date TEXT,
+    distinct_months INT,
+    sales_rows BIGINT,
+    hospital_rows BIGINT,
+    total_nsv_usd NUMERIC,
+    total_margin_usd NUMERIC,
+    unconstrained_demand_packs BIGINT,
+    coldchain_stockout_days BIGINT,
+    refresh_duration_sec NUMERIC
 );
 """
 

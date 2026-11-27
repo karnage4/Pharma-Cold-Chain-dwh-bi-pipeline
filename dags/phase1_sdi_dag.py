@@ -50,13 +50,21 @@ def _collect_storage_metrics():
     storage_metrics.collect_storage_metrics()
 
 
+def _publish_bi_mart(**context):
+    import bi_publisher
+    dag_run = context.get("dag_run")
+    conf = (dag_run.conf or {}) if dag_run else {}
+    run_label = conf.get("run_label") or f"dag_{context.get('ts_nodash', 'manual')}"
+    bi_publisher.publish_bi_mart(run_label=run_label)
+
+
 with DAG(
     dag_id="phase1_sdi_pipeline",
     start_date=datetime(2026, 11, 1),
     schedule="0 */6 * * *",
     catchup=False,
     default_args={"retries": 1, "retry_delay": timedelta(seconds=20)},
-    tags=["milestone1", "sdi"],
+    tags=["milestone1", "milestone2", "sdi", "bi"],
 ) as dag:
     t_init = PythonOperator(task_id="init_postgres_schemas", python_callable=_init_db)
     t_gen = PythonOperator(task_id="oversample_batch_data", python_callable=_generate_batch)
@@ -66,5 +74,6 @@ with DAG(
     t_trf = PythonOperator(task_id="transform_star_schema", python_callable=_transform_star_schema)
     t_qry = PythonOperator(task_id="optimize_and_query", python_callable=_optimize_and_query)
     t_store = PythonOperator(task_id="collect_storage_metrics", python_callable=_collect_storage_metrics)
+    t_bi = PythonOperator(task_id="publish_bi_mart", python_callable=_publish_bi_mart)
 
-    t_init >> t_gen >> t_reg >> t_load >> t_stream >> t_trf >> t_qry >> t_store
+    t_init >> t_gen >> t_reg >> t_load >> t_stream >> t_trf >> t_qry >> t_store >> t_bi

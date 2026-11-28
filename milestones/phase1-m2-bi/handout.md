@@ -16,3 +16,7 @@ Updated 28 November 2026 on branch `milestone/1-sdi-bi`.
 ## Deliverables organization
 
 M1 submission files are grouped in `deliverables/m1/`: `Milestone.1.SDI.DWH.Excel.xlsx`, `Milestone.1.SDI.DWH.Report.pdf`, and `Milestone.1.SDI.DWH.Video.txt`. The `deliverables/m2/` folder is reserved for M2 submissions and tracked with a `.gitkeep` placeholder. README submission links point to the new M1 locations.
+
+## M2 deliverables packaging
+
+The root BI workbook and report are now `Milestone.2.SDI.BI.Excel.xlsx` and `Milestone.2.SDI.BI.Report.pdf`, following the user's updated naming preference. `Milestone.2.SDI.BI.Video.txt` contains the supplied Google Drive video link. Identical copies of all three files are in `deliverables/m2/`, and README submission links use those packaged copies. The earlier report mirror under `reports/` retains its existing name. This checkpoint changes filenames and packaging, not workbook/PDF contents or video access verification.

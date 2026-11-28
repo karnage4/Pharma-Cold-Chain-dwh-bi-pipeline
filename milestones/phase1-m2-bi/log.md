@@ -19,3 +19,8 @@
 - Moved the three root M1 submission files into `deliverables/m1/`, preserving their contents, and created `deliverables/m2/` with a Git placeholder.
 - Updated README links and repository-layout paths. M2 submission artifacts remain in their existing locations until separately requested.
 - User requested this organizational commit be dated 28 November 2026; remote publication still requires approval.
+
+## M2 deliverables packaging checkpoint
+- Renamed the root BI workbook/report from Milestone.1 to Milestone.2 and created Milestone.2.SDI.BI.Video.txt with the user-provided Drive link.
+- Copied all three files to deliverables/m2/, removed its empty-folder placeholder, and updated README submission links.
+- Verified workbook/PDF bytes are unchanged and root/package copies match. User requested the commit date remain 28 November 2026; ask before pushing.

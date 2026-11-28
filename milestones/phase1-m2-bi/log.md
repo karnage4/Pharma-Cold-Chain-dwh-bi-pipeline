@@ -24,3 +24,8 @@
 - Renamed the root BI workbook/report from Milestone.1 to Milestone.2 and created Milestone.2.SDI.BI.Video.txt with the user-provided Drive link.
 - Copied all three files to deliverables/m2/, removed its empty-folder placeholder, and updated README submission links.
 - Verified workbook/PDF bytes are unchanged and root/package copies match. User requested the commit date remain 28 November 2026; ask before pushing.
+
+## Workbook replacement checkpoint
+- Removed the root and deliverables/m2 copies of Milestone.2.SDI.BI.Excel.xlsx at the user's request, pending an updated workbook for both locations.
+- Report and video-link files were retained. The previous workbook remains recoverable from Git history.
+- User requested this removal commit be dated 28 November 2026. Ask before pushing; replacement upload is a later step.

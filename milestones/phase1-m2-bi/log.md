@@ -14,3 +14,8 @@
 - Created automated BI verification test suite `tests/test_bi_mart.py`.
 - Assembled complete 7-sheet `Milestone.1.SDI.BI.Excel.xlsx` combining all 6 completed DWH sheets + `BI.Dynamics`.
 - Executed Baseline BI publish (`baseline_2026_03`: 39 months, 590k sales, $7.05M NSV) + Live Airflow Refresh #1 (`dag_20261127T120000`: 40 months, 600k sales, $7.17M NSV, 9/9 tasks green) + triggered Live Airflow Refresh #2 (`refresh_06`).
+
+## Deliverables organization checkpoint
+- Moved the three root M1 submission files into `deliverables/m1/`, preserving their contents, and created `deliverables/m2/` with a Git placeholder.
+- Updated README links and repository-layout paths. M2 submission artifacts remain in their existing locations until separately requested.
+- User requested this organizational commit be dated 28 November 2026; remote publication still requires approval.

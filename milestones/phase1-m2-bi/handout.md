@@ -12,3 +12,7 @@ Updated 28 November 2026 on branch `milestone/1-sdi-bi`.
 - [x] Assemble complete 7-sheet `Milestone.1.SDI.BI.Excel.xlsx` (6 DWH tabs + filled `BI.Dynamics` tab with 3 embedded diagrams).
 - [x] Generate `Milestone.1.SDI.BI.Report.pdf` (≤ 5 pages) with live refresh progression & BI problem-solving approach.
 - [ ] Record & link `Milestone.2.SDI.BI.Video` (≤ 5 mins) using `demo/Milestone_2_BI_Demo_Video_Script.md`.
+
+## Deliverables organization
+
+M1 submission files are grouped in `deliverables/m1/`: `Milestone.1.SDI.DWH.Excel.xlsx`, `Milestone.1.SDI.DWH.Report.pdf`, and `Milestone.1.SDI.DWH.Video.txt`. The `deliverables/m2/` folder is reserved for M2 submissions and tracked with a `.gitkeep` placeholder. README submission links point to the new M1 locations.

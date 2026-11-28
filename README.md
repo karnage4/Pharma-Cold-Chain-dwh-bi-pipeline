@@ -140,7 +140,7 @@ Our pipeline implements an **Enterprise Operational Data Store (ODS) / Medallion
 | 8 | `collect_storage_metrics` | `src/storage_metrics.py` | Applies `staging.*` views & logs Postgres/DuckDB/Parquet sizes (`os.path.getsize`) to `ops.storage_log`. |
 | 9 | `publish_bi_mart` | `src/bi_publisher.py` | Publishes all 10 Gold `mart_sdi.*` tables from DuckDB (`read_only=True`) and appends `ops.bi_refresh_log`. |
 
-![Airflow Graph View](docs/airflow/screenshots/03_airflow_8task_graph_view.png)  
+![Airflow 9-Task Graph View with publish_bi_mart](docs/airflow/screenshots/04_airflow_9task_graph_view.png)  
 *Detailed guide & screenshots: [`docs/airflow/AIRFLOW_WORKFLOW_AND_ARCHITECTURE.md`](docs/airflow/AIRFLOW_WORKFLOW_AND_ARCHITECTURE.md)*
 
 ---

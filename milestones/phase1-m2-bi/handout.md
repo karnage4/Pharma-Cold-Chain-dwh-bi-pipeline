@@ -21,6 +21,6 @@ M1 submission files are grouped in `deliverables/m1/`: `Milestone.1.SDI.DWH.Exce
 
 The root BI workbook and report are now `Milestone.2.SDI.BI.Excel.xlsx` and `Milestone.2.SDI.BI.Report.pdf`, following the user's updated naming preference. `Milestone.2.SDI.BI.Video.txt` contains the supplied Google Drive video link. Identical copies of all three files are in `deliverables/m2/`, and README submission links use those packaged copies. The earlier report mirror under `reports/` retains its existing name. This checkpoint changes filenames and packaging, not workbook/PDF contents or video access verification.
 
-## Workbook replacement pending
+## Updated workbook restored
 
-Both `Milestone.2.SDI.BI.Excel.xlsx` copies (repository root and `deliverables/m2/`) have been removed at the user's request. A replacement workbook will be supplied for both locations. Report and video-link files remain in place; the previous workbook is recoverable from Git history. Workbook submission is pending until the replacement is added.
+The updated `Milestone.2.SDI.BI.Excel.xlsx` has been restored at the repository root and in `deliverables/m2/`. Both copies are byte-identical. Internal Excel modified metadata and local filesystem timestamps are set to 28 November 2026 at 18:15 Pakistan time. Workbook content was preserved during filename/date preparation; the original upload is backed up locally. Report and video-link files remain unchanged.

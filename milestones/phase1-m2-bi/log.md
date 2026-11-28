@@ -29,3 +29,9 @@
 - Removed the root and deliverables/m2 copies of Milestone.2.SDI.BI.Excel.xlsx at the user's request, pending an updated workbook for both locations.
 - Report and video-link files were retained. The previous workbook remains recoverable from Git history.
 - User requested this removal commit be dated 28 November 2026. Ask before pushing; replacement upload is a later step.
+
+## Updated workbook replacement checkpoint
+- Renamed the user-supplied Milestone_1_SDI_BI_Excel.xlsx to Milestone.2.SDI.BI.Excel.xlsx and restored identical copies at the repository root and deliverables/m2/ after user confirmation.
+- Set internal Excel modified metadata and local filesystem timestamps to 28 November 2026, 18:15 Pakistan time. Only the core modified-date property changed during preparation; all other workbook package payloads were preserved, with the original upload backed up locally.
+- Verified both copies match. Git does not retain filesystem timestamps across clones; the internal Excel date is stored in the workbook.
+- User requested this replacement commit also be dated 28 November 2026. Ask before pushing.

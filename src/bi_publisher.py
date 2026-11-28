@@ -9,7 +9,7 @@ BI dashboard updates immediately after each Airflow run without DuckDB file lock
 import time
 import duckdb
 import pandas as pd
-from sqlalchemy import text
+from sqlalchemy import Date, text
 from proj_config import DUCKDB_PATH
 from proj_db import engine, init_db
 
@@ -88,6 +88,7 @@ COLDCHAIN_VELOCITY_SQL = """
 WITH r AS (
     SELECT
         d.year,
+        strftime(d.full_date, '%Y-%m') AS year_month,
         d.season,
         l.region,
         m.medicine_id,
@@ -108,11 +109,12 @@ WITH r AS (
     JOIN dim_date d ON d.date_key = f.sales_date_key
     JOIN dim_location l ON l.location_key = f.location_key
     JOIN dim_medicine m ON m.medicine_key = f.medicine_key
-    GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+    GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11
 ),
 h AS (
     SELECT
         d.year,
+        strftime(d.full_date, '%Y-%m') AS year_month,
         d.season,
         l.region,
         m.medicine_id,
@@ -124,10 +126,11 @@ h AS (
     JOIN dim_date d ON d.date_key = f.demand_month_date_key
     JOIN dim_location l ON l.location_key = f.location_key
     JOIN dim_medicine m ON m.medicine_key = f.medicine_key
-    GROUP BY 1, 2, 3, 4
+    GROUP BY 1, 2, 3, 4, 5
 )
 SELECT
     r.year,
+    r.year_month,
     r.season,
     r.region,
     r.medicine_id,
@@ -151,7 +154,7 @@ SELECT
     r.retail_packs_sold + COALESCE(h.hosp_consumed_packs, 0) + COALESCE(h.hosp_unfulfilled_packs, 0) AS total_unconstrained_packs
 FROM r
 LEFT JOIN h
-  ON r.year = h.year AND r.season = h.season AND r.region = h.region AND r.medicine_id = h.medicine_id
+  ON r.year_month = h.year_month AND r.region = h.region AND r.medicine_id = h.medicine_id
 """
 
 
@@ -161,6 +164,7 @@ WITH retail AS (
         l.city,
         l.region,
         d.year,
+        strftime(d.full_date, '%Y-%m') AS year_month,
         d.season,
         m.medicine_id,
         m.med_name,
@@ -181,13 +185,14 @@ WITH retail AS (
     LEFT JOIN dim_date dd ON dd.date_key = f.delivery_date_key
     JOIN dim_medicine m ON m.medicine_key = f.medicine_key
     JOIN dim_sales_junk j ON j.sales_junk_key = f.sales_junk_key
-    GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9
+    GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 ),
 hosp AS (
     SELECT
         l.city,
         l.region,
         d.year,
+        strftime(d.full_date, '%Y-%m') AS year_month,
         d.season,
         m.medicine_id,
         m.med_name,
@@ -204,12 +209,13 @@ hosp AS (
     JOIN dim_location l ON l.location_key = f.location_key
     JOIN dim_date d ON d.date_key = f.demand_month_date_key
     JOIN dim_medicine m ON m.medicine_key = f.medicine_key
-    GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9
+    GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 )
 SELECT
     COALESCE(r.city, h.city) AS city,
     COALESCE(r.region, h.region) AS region,
     COALESCE(r.year, h.year) AS year,
+    COALESCE(r.year_month, h.year_month) AS year_month,
     COALESCE(r.season, h.season) AS season,
     COALESCE(r.medicine_id, h.medicine_id) AS medicine_id,
     COALESCE(r.med_name, h.med_name) AS med_name,
@@ -234,13 +240,12 @@ SELECT
 FROM retail r
 FULL OUTER JOIN hosp h
   ON r.city = h.city
- AND r.year = h.year
- AND r.season = h.season
+ AND r.year_month = h.year_month
  AND r.medicine_id = h.medicine_id
 """
 
 
-def publish_bi_mart(run_label: str = "manual_publish") -> dict:
+def publish_bi_mart(run_label: str = "manual_publish", log_refresh: bool = True) -> dict:
     """
     Publish Gold BI tables from DuckDB into PostgreSQL `mart_sdi.*` and log a
     timestamped snapshot into `ops.bi_refresh_log`.
@@ -287,6 +292,9 @@ def publish_bi_mart(run_label: str = "manual_publish") -> dict:
     min_date, max_date, distinct_months, sales_rows, total_nsv, total_margin, retail_packs = s_meta
     hosp_rows, hosp_consumed, hosp_unfulfilled, cc_stockout_days = h_meta
     unconstrained_total = int(retail_packs) + int(hosp_consumed) + int(hosp_unfulfilled)
+    total_stockout_days = int(hosp_cube["stockout_days"].sum())
+    total_deliv = int(sales_cube["total_deliveries"].sum())
+    otif_pct = round((float(sales_cube["otif_deliveries"].sum()) / total_deliv * 100.0) if total_deliv > 0 else 0.0, 4)
 
     # Conformed Power BI Star-Schema Slicer Dimensions (1:* across all 4 cubes)
     dim_year = (
@@ -302,6 +310,8 @@ def publish_bi_mart(run_label: str = "manual_publish") -> dict:
         .sort_values(["year", "month_number"])
         .reset_index(drop=True)
     )
+    dim_year_month["month_date"] = pd.to_datetime(dim_year_month["year_month"] + "-01").dt.date
+    dim_year_month["quarter_label"] = dim_year_month["year"].astype(int).astype(str) + " " + dim_year_month["quarter"].astype(str)
     dim_year_month["month_sort"] = dim_year_month["year"].astype(int) * 100 + dim_year_month["month_number"].astype(int)
     dim_year_month["period_group"] = dim_year_month["year"].apply(
         lambda y: "2026 Automated Refresh" if int(y) >= 2026 else "2023-2025 Baseline"
@@ -348,37 +358,43 @@ def publish_bi_mart(run_label: str = "manual_publish") -> dict:
     }
     with engine.begin() as pg_conn:
         for tname, df in tables.items():
-            df.to_sql(tname, pg_conn, schema="mart_sdi", if_exists="replace", index=False, chunksize=5000)
+            col_dtypes = {"month_date": Date()} if tname == "dim_year_month" else None
+            df.to_sql(tname, pg_conn, schema="mart_sdi", if_exists="replace", index=False, chunksize=5000, dtype=col_dtypes)
 
         duration_sec = round(time.perf_counter() - t0, 3)
-        pg_conn.execute(
-            text(
-                """
-                INSERT INTO ops.bi_refresh_log (
-                    run_label, min_date, max_date, distinct_months,
-                    sales_rows, hospital_rows, total_nsv_usd, total_margin_usd,
-                    unconstrained_demand_packs, coldchain_stockout_days, refresh_duration_sec
-                ) VALUES (
-                    :run_label, :min_date, :max_date, :distinct_months,
-                    :sales_rows, :hospital_rows, :total_nsv, :total_margin,
-                    :unconstrained_total, :cc_stockout_days, :duration_sec
-                )
-                """
-            ),
-            {
-                "run_label": run_label,
-                "min_date": min_date,
-                "max_date": max_date,
-                "distinct_months": int(distinct_months),
-                "sales_rows": int(sales_rows),
-                "hospital_rows": int(hosp_rows),
-                "total_nsv": round(float(total_nsv), 2),
-                "total_margin": round(float(total_margin), 2),
-                "unconstrained_total": unconstrained_total,
-                "cc_stockout_days": int(cc_stockout_days),
-                "duration_sec": duration_sec,
-            },
-        )
+        if log_refresh:
+            pg_conn.execute(
+                text(
+                    """
+                    INSERT INTO ops.bi_refresh_log (
+                        run_label, min_date, max_date, distinct_months,
+                        sales_rows, hospital_rows, total_nsv_usd, total_margin_usd,
+                        unconstrained_demand_packs, coldchain_stockout_days,
+                        total_stockout_days, otif_pct, refresh_duration_sec
+                    ) VALUES (
+                        :run_label, :min_date, :max_date, :distinct_months,
+                        :sales_rows, :hospital_rows, :total_nsv, :total_margin,
+                        :unconstrained_total, :cc_stockout_days,
+                        :total_stockout_days, :otif_pct, :duration_sec
+                    )
+                    """
+                ),
+                {
+                    "run_label": run_label,
+                    "min_date": min_date,
+                    "max_date": max_date,
+                    "distinct_months": int(distinct_months),
+                    "sales_rows": int(sales_rows),
+                    "hospital_rows": int(hosp_rows),
+                    "total_nsv": round(float(total_nsv), 2),
+                    "total_margin": round(float(total_margin), 2),
+                    "unconstrained_total": unconstrained_total,
+                    "cc_stockout_days": int(cc_stockout_days),
+                    "total_stockout_days": total_stockout_days,
+                    "otif_pct": otif_pct,
+                    "duration_sec": duration_sec,
+                },
+            )
 
     summary = {
         "run_label": run_label,

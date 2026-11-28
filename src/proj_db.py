@@ -110,8 +110,13 @@ CREATE TABLE IF NOT EXISTS ops.bi_refresh_log (
     total_margin_usd NUMERIC,
     unconstrained_demand_packs BIGINT,
     coldchain_stockout_days BIGINT,
+    total_stockout_days BIGINT,
+    otif_pct NUMERIC,
     refresh_duration_sec NUMERIC
 );
+
+ALTER TABLE ops.bi_refresh_log ADD COLUMN IF NOT EXISTS total_stockout_days BIGINT;
+ALTER TABLE ops.bi_refresh_log ADD COLUMN IF NOT EXISTS otif_pct NUMERIC;
 """
 
 def init_db():

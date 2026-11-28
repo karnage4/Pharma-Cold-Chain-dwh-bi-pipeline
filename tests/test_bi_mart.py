@@ -26,8 +26,19 @@ def main():
         con.close()
 
     with engine.connect() as pg:
-        # 1. All 4 mart_sdi tables populated
-        for tbl in ("sales_cube", "hospital_cube", "coldchain_velocity", "city_sku_action"):
+        # 1. All 4 mart_sdi fact cubes + 6 conformed Power BI slicer dimensions populated
+        for tbl in (
+            "dim_year",
+            "dim_year_month",
+            "dim_region",
+            "dim_coldchain",
+            "dim_rx",
+            "dim_season",
+            "sales_cube",
+            "hospital_cube",
+            "coldchain_velocity",
+            "city_sku_action",
+        ):
             cnt = pg.execute(text(f"SELECT COUNT(*) FROM mart_sdi.{tbl}")).scalar()
             assert cnt > 0, f"mart_sdi.{tbl} is empty!"
             print(f"[PASS] mart_sdi.{tbl:<22} -> {cnt:,} rows")

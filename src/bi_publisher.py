@@ -288,8 +288,59 @@ def publish_bi_mart(run_label: str = "manual_publish") -> dict:
     hosp_rows, hosp_consumed, hosp_unfulfilled, cc_stockout_days = h_meta
     unconstrained_total = int(retail_packs) + int(hosp_consumed) + int(hosp_unfulfilled)
 
+    # Conformed Power BI Star-Schema Slicer Dimensions (1:* across all 4 cubes)
+    dim_year = (
+        pd.DataFrame({"year": sorted(sales_cube["year"].dropna().astype(int).unique().tolist())})
+    )
+    dim_year["period_group"] = dim_year["year"].apply(
+        lambda y: "2026 Automated Refresh" if y >= 2026 else "2023-2025 Baseline"
+    )
+
+    dim_year_month = (
+        sales_cube[["year_month", "year", "quarter", "month_number", "season"]]
+        .drop_duplicates()
+        .sort_values(["year", "month_number"])
+        .reset_index(drop=True)
+    )
+    dim_year_month["month_sort"] = dim_year_month["year"].astype(int) * 100 + dim_year_month["month_number"].astype(int)
+    dim_year_month["period_group"] = dim_year_month["year"].apply(
+        lambda y: "2026 Automated Refresh" if int(y) >= 2026 else "2023-2025 Baseline"
+    )
+
+    all_regions = sorted(
+        set(sales_cube["region"].dropna()) | set(hosp_cube["region"].dropna())
+    )
+    dim_region = pd.DataFrame({"region": all_regions})
+
+    dim_coldchain = pd.DataFrame(
+        [
+            {"cold_chain_flag": "Y", "storage_label": "Cold-Chain (2-8 C)"},
+            {"cold_chain_flag": "N", "storage_label": "Ambient"},
+        ]
+    )
+
+    all_rx = sorted(
+        set(sales_cube["prescription_class"].dropna()) | set(hosp_cube["prescription_class"].dropna())
+    )
+    dim_rx = pd.DataFrame({"prescription_class": all_rx})
+
+    season_order = {"Winter/Flu": 1, "Spring": 2, "Summer": 3, "Autumn": 4}
+    all_seasons = sorted(
+        set(sales_cube["season"].dropna()) | set(hosp_cube["season"].dropna()),
+        key=lambda s: season_order.get(s, 99),
+    )
+    dim_season = pd.DataFrame(
+        [{"season": s, "season_sort": season_order.get(s, 99)} for s in all_seasons]
+    )
+
     # Publish atomically inside PostgreSQL mart_sdi schema
     tables = {
+        "dim_year": dim_year,
+        "dim_year_month": dim_year_month,
+        "dim_region": dim_region,
+        "dim_coldchain": dim_coldchain,
+        "dim_rx": dim_rx,
+        "dim_season": dim_season,
         "sales_cube": sales_cube,
         "hospital_cube": hosp_cube,
         "coldchain_velocity": velocity_df,

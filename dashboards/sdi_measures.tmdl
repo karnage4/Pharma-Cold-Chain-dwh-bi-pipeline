@@ -1,0 +1,105 @@
+createOrReplace
+
+	table _Measures
+
+		measure 'Net Sales Value' = SUM('mart_sdi sales_cube'[net_sales])
+			formatString: $#,0.00
+			displayFolder: 01 Commercial
+
+		measure 'Gross Margin $' = SUM('mart_sdi sales_cube'[gross_margin])
+			formatString: $#,0.00
+			displayFolder: 01 Commercial
+
+		measure 'Gross Margin %' = DIVIDE([Gross Margin $], [Net Sales Value], 0)
+			formatString: 0.0%
+			displayFolder: 01 Commercial
+
+		measure ATV = DIVIDE([Net Sales Value], SUM('mart_sdi sales_cube'[distinct_txns]), 0)
+			formatString: $#,0.00
+			displayFolder: 01 Commercial
+
+		measure 'Discount Leakage %' = DIVIDE(SUM('mart_sdi sales_cube'[discount_amount]), SUM('mart_sdi sales_cube'[gross_sales]), 0)
+			formatString: 0.00%
+			displayFolder: 01 Commercial
+
+		measure 'Return Rate %' = DIVIDE(SUM('mart_sdi sales_cube'[returned_packs]), SUM('mart_sdi sales_cube'[packs_sold]), 0)
+			formatString: 0.00%
+			displayFolder: 01 Commercial
+
+		measure 'Store Delivery OTIF %' = DIVIDE(SUM('mart_sdi sales_cube'[otif_deliveries]), SUM('mart_sdi sales_cube'[total_deliveries]), 0)
+			formatString: 0.0%
+			displayFolder: 01 Commercial
+
+		measure 'Near-Expiry <90d %' = DIVIDE(SUM('mart_sdi sales_cube'[critical_expiry_packs]), SUM('mart_sdi sales_cube'[packs_sold]), 0)
+			formatString: 0.00%
+			displayFolder: 01 Commercial
+
+		measure 'Avg Shelf Dwell Days' = DIVIDE(SUM('mart_sdi sales_cube'[sum_dwell_days]), SUM('mart_sdi sales_cube'[dwell_cnt]), 0)
+			formatString: 0.0
+			displayFolder: 01 Commercial
+
+		measure 'Hospital Forecast' = SUM('mart_sdi hospital_cube'[forecast_packs])
+			formatString: #,0
+			displayFolder: 02 Clinical & Cross-Fact
+
+		measure 'Hospital Consumed' = SUM('mart_sdi hospital_cube'[consumed_packs])
+			formatString: #,0
+			displayFolder: 02 Clinical & Cross-Fact
+
+		measure 'Hospital Unfulfilled' = SUM('mart_sdi hospital_cube'[unfulfilled_packs])
+			formatString: #,0
+			displayFolder: 02 Clinical & Cross-Fact
+
+		measure 'Hospital Stockout Days' = SUM('mart_sdi hospital_cube'[stockout_days])
+			formatString: #,0
+			displayFolder: 02 Clinical & Cross-Fact
+
+		measure 'Forecast Error WAPE %' = DIVIDE(SUM('mart_sdi hospital_cube'[abs_forecast_err]), [Hospital Consumed], 0)
+			formatString: 0.0%
+			displayFolder: 02 Clinical & Cross-Fact
+
+		measure 'Clinical Consumption Density' = DIVIDE([Hospital Consumed], SUM('mart_sdi hospital_cube'[occupied_bed_days]), 0)
+			formatString: 0.000
+			displayFolder: 02 Clinical & Cross-Fact
+
+		measure 'Unconstrained Demand' = SUM('mart_sdi sales_cube'[packs_sold]) + [Hospital Consumed] + [Hospital Unfulfilled]
+			formatString: #,0
+			displayFolder: 02 Clinical & Cross-Fact
+
+		measure 'Price Var vs MRP %' = DIVIDE(SUM('mart_sdi coldchain_velocity'[net_sales]) - SUM('mart_sdi coldchain_velocity'[mrp_benchmark_value]), SUM('mart_sdi coldchain_velocity'[mrp_benchmark_value]), 0)
+			formatString: 0.00%
+			displayFolder: 02 Clinical & Cross-Fact
+
+		measure 'Monthly Bar Color' = IF(MAX('mart_sdi dim_year_month'[year]) >= 2026, "#1D4ED8", "#0D9488")
+			displayFolder: 03 Visual Helpers
+
+		measure 'Action Near Expiry %' = DIVIDE(SUM('mart_sdi city_sku_action'[critical_expiry_packs]), SUM('mart_sdi city_sku_action'[retail_packs_sold]), 0)
+			formatString: 0.0%
+			displayFolder: 04 Action Table
+
+		measure 'Action WAPE %' = DIVIDE(SUM('mart_sdi city_sku_action'[abs_forecast_err]), SUM('mart_sdi city_sku_action'[hosp_consumed_packs]), 0)
+			formatString: 0.0%
+			displayFolder: 04 Action Table
+
+		measure 'Action OTIF %' = DIVIDE(SUM('mart_sdi city_sku_action'[otif_deliveries]), SUM('mart_sdi city_sku_action'[total_deliveries]), 0)
+			formatString: 0.0%
+			displayFolder: 04 Action Table
+
+		measure 'Action Margin %' = DIVIDE(SUM('mart_sdi city_sku_action'[retail_margin_usd]), SUM('mart_sdi city_sku_action'[retail_nsv_usd]), 0)
+			formatString: 0.0%
+			displayFolder: 04 Action Table
+
+		measure 'Recommended Action' = VAR so = SUM('mart_sdi city_sku_action'[hosp_stockout_days]) VAR ne = [Action Near Expiry %] VAR w = [Action WAPE %] VAR ot = [Action OTIF %] RETURN SWITCH(TRUE(), so >= 15, "URGENT: Emergency Replenish", ne >= 0.06, "ROUTE FEFO: Cut Expiry Risk", w >= 0.15 && SUM('mart_sdi city_sku_action'[hosp_consumed_packs]) > 0, "ADJUST FORECAST (High WAPE)", so >= 8 || ot < 0.90, "MONITOR: Replenishment Watch", "HEALTHY: Standard Replenish")
+			displayFolder: 04 Action Table
+
+		measure 'Latest Refresh Banner' = VAR lastId = MAX('ops bi_refresh_log'[id]) VAR lastTs = CALCULATE(MAX('ops bi_refresh_log'[refreshed_at_utc]), 'ops bi_refresh_log'[id] = lastId) VAR months = CALCULATE(MAX('ops bi_refresh_log'[distinct_months]), 'ops bi_refresh_log'[id] = lastId) RETURN "Refresh #" & lastId & " | " & FORMAT(lastTs, "yyyy-mm-dd hh:nn") & " UTC | " & months & " Months"
+			displayFolder: 05 Refresh Audit
+
+		column Dummy
+			dataType: int64
+			isHidden
+			sourceColumn: [Dummy]
+
+		partition _Measures = calculated
+			mode: import
+			source = ROW("Dummy", 0)

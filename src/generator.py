@@ -31,7 +31,7 @@ def _next_unallocated_month() -> tuple[str, str]:
     distinct, visible non-overlapping month to the DWH and BI dashboard.
     """
     log_path = os.path.join(OVERSAMPLED_DIR, "generation_log.csv")
-    last_end = dt.date(2026, 2, 28)
+    last_end = dt.date(2025, 12, 31)
     if os.path.exists(log_path):
         try:
             ldf = pd.read_csv(log_path)
@@ -212,6 +212,17 @@ def _synthesize_hospitals(
     base["WastageQuantityPacks"] = _as_text(pd.Series(wastage).astype("Int64"))
     base["ClosingStockPacks"] = _as_text(pd.Series(closing).astype("Int64"))
     base["UnfulfilledDemandPacks"] = _as_text(pd.Series(unfulfilled).astype("Int64"))
+
+    # Dynamic StockoutDays so 2026 refreshes reflect genuine Ambient + Cold-Chain shortage risk
+    orig_so = pd.to_numeric(base.get("StockoutDays", 0), errors="coerce").fillna(0).clip(lower=0).astype(int)
+    unfulfilled_ratio = unfulfilled / np.maximum(1, requested)
+    severe_shortage = (unfulfilled > 0) & (
+        (unfulfilled_ratio >= 0.08) | (closing <= np.maximum(2, np.round(consumed * 0.03)))
+    )
+    dyn_so = np.where(severe_shortage, rng.integers(1, 5, n), 0)
+    stockout_days = np.where(orig_so > 0, orig_so, dyn_so)
+    base["StockoutDays"] = _as_text(pd.Series(stockout_days).astype("Int64"))
+
     base = base.drop(columns=["_dm"])
     return base
 

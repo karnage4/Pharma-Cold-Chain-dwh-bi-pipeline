@@ -69,3 +69,7 @@ Both updated workbooks, `Milestone.3.IER.BI.Excel.xlsx` and `Milestone.3.IER.DWH
 ## Four-file M3 submission package and video reference
 
 The four files in `deliverables/m3/` are `Milestone.3.IER.DWH.Excel.xlsx`, `Milestone.3.IER.BI.Excel.xlsx`, `Milestone.3.Report.pdf`, and `Milestone.3.IER.DWH.BI.Video.txt`. Copies match the root files exactly. The supplied Google Drive video link is referenced in README and in the final-page report checklist, replacing its pending-recording status. The report mirror under `reports/` is synchronized. All five report pages were rendered and visually inspected; the first four remain pixel-identical, with the only visual change confined to the page-five video row. Link access and playback duration were not independently verified.
+
+## Updated M3 video URL
+
+The root video-link file, its deliverables/m3 copy, README watch link and clickable links in all three report copies now use the latest user-supplied Drive URL. The report remains five pages with identical visible text and layout; all four packaged files continue to match their root counterparts.

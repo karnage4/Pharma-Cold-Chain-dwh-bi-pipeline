@@ -26,3 +26,8 @@ Record dated work, branch or commit, verification, decisions, and next actions h
 - Updated the five-page Milestone.3.Report.pdf with a clickable video reference and replaced Ready for Recording with Video link provided. Synchronized root, reports/ and deliverables/m3/ copies.
 - Verified all four packaged deliverables match their root copies; reviewed all five rendered report pages and confirmed visual changes are confined to the video checklist row.
 - Updated README submission links and inventory handout. User authorized the commit and push; commit date follows the branch convention of 4 December 2026.
+
+## M3 video URL synchronization checkpoint
+- Replaced the prior video URL with the updated user-supplied link in README, the packaged video-link text file and the report hyperlink. Synchronized root, reports/ and deliverables/m3/ report copies.
+- Verified old link annotations are absent, all five report pages retain identical text and rendering, and the four-file M3 package matches the root copies.
+- User authorized updating and pushing the references. Commit date follows the established 4 December 2026 branch convention.

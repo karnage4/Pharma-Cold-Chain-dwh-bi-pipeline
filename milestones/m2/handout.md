@@ -57,3 +57,7 @@
 ## Root deliverables cleanup checkpoint
 
 10 December 2026: removed only the seven root files selected by the user: the SDI BI workbook/report, SDI DWH workbook/report/video-link file, and IER BI/DWH workbooks. Their previous contents were verified in a local ZIP backup under `.artifact_work/` and remain recoverable from Git history. Copies in other folders were not changed. Earlier workbook-availability statements refer to the preceding checkpoint; the selected root workbooks are no longer present. Further deliverables organization or replacement remains a separate step. Ask before pushing.
+
+## Shared deliverables folder copied
+
+10 December 2026: imported the complete `deliverables/` directory from `milestone/2-sdi-bi` at `451d57b` into `milestone/3-inventory`. It contains three M1 files under `deliverables/m1/` and three M2 files under `deliverables/m2/`, including the updated BI workbook and video link. The directory's Git tree matches the source exactly. README submission links now use these copies; root deliverables remain removed. Inventory/M3 replacement deliverables are a separate future step.

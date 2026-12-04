@@ -10,6 +10,7 @@ data/airflow/
 *.duckdb
 *.duckdb.wal
 warehouse/*_parquet/
+warehouse/parquet_ier/
 
 # Credentials and local configuration
 .env

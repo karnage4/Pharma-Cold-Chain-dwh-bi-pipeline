@@ -1,20 +1,20 @@
 # Phase 2 (Milestone 3) Handout: Inventory, Expiry & Replenishment (IER) Data Mart & BI
 
-- **Status:** **~25–30% READY** *(Shared DE/Airflow/Grafana/FastAPI infrastructure complete; **0%** of IER-specific DWH, BI, Excel, Report, or Video built yet)*
+- **Status:** **95% COMPLETE** *(IER DWH, 8-task Airflow DAG, 2× Live Refreshes, Tests, 38-Measure Power BI TMDL, Both Excel Workbooks, 5-Page Report PDF & Demo Script Complete; only Power BI `.pbix` save & 5-min video recording remain)*
 - **Branch:** `milestone/3-inventory` *(branched off `main` `504cad4`)*
 - **Project Plan Deadline:** 5 December 2026 | **Master Reference:** [`../../PROJECT_REFERENCE.md`](../../PROJECT_REFERENCE.md)
 
 ---
 
-## 1. Phase Objective & Input Datasets
-**Goal:** Eliminate warehouse stockouts, overstocking, and cold-chain product expiry waste by building the automated **Inventory, Expiry & Replenishment (IER)** Data Mart and 2-page Power BI Dashboard with **2 live refreshes**.
+## 1. Phase Objective & Verified Input Datasets (Refresh #2 — 38 Months)
+**Goal:** Eliminate warehouse stockouts, overstocking (`>85%` bin capacity), and cold-chain product expiry waste by building the automated **Inventory, Expiry & Replenishment (IER)** Data Mart and 2-page Power BI Dashboard with **2 live refreshes**.
 
-| Input Dataset | Grain & Primary Key | Baseline Rows (`2023–2025`) | Current ODS Status |
-|---|---|---:|---|
-| `01_master_data` | 1 SKU (`MedicineID`, 63 SKUs) | 63 | **Loaded** (`raw_master`) — conformed `dim_medicine` |
-| `02_manufacturing_data` | 1 Production Batch (`ManufacturingOrderID`) | 561 | **Needs original baseline load** *(only synthetic CSVs currently in `raw_manufacturing`)* |
-| `03_manufacturer_delivery_data` | 1 Shipment Line (`ShipmentID + LineNo`, 897 shipments) | 999 | **Needs original baseline load** |
-| `04_warehouse_data` | 1 Daily Lot Snapshot (`InventorySnapshotID`, 6 warehouses) | 112,184 | **Needs original baseline load** |
+| Input Dataset | Grain & Primary Key | Baseline (`2023–2025`) | Verified Refresh `#2` (`2026-02`) | Current ODS & DWH Status |
+|---|---|---:|---:|---|
+| `01_master_data` | 1 SKU (`MedicineID`, 63 SKUs) | 63 | 63 | **Loaded & Conformed** (`dim_medicine`) |
+| `02_manufacturing_data` | 1 Production Batch (`ManufacturingOrderID`) | 561 | **621** (`+30/run`) | **Verified** (`0` orphans, `97.19%` yield) |
+| `03_manufacturer_delivery_data` | 1 Shipment Line (`ShipmentID + LineNo`) | 999 | **1,119** (`+60/run`) | **Verified** (`0` orphans, `88.83%` OTIF) |
+| `04_warehouse_data` | 1 Daily Lot Snapshot (`InventorySnapshotID`) | 112,184 | **119,184** (`+3,500/run`) | **Verified** (`0` orphans, `$6.31M` EOM stock, `96.39%` FEFO) |
 
 ---
 
@@ -47,9 +47,9 @@
 ---
 
 ## 4. Milestone 3 Required Submission Checklist
-- [ ] **Step 1:** On `milestone/3-inventory`, profile & load original `02`/`03`/`04` baselines into `raw.*`; tighten `src/generator.py` for realistic 2026 IER expiry/FEFO/stockout dynamics.
-- [ ] **Step 2:** Author **`Milestone.3.IER.DWH.Excel.xlsx`** (Business X-Ray, OLTP X-Ray, Bus Matrix, Dim/Fact specs, Star Schema for `02`/`03`/`04`).
-- [ ] **Step 3:** Implement `sql/04_ier_typed_staging.sql`, `sql/05_ier_star_schema.sql`, `src/ier_transform.py`, `src/ier_query_layer.py`, `src/ier_bi_publisher.py`, `dags/phase2_ier_dag.py`, and tests (`tests/test_ier_dwh.py`, `tests/test_ier_bi_mart.py`).
-- [ ] **Step 4:** Build **`dashboards/Milestone.3.IER.BI.Dashboard.pbix`** + `dashboards/ier_measures.tmdl` + **`Milestone.3.IER.BI.Excel.xlsx`** (DWH tabs + `BI.Dynamics` for IER) and verify **2 live Airflow → Power BI refreshes**.
-- [ ] **Step 5:** Generate **`Milestone.3.Report.pdf`** (≤ 5 pages — (a) Grafana DE dashboards analysis, (b) IER DWH + BI implementation problems & solutions, (c) IER DWH + BI problem-solving approach + 2× refresh proof).
-- [ ] **Step 6:** Record ≤ 5 min demo video showing IER DWH + BI refreshed twice → add **`Milestone.3.IER.DWH.BI.Video.txt`**, update `README.md` + `LOGS.md`, and merge to `main`.
+- [x] **Step 1:** On `milestone/3-inventory`, profiled & loaded original `02`/`03`/`04` baselines (`561` / `999` / `112,184`) into `raw.*` and upgraded `src/generator.py` for coherent monthly IER refreshes.
+- [x] **Step 2:** Generated **`Milestone.3.IER.DWH.Excel.xlsx`** (7 sheets + embedded IER Star Schema PNG).
+- [x] **Step 3:** Implemented `sql/04_ier_typed_staging.sql`, `sql/05_ier_star_schema.sql`, `sql/06_ier_analytical_queries.sql`, `src/ier_transform.py`, `src/ier_query_layer.py`, `src/ier_bi_publisher.py`, `dags/phase2_ier_dag.py` (8 tasks), and automated test suites (`tests/test_ier_dwh.py`, `tests/test_ier_bi_mart.py` — both PASS with `0` orphans & `$0.00` drift).
+- [x] **Step 4:** Verified **2 live Airflow refreshes** (`ier_refresh_01` `2026-01` -> `ier_refresh_02` `2026-02`), created 38-measure `dashboards/ier_measures.tmdl`, `docs/powerbi/IER_POWERBI_SETUP_GUIDE.md`, `docs/powerbi/IER_DASHBOARD_KPI_ANALYSIS.md`, and **`Milestone.3.IER.BI.Excel.xlsx`** (8 sheets + 25-prompt `BI.Dynamics` + 4 embedded PNGs). *(Open Power BI Desktop to save `dashboards/Milestone.3.IER.BI.Dashboard.pbix`.)*
+- [x] **Step 5:** Generated & visually verified **5-page exact** **`Milestone.3.Report.pdf`** (root & `reports/`) covering (a) Grafana DE dashboards, (b) 7 IER DWH & BI problems/solutions, and (c) IER DWH & BI approach + Refresh `#0 -> #1 -> #2` proof.
+- [ ] **Step 6:** Record ≤ 5 min demo video using [`demo/Milestone_3_IER_Demo_Video_Script.md`](../../demo/Milestone_3_IER_Demo_Video_Script.md) showing IER DWH + Power BI refreshed twice -> add **`Milestone.3.IER.DWH.BI.Video.txt`**, commit & push to `milestone/3-inventory` / merge to `main`.

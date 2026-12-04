@@ -227,6 +227,265 @@ def _synthesize_hospitals(
     return base
 
 
+def _synthesize_manufacturing(
+    df: pd.DataFrame,
+    n_rows: int,
+    run_label: str,
+    period_start: str,
+    period_end: str,
+    rng: np.random.Generator,
+) -> pd.DataFrame:
+    """Coherent manufacturing batch refresh with valid date ordering, yield, and cost math."""
+    new = df.sample(n=min(n_rows, len(df)), replace=True, random_state=int(rng.integers(0, 2**31 - 1))).reset_index(drop=True)
+    n = len(new)
+    tag = run_label.upper()
+    new["ManufacturingOrderID"] = [f"{tag}-MFG-{i + 1:05d}" for i in range(n)]
+    new["ProductionBatchID"] = [f"{tag}-BAT-{i + 1:05d}" for i in range(n)]
+
+    start_ts = pd.Timestamp(period_start)
+    end_ts = pd.Timestamp(period_end)
+    span_days = max(1, (end_ts - start_ts).days + 1)
+    order_dt = pd.Series(start_ts + pd.to_timedelta(rng.integers(0, span_days, n), unit="D"))
+    lead_days = pd.to_numeric(new["ManufacturingLeadTimeDays"], errors="coerce").fillna(21).clip(7, 45).astype(int)
+    delay_days = pd.to_numeric(new["DelayDays"], errors="coerce").fillna(0).clip(0, 10).astype(int)
+
+    planned_start = order_dt + pd.to_timedelta(rng.integers(2, 6, n), unit="D")
+    planned_comp = planned_start + pd.to_timedelta(lead_days.values, unit="D")
+    actual_start = planned_start + pd.to_timedelta(rng.integers(0, 2, n), unit="D")
+    actual_comp = planned_comp + pd.to_timedelta(delay_days.values, unit="D")
+    qc_sample = actual_comp + pd.to_timedelta(1, unit="D")
+    release_dt = actual_comp + pd.to_timedelta(rng.integers(2, 5, n), unit="D")
+    shelf_days = rng.integers(540, 1095, n)
+    expiry_dt = release_dt + pd.to_timedelta(shelf_days, unit="D")
+
+    new["OrderDate"] = order_dt.dt.strftime("%Y-%m-%d")
+    new["PlannedStartDate"] = planned_start.dt.strftime("%Y-%m-%d")
+    new["PlannedCompletionDate"] = planned_comp.dt.strftime("%Y-%m-%d")
+    new["ActualStartDate"] = actual_start.dt.strftime("%Y-%m-%d")
+    new["ActualCompletionDate"] = actual_comp.dt.strftime("%Y-%m-%d")
+    new["QualitySampleDate"] = qc_sample.dt.strftime("%Y-%m-%d")
+    new["BatchReleaseDate"] = release_dt.dt.strftime("%Y-%m-%d")
+    new["ExpiryDate"] = expiry_dt.dt.strftime("%Y-%m-%d")
+    new["RecordCreatedTimestampUTC"] = order_dt.dt.strftime("%Y-%m-%d") + "T08:00:00Z"
+
+    planned_qty = pd.to_numeric(new["PlannedQuantityPacks"], errors="coerce").fillna(10000).clip(lower=1000).astype(int)
+    actual_qty = np.maximum(500, np.round(planned_qty * rng.uniform(0.92, 1.03, n))).astype(int)
+    rej_rate = rng.uniform(0.005, 0.045, n)
+    rejected = np.minimum(actual_qty - 1, np.round(actual_qty * rej_rate).astype(int))
+    released = actual_qty - rejected
+    yield_pct = np.round(released / np.maximum(1, actual_qty) * 100.0, 2)
+
+    labor = np.round(pd.to_numeric(new["LaborCostUSD"], errors="coerce").fillna(5000) * rng.uniform(0.95, 1.06, n), 2)
+    mat = np.round(pd.to_numeric(new["MaterialCostUSD"], errors="coerce").fillna(25000) * rng.uniform(0.95, 1.06, n), 2)
+    ovh = np.round(pd.to_numeric(new["OverheadCostUSD"], errors="coerce").fillna(8000) * rng.uniform(0.95, 1.06, n), 2)
+    tot_cost = np.round(labor + mat + ovh, 2)
+    cost_per_pack = np.round(tot_cost / np.maximum(1, released), 2)
+
+    new["PlannedQuantityPacks"] = _as_text(pd.Series(planned_qty).astype("Int64"))
+    new["ActualQuantityPacks"] = _as_text(pd.Series(actual_qty).astype("Int64"))
+    new["RejectedQuantityPacks"] = _as_text(pd.Series(rejected).astype("Int64"))
+    new["ReleasedQuantityPacks"] = _as_text(pd.Series(released).astype("Int64"))
+    new["YieldPct"] = _as_text(pd.Series(yield_pct))
+    new["LaborCostUSD"] = _as_text(pd.Series(labor))
+    new["MaterialCostUSD"] = _as_text(pd.Series(mat))
+    new["OverheadCostUSD"] = _as_text(pd.Series(ovh))
+    new["TotalManufacturingCostUSD"] = _as_text(pd.Series(tot_cost))
+    new["CostPerReleasedPackUSD"] = _as_text(pd.Series(cost_per_pack))
+    return new
+
+
+def _synthesize_delivery(
+    df: pd.DataFrame,
+    n_rows: int,
+    run_label: str,
+    period_start: str,
+    period_end: str,
+    rng: np.random.Generator,
+) -> pd.DataFrame:
+    """Coherent manufacturer-to-warehouse delivery lines with valid dates, OTIF, and pack balance."""
+    new = df.sample(n=min(n_rows, len(df)), replace=True, random_state=int(rng.integers(0, 2**31 - 1))).reset_index(drop=True)
+    n = len(new)
+    tag = run_label.upper()
+    new["ShipmentID"] = [f"{tag}-SHP-{i + 1:05d}" for i in range(n)]
+    new["ShipmentLineNumber"] = "1"
+    new["ManufacturingOrderID"] = [f"{tag}-MFG-{(i % 30) + 1:05d}" for i in range(n)]
+    new["ProductionBatchID"] = [f"{tag}-BAT-{(i % 30) + 1:05d}" for i in range(n)]
+
+    start_ts = pd.Timestamp(period_start)
+    end_ts = pd.Timestamp(period_end)
+    span_days = max(1, (end_ts - start_ts).days + 1)
+    disp_dt = pd.Series(start_ts + pd.to_timedelta(rng.integers(0, span_days, n), unit="D"))
+    promised_dt = disp_dt + pd.to_timedelta(rng.integers(1, 5, n), unit="D")
+    late_flag = rng.random(n) < 0.14
+    delay_d = np.where(late_flag, rng.integers(1, 4, n), 0)
+    actual_dt = promised_dt + pd.to_timedelta(delay_d, unit="D")
+
+    shipped = np.maximum(100, np.round(pd.to_numeric(new["ShippedQuantityPacks"], errors="coerce").fillna(5000) * rng.uniform(0.88, 1.12, n))).astype(int)
+    damaged = np.where(rng.random(n) < 0.08, rng.integers(5, 60, n), 0)
+    short = np.where(rng.random(n) < 0.07, rng.integers(10, 80, n), 0)
+    received = np.maximum(0, shipped - damaged - short)
+
+    on_time = np.where(actual_dt <= promised_dt, "Y", "N")
+    in_full = np.where((damaged == 0) & (short == 0), "Y", "N")
+    otif = np.where((on_time == "Y") & (in_full == "Y"), "Y", "N")
+
+    freight = np.round(pd.to_numeric(new["FreightCostUSD"], errors="coerce").fillna(1200) * rng.uniform(0.92, 1.12, n), 2)
+    freight_pp = np.round(freight / np.maximum(1, shipped), 4)
+
+    new["DispatchDate"] = disp_dt.dt.strftime("%Y-%m-%d")
+    new["PromisedDeliveryDate"] = promised_dt.dt.strftime("%Y-%m-%d")
+    new["ActualDeliveryDate"] = actual_dt.dt.strftime("%Y-%m-%d")
+    new["ShippedQuantityPacks"] = _as_text(pd.Series(shipped).astype("Int64"))
+    new["ReceivedQuantityPacks"] = _as_text(pd.Series(received).astype("Int64"))
+    new["DamagedQuantityPacks"] = _as_text(pd.Series(damaged).astype("Int64"))
+    new["ShortQuantityPacks"] = _as_text(pd.Series(short).astype("Int64"))
+    new["OnTimeDeliveryFlag"] = on_time
+    new["InFullDeliveryFlag"] = in_full
+    new["OTIFFlag"] = otif
+    new["FreightCostUSD"] = _as_text(pd.Series(freight))
+    new["FreightCostPerPackUSD"] = _as_text(pd.Series(freight_pp))
+    return new
+
+
+def _synthesize_warehouse(
+    df: pd.DataFrame,
+    n_rows: int,
+    run_label: str,
+    period_start: str,
+    period_end: str,
+    rng: np.random.Generator,
+) -> pd.DataFrame:
+    """Coherent warehouse daily lot snapshots with realistic expiry buckets, stockouts, overstocks, and FEFO."""
+    new = df.sample(n=min(n_rows, len(df)), replace=True, random_state=int(rng.integers(0, 2**31 - 1))).reset_index(drop=True)
+    n = len(new)
+    tag = run_label.upper()
+    new["InventorySnapshotID"] = [f"{tag}-WH-{i + 1:06d}" for i in range(n)]
+
+    start_ts = pd.Timestamp(period_start)
+    end_ts = pd.Timestamp(period_end)
+    span_days = max(1, (end_ts - start_ts).days + 1)
+    # Deterministic uniform daily coverage across every day of the month (so EOM has full ~115-lot balance)
+    day_offsets = np.resize(np.arange(span_days), n)
+    rng.shuffle(day_offsets)
+    snap_dt = pd.Series(start_ts + pd.to_timedelta(day_offsets, unit="D"))
+
+    # Preserve realistic DaysToExpiry distribution including 1-30d, 31-60d, 61-90d near-expiry lots (cap <=1000d within dim_date 2029)
+    orig_dte = pd.to_numeric(new["DaysToExpiry"], errors="coerce").fillna(240).clip(95, 1000).astype(int)
+    # Inject a realistic ~6.5% near-expiry (<90d) cohort + ~1.5% critical (<30d)
+    r_exp = rng.random(n)
+    dte = np.where(
+        r_exp < 0.015, rng.integers(5, 30, n),
+        np.where(r_exp < 0.038, rng.integers(31, 60, n),
+        np.where(r_exp < 0.065, rng.integers(61, 90, n), orig_dte))
+    )
+    expiry_dt = snap_dt + pd.to_timedelta(dte, unit="D")
+
+    alloc_bin = pd.to_numeric(new["AllocatedBinCapacityPacks"], errors="coerce").fillna(10000).clip(lower=1000).astype(int)
+    closing_orig = pd.to_numeric(new["ClosingQuantityPacks"], errors="coerce").fillna(4500).clip(lower=0).astype(int)
+    closing = np.minimum(alloc_bin, np.maximum(0, np.round(closing_orig * rng.uniform(0.85, 1.15, n)).astype(int)))
+
+    # Inject realistic ~1.8% stockouts and ~5% overstocks (>85% of allocated bin capacity)
+    so_mask = rng.random(n) < 0.018
+    closing = np.where(so_mask, 0, closing)
+    ov_mask = (~so_mask) & (rng.random(n) < 0.05)
+    closing = np.where(ov_mask, np.round(alloc_bin * rng.uniform(0.86, 0.99, n)).astype(int), closing)
+
+    near_exp_flag = np.where(dte <= 90, "Y", "N")
+    stockout_flag = np.where(closing == 0, "Y", "N")
+    fefo_flag = np.where(rng.random(n) < 0.045, "N", "Y")
+    inv_status = np.where(
+        dte <= 0, "Expired",
+        np.where(closing == 0, "Depleted",
+        np.where(dte <= 90, "Near expiry", "Available"))
+    )
+
+    new["SnapshotDate"] = snap_dt.dt.strftime("%Y-%m-%d")
+    new["BatchExpiryDate"] = expiry_dt.dt.strftime("%Y-%m-%d")
+    new["DaysToExpiry"] = _as_text(pd.Series(dte).astype("Int64"))
+    new["ClosingQuantityPacks"] = _as_text(pd.Series(closing).astype("Int64"))
+    new["AvailableQuantityPacks"] = _as_text(pd.Series(np.maximum(0, closing)).astype("Int64"))
+    new["StockoutFlag"] = stockout_flag
+    new["NearExpiryFlag"] = near_exp_flag
+    new["FEFOComplianceFlag"] = fefo_flag
+    new["InventoryStatus"] = inv_status
+    return new
+
+
+def _next_unallocated_ier_month() -> tuple[str, str]:
+    """Advance cleanly month-by-month for Phase 2 IER refreshes starting at 2026-01."""
+    log_path = os.path.join(OVERSAMPLED_DIR, "ier_generation_log.csv")
+    last_end = dt.date(2025, 12, 31)
+    if os.path.exists(log_path):
+        try:
+            ldf = pd.read_csv(log_path)
+            if "period_end" in ldf.columns and not ldf.empty:
+                parsed = pd.to_datetime(ldf["period_end"], errors="coerce").dropna()
+                if not parsed.empty:
+                    last_end = parsed.max().date()
+        except Exception:
+            pass
+    next_start = last_end + dt.timedelta(days=1)
+    if next_start.year > 2026:
+        next_start = dt.date(2026, 12, 1)
+    y, m = next_start.year, next_start.month
+    first_day = dt.date(y, m, 1)
+    last_day = dt.date(y, 12, 31) if m == 12 else dt.date(y, m + 1, 1) - dt.timedelta(days=1)
+    return first_day.strftime("%Y-%m-%d"), last_day.strftime("%Y-%m-%d")
+
+
+def _log_ier_generation(tag: str, run_label: str, period_start: str, period_end: str, out_name: str, row_count: int):
+    log_path = os.path.join(OVERSAMPLED_DIR, "ier_generation_log.csv")
+    write_header = not os.path.exists(log_path)
+    with open(log_path, "a", encoding="utf-8") as f:
+        if write_header:
+            f.write("generated_at_utc,run_label,period_start,period_end,file_name,row_count\n")
+        f.write(f"{tag},{run_label},{period_start},{period_end},{out_name},{row_count}\n")
+
+
+def generate_ier_run(
+    run_label: str = "ier_refresh_01",
+    period_start: str | None = None,
+    period_end: str | None = None,
+    seed: int | None = None,
+):
+    """
+    Generate one coherent, defect-free Phase 2 IER refresh batch across
+    02_manufacturing, 03_manufacturer_delivery, and 04_warehouse (3,500+ warehouse snapshots).
+    """
+    os.makedirs(OVERSAMPLED_DIR, exist_ok=True)
+    os.makedirs(INCOMING_DIR, exist_ok=True)
+    tag = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d%H%M%S")
+
+    if not period_start or not period_end:
+        auto_start, auto_end = _next_unallocated_ier_month()
+        period_start = period_start or auto_start
+        period_end = period_end or auto_end
+    seed = seed if seed is not None else abs(hash(f"{run_label}_{period_start}")) % (2**31 - 1)
+    rng = np.random.default_rng(seed)
+
+    ier_configs = [
+        ("02_manufacturing_data", 30),
+        ("03_manufacturer_delivery_data", 60),
+        ("04_warehouse_data", 3500),
+    ]
+    for prefix, n_rows in ier_configs:
+        _, df = _load_source(prefix)
+        if df is None:
+            continue
+        if prefix == "02_manufacturing_data":
+            sample = _synthesize_manufacturing(df, n_rows, run_label, period_start, period_end, rng)
+        elif prefix == "03_manufacturer_delivery_data":
+            sample = _synthesize_delivery(df, n_rows, run_label, period_start, period_end, rng)
+        else:
+            sample = _synthesize_warehouse(df, n_rows, run_label, period_start, period_end, rng)
+
+        out_name = f"{prefix}_{run_label}_{period_start[:7].replace('-', '')}.csv"
+        sample.to_csv(os.path.join(OVERSAMPLED_DIR, out_name), index=False)
+        sample.to_csv(os.path.join(INCOMING_DIR, out_name), index=False)
+        _log_ier_generation(tag, run_label, period_start, period_end, out_name, len(sample))
+        print(f"[IER GENERATED] {out_name} ({period_start}..{period_end}) -> {len(sample)} rows")
+
+
 def _shift_generic_dates(df: pd.DataFrame, period_start: str, period_end: str, rng: np.random.Generator) -> pd.DataFrame:
     start_ts = pd.Timestamp(period_start)
     end_ts = pd.Timestamp(period_end)
@@ -298,6 +557,12 @@ def generate_run(
 
         if prefix == "01_master_data":
             sample = _synthesize_master(df, n_rows, run_label, period_start, rng)
+        elif prefix == "02_manufacturing_data":
+            sample = _synthesize_manufacturing(df, n_rows, run_label, period_start, period_end, rng)
+        elif prefix == "03_manufacturer_delivery_data":
+            sample = _synthesize_delivery(df, n_rows, run_label, period_start, period_end, rng)
+        elif prefix == "04_warehouse_data":
+            sample = _synthesize_warehouse(df, n_rows, run_label, period_start, period_end, rng)
         elif prefix == "05_pharmacy_sales_data":
             sample = _synthesize_sales(df, n_rows, run_label, period_start, period_end, rng)
         elif prefix == "06_hospital_demand_data":

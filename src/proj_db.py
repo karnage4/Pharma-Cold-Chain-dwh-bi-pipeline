@@ -8,6 +8,7 @@ CREATE SCHEMA IF NOT EXISTS raw;
 CREATE SCHEMA IF NOT EXISTS staging;
 CREATE SCHEMA IF NOT EXISTS ops;
 CREATE SCHEMA IF NOT EXISTS mart_sdi;
+CREATE SCHEMA IF NOT EXISTS mart_ier;
 
 CREATE TABLE IF NOT EXISTS ops.batch_run (
     batch_id SERIAL PRIMARY KEY,
@@ -117,6 +118,26 @@ CREATE TABLE IF NOT EXISTS ops.bi_refresh_log (
 
 ALTER TABLE ops.bi_refresh_log ADD COLUMN IF NOT EXISTS total_stockout_days BIGINT;
 ALTER TABLE ops.bi_refresh_log ADD COLUMN IF NOT EXISTS otif_pct NUMERIC;
+
+CREATE TABLE IF NOT EXISTS ops.ier_refresh_log (
+    id SERIAL PRIMARY KEY,
+    refreshed_at_utc TIMESTAMP DEFAULT (now() AT TIME ZONE 'utc'),
+    run_label TEXT,
+    min_date TEXT,
+    max_date TEXT,
+    distinct_months INT,
+    mfg_rows BIGINT,
+    delivery_rows BIGINT,
+    warehouse_rows BIGINT,
+    total_inventory_value_usd NUMERIC,
+    at_risk_90d_value_usd NUMERIC,
+    stockout_events BIGINT,
+    overstock_events BIGINT,
+    fefo_compliance_pct NUMERIC,
+    delivery_otif_pct NUMERIC,
+    avg_mfg_yield_pct NUMERIC,
+    refresh_duration_sec NUMERIC
+);
 """
 
 def init_db():

@@ -1,0 +1,388 @@
+// ============================================================================
+// Pharma Cold Supply Chain — Phase 2 (Milestone 3) IER Power BI Semantic Model
+// Paste into Power BI Desktop -> TMDL View -> Apply
+// All 38 DAX measures across 6 clean display folders on `mart_ier.*` + `ops.ier_refresh_log`
+// ============================================================================
+
+createOrReplace
+
+	ref table 'mart_ier warehouse_stock_cube'
+
+		measure 'Ending Inventory Value ($)' =
+				VAR LatestYM =
+				    CALCULATE(
+				        MAX('mart_ier dim_year_month'[year_month]),
+				        FILTER(
+				            ALLSELECTED('mart_ier dim_year_month'[year_month]),
+				            CALCULATE(SUM('mart_ier warehouse_stock_cube'[eom_inventory_value_usd])) > 0
+				        )
+				    )
+				RETURN
+				    CALCULATE(
+				        SUM('mart_ier warehouse_stock_cube'[eom_inventory_value_usd]),
+				        'mart_ier dim_year_month'[year_month] = LatestYM
+				    )
+			formatString: \$#,0.00;(\$#,0.00);\$0.00
+			displayFolder: 01 Inventory & Stock Health
+
+		measure 'Avg Daily Inventory Value ($)' =
+				AVERAGEX(
+				    VALUES('mart_ier dim_year_month'[year_month]),
+				    CALCULATE(SUM('mart_ier warehouse_stock_cube'[avg_daily_inventory_value_usd]))
+				)
+			formatString: \$#,0.00;(\$#,0.00);\$0.00
+			displayFolder: 01 Inventory & Stock Health
+
+		measure 'Ending Inventory Packs' =
+				VAR LatestYM =
+				    CALCULATE(
+				        MAX('mart_ier dim_year_month'[year_month]),
+				        FILTER(
+				            ALLSELECTED('mart_ier dim_year_month'[year_month]),
+				            CALCULATE(SUM('mart_ier warehouse_stock_cube'[eom_closing_packs])) > 0
+				        )
+				    )
+				RETURN
+				    CALCULATE(
+				        SUM('mart_ier warehouse_stock_cube'[eom_closing_packs]),
+				        'mart_ier dim_year_month'[year_month] = LatestYM
+				    )
+			formatString: #,0
+			displayFolder: 01 Inventory & Stock Health
+
+		measure 'Stockout Events' = SUM('mart_ier warehouse_stock_cube'[stockout_events])
+			formatString: #,0
+			displayFolder: 01 Inventory & Stock Health
+
+		measure 'Stockout Rate (%)' =
+				DIVIDE(
+				    [Stockout Events],
+				    SUM('mart_ier warehouse_stock_cube'[lot_snapshots]),
+				    0
+				)
+			formatString: 0.00%
+			displayFolder: 01 Inventory & Stock Health
+
+		measure 'Overstock Events' = SUM('mart_ier warehouse_stock_cube'[overstock_events])
+			formatString: #,0
+			displayFolder: 01 Inventory & Stock Health
+
+		measure 'Overstock Rate (%)' =
+				DIVIDE(
+				    [Overstock Events],
+				    SUM('mart_ier warehouse_stock_cube'[lot_snapshots]),
+				    0
+				)
+			formatString: 0.00%
+			displayFolder: 01 Inventory & Stock Health
+
+		measure 'Avg Bin Utilization (%)' =
+				DIVIDE(
+				    SUM('mart_ier warehouse_stock_cube'[sum_bin_util_pct]),
+				    SUM('mart_ier warehouse_stock_cube'[lot_snapshots]) * 100,
+				    0
+				)
+			formatString: 0.0%
+			displayFolder: 01 Inventory & Stock Health
+
+		measure 'At-Risk 30d Value ($)' = SUM('mart_ier expiry_disease_cube'[eom_at_risk_30d_value_usd])
+			formatString: \$#,0;(\$#,0);\$0
+			displayFolder: 02 Expiry Financial Risk
+
+		measure 'At-Risk 60d Value ($)' = SUM('mart_ier expiry_disease_cube'[eom_at_risk_60d_value_usd])
+			formatString: \$#,0;(\$#,0);\$0
+			displayFolder: 02 Expiry Financial Risk
+
+		measure 'At-Risk 90d Value ($)' = SUM('mart_ier expiry_disease_cube'[eom_at_risk_90d_value_usd])
+			formatString: \$#,0;(\$#,0);\$0
+			displayFolder: 02 Expiry Financial Risk
+
+		measure 'Expired Write-Off Value ($)' = SUM('mart_ier expiry_disease_cube'[eom_expired_loss_value_usd])
+			formatString: \$#,0;(\$#,0);\$0
+			displayFolder: 02 Expiry Financial Risk
+
+		measure 'At-Risk 90d Share (%)' =
+				DIVIDE(
+				    [At-Risk 90d Value ($)],
+				    SUM('mart_ier expiry_disease_cube'[eom_inventory_value_usd]),
+				    0
+				)
+			formatString: 0.00%
+			displayFolder: 02 Expiry Financial Risk
+
+		measure 'Cold-Chain 90d At-Risk ($)' =
+				CALCULATE(
+				    [At-Risk 90d Value ($)],
+				    'mart_ier dim_coldchain'[cold_chain_flag] = "Y"
+				)
+			formatString: \$#,0;(\$#,0);\$0
+			displayFolder: 02 Expiry Financial Risk
+
+		measure 'Avg Days to Expiry' =
+				DIVIDE(
+				    SUM('mart_ier warehouse_stock_cube'[sum_days_to_expiry]),
+				    SUM('mart_ier warehouse_stock_cube'[lot_snapshots]),
+				    0
+				)
+			formatString: #,0.0
+			displayFolder: 02 Expiry Financial Risk
+
+		measure 'FEFO Compliance (%)' =
+				DIVIDE(
+				    SUM('mart_ier warehouse_stock_cube'[fefo_compliant_events]),
+				    SUM('mart_ier warehouse_stock_cube'[lot_snapshots]),
+				    0
+				)
+			formatString: 0.00%
+			displayFolder: 03 FEFO & Warehouse Ops
+
+		measure 'Avg Dock-to-Stock (hrs)' =
+				DIVIDE(
+				    SUM('mart_ier warehouse_stock_cube'[sum_dock_to_stock_hrs]),
+				    SUM('mart_ier warehouse_stock_cube'[lot_snapshots]),
+				    0
+				)
+			formatString: 0.00
+			displayFolder: 03 FEFO & Warehouse Ops
+
+		measure 'Order Picking Accuracy (%)' =
+				DIVIDE(
+				    SUM('mart_ier warehouse_stock_cube'[sum_picking_acc_pct]),
+				    SUM('mart_ier warehouse_stock_cube'[lot_snapshots]) * 100,
+				    0
+				)
+			formatString: 0.00%
+			displayFolder: 03 FEFO & Warehouse Ops
+
+		measure 'Delivery OTIF (%)' =
+				DIVIDE(
+				    SUM('mart_ier replenishment_cube'[otif_lines]),
+				    SUM('mart_ier replenishment_cube'[shipment_lines]),
+				    0
+				)
+			formatString: 0.00%
+			displayFolder: 04 Replenishment & Mfg
+
+		measure 'On-Time Delivery (%)' =
+				DIVIDE(
+				    SUM('mart_ier replenishment_cube'[on_time_lines]),
+				    SUM('mart_ier replenishment_cube'[shipment_lines]),
+				    0
+				)
+			formatString: 0.00%
+			displayFolder: 04 Replenishment & Mfg
+
+		measure 'In-Full Delivery (%)' =
+				DIVIDE(
+				    SUM('mart_ier replenishment_cube'[in_full_lines]),
+				    SUM('mart_ier replenishment_cube'[shipment_lines]),
+				    0
+				)
+			formatString: 0.00%
+			displayFolder: 04 Replenishment & Mfg
+
+		measure 'Total Freight Cost ($)' = SUM('mart_ier replenishment_cube'[freight_cost_usd])
+			formatString: \$#,0;(\$#,0);\$0
+			displayFolder: 04 Replenishment & Mfg
+
+		measure 'Freight per Pack ($)' =
+				DIVIDE(
+				    [Total Freight Cost ($)],
+				    SUM('mart_ier replenishment_cube'[shipped_packs]),
+				    0
+				)
+			formatString: \$#,0.000
+			displayFolder: 04 Replenishment & Mfg
+
+		measure 'Avg Transit Hours' =
+				DIVIDE(
+				    SUM('mart_ier replenishment_cube'[sum_transit_hrs]),
+				    SUM('mart_ier replenishment_cube'[shipment_lines]),
+				    0
+				)
+			formatString: 0.0
+			displayFolder: 04 Replenishment & Mfg
+
+		measure 'Mfg Yield (%)' =
+				DIVIDE(
+				    SUM('mart_ier mfg_batch_cube'[sum_yield_pct]),
+				    SUM('mart_ier mfg_batch_cube'[batch_count]) * 100,
+				    0
+				)
+			formatString: 0.00%
+			displayFolder: 04 Replenishment & Mfg
+
+		measure 'Avg Mfg Lead Time (days)' =
+				DIVIDE(
+				    SUM('mart_ier mfg_batch_cube'[sum_lead_days]),
+				    SUM('mart_ier mfg_batch_cube'[batch_count]),
+				    0
+				)
+			formatString: 0.0
+			displayFolder: 04 Replenishment & Mfg
+
+		measure 'SKU Stockout Events' = SUM('mart_ier expiry_disease_cube'[stockout_events])
+			formatString: #,0
+			displayFolder: 05 Action Table
+
+		measure 'SKU Overstock Events' = SUM('mart_ier expiry_disease_cube'[overstock_events])
+			formatString: #,0
+			displayFolder: 05 Action Table
+
+		measure 'SKU FEFO Compliance (%)' =
+				DIVIDE(
+				    SUM('mart_ier expiry_disease_cube'[fefo_compliant_events]),
+				    SUM('mart_ier expiry_disease_cube'[lot_snapshots]),
+				    0
+				)
+			formatString: 0.00%
+			displayFolder: 05 Action Table
+
+		measure 'IER Recommended Action' =
+				VAR so = [SKU Stockout Events]
+				VAR ov = [SKU Overstock Events]
+				VAR r30 = [At-Risk 30d Value ($)]
+				VAR r90 = [At-Risk 90d Value ($)]
+				VAR fefo = [SKU FEFO Compliance (%)]
+				RETURN
+				    SWITCH(
+				        TRUE(),
+				        so >= 10, "URGENT: Emergency Replenish",
+				        r30 >= 15000, "CRITICAL: 30d FEFO Markdown/Transfer",
+				        r90 >= 40000, "ROUTE FEFO (<90d Expiry)",
+				        fefo < 0.94 || ov >= 50, "AUDIT FEFO & Rebalance Bins",
+				        "Monitor"
+				    )
+			displayFolder: 05 Action Table
+
+		measure 'IER Refresh Badge' =
+				VAR MaxId = MAX('ops ier_refresh_log'[id])
+				VAR MaxMonths =
+				    CALCULATE(
+				        MAX('ops ier_refresh_log'[distinct_months]),
+				        'ops ier_refresh_log'[id] = MaxId
+				    )
+				VAR MaxDt =
+				    CALCULATE(
+				        MAX('ops ier_refresh_log'[max_date]),
+				        'ops ier_refresh_log'[id] = MaxId
+				    )
+				RETURN
+				    "↺ Refresh #" & MaxId & " | " & MaxMonths & " Months (thru " & MaxDt & ")"
+			displayFolder: 06 Refresh Deltas
+
+		measure 'Ending Inv Delta vs Prev Refresh' =
+				VAR CurId = MAX('ops ier_refresh_log'[id])
+				VAR PrevId = CALCULATE(MAX('ops ier_refresh_log'[id]), 'ops ier_refresh_log'[id] < CurId)
+				VAR CurVal = CALCULATE(MAX('ops ier_refresh_log'[total_inventory_value_usd]), 'ops ier_refresh_log'[id] = CurId)
+				VAR PrevVal = CALCULATE(MAX('ops ier_refresh_log'[total_inventory_value_usd]), 'ops ier_refresh_log'[id] = PrevId)
+				VAR Diff = CurVal - PrevVal
+				VAR Pct = DIVIDE(Diff, PrevVal, 0)
+				RETURN
+				    IF(
+				        ISBLANK(PrevId),
+				        "— Baseline",
+				        IF(Diff >= 0, "▲ +", "▼ ") & FORMAT(Diff, "$#,0") & " (" & FORMAT(Pct, "+0.0%;-0.0%") & ") vs Ref #" & PrevId
+				    )
+			displayFolder: 06 Refresh Deltas
+
+		measure 'Ending Inv Delta Color' =
+				VAR CurId = MAX('ops ier_refresh_log'[id])
+				VAR PrevId = CALCULATE(MAX('ops ier_refresh_log'[id]), 'ops ier_refresh_log'[id] < CurId)
+				VAR CurVal = CALCULATE(MAX('ops ier_refresh_log'[total_inventory_value_usd]), 'ops ier_refresh_log'[id] = CurId)
+				VAR PrevVal = CALCULATE(MAX('ops ier_refresh_log'[total_inventory_value_usd]), 'ops ier_refresh_log'[id] = PrevId)
+				RETURN
+				    IF(ISBLANK(PrevId), "#64748B", IF(CurVal >= PrevVal, "#0F9D58", "#D92D20"))
+			displayFolder: 06 Refresh Deltas
+
+		measure 'At-Risk 90d Delta vs Prev Refresh' =
+				VAR CurId = MAX('ops ier_refresh_log'[id])
+				VAR PrevId = CALCULATE(MAX('ops ier_refresh_log'[id]), 'ops ier_refresh_log'[id] < CurId)
+				VAR CurVal = CALCULATE(MAX('ops ier_refresh_log'[at_risk_90d_value_usd]), 'ops ier_refresh_log'[id] = CurId)
+				VAR PrevVal = CALCULATE(MAX('ops ier_refresh_log'[at_risk_90d_value_usd]), 'ops ier_refresh_log'[id] = PrevId)
+				VAR Diff = CurVal - PrevVal
+				RETURN
+				    IF(
+				        ISBLANK(PrevId),
+				        "— Baseline",
+				        IF(Diff >= 0, "▲ +", "▼ ") & FORMAT(Diff, "$#,0") & " vs Ref #" & PrevId
+				    )
+			displayFolder: 06 Refresh Deltas
+
+		measure 'At-Risk 90d Delta Color' =
+				VAR CurId = MAX('ops ier_refresh_log'[id])
+				VAR PrevId = CALCULATE(MAX('ops ier_refresh_log'[id]), 'ops ier_refresh_log'[id] < CurId)
+				VAR CurVal = CALCULATE(MAX('ops ier_refresh_log'[at_risk_90d_value_usd]), 'ops ier_refresh_log'[id] = CurId)
+				VAR PrevVal = CALCULATE(MAX('ops ier_refresh_log'[at_risk_90d_value_usd]), 'ops ier_refresh_log'[id] = PrevId)
+				RETURN
+				    IF(ISBLANK(PrevId), "#64748B", IF(CurVal > PrevVal, "#D92D20", "#0F9D58"))
+			displayFolder: 06 Refresh Deltas
+
+		measure 'Stockout Delta vs Prev Refresh' =
+				VAR CurId = MAX('ops ier_refresh_log'[id])
+				VAR PrevId = CALCULATE(MAX('ops ier_refresh_log'[id]), 'ops ier_refresh_log'[id] < CurId)
+				VAR CurVal = CALCULATE(MAX('ops ier_refresh_log'[stockout_events]), 'ops ier_refresh_log'[id] = CurId)
+				VAR PrevVal = CALCULATE(MAX('ops ier_refresh_log'[stockout_events]), 'ops ier_refresh_log'[id] = PrevId)
+				VAR Diff = CurVal - PrevVal
+				RETURN
+				    IF(
+				        ISBLANK(PrevId),
+				        "— Baseline",
+				        IF(Diff >= 0, "▲ +", "▼ ") & FORMAT(Diff, "#,0") & " events vs Ref #" & PrevId
+				    )
+			displayFolder: 06 Refresh Deltas
+
+		measure 'Stockout Delta Color' =
+				VAR CurId = MAX('ops ier_refresh_log'[id])
+				VAR PrevId = CALCULATE(MAX('ops ier_refresh_log'[id]), 'ops ier_refresh_log'[id] < CurId)
+				VAR CurVal = CALCULATE(MAX('ops ier_refresh_log'[stockout_events]), 'ops ier_refresh_log'[id] = CurId)
+				VAR PrevVal = CALCULATE(MAX('ops ier_refresh_log'[stockout_events]), 'ops ier_refresh_log'[id] = PrevId)
+				RETURN
+				    IF(ISBLANK(PrevId), "#64748B", IF(CurVal > PrevVal, "#D92D20", "#0F9D58"))
+			displayFolder: 06 Refresh Deltas
+
+		measure 'FEFO Delta vs Prev Refresh' =
+				VAR CurId = MAX('ops ier_refresh_log'[id])
+				VAR PrevId = CALCULATE(MAX('ops ier_refresh_log'[id]), 'ops ier_refresh_log'[id] < CurId)
+				VAR CurVal = CALCULATE(MAX('ops ier_refresh_log'[fefo_compliance_pct]), 'ops ier_refresh_log'[id] = CurId)
+				VAR PrevVal = CALCULATE(MAX('ops ier_refresh_log'[fefo_compliance_pct]), 'ops ier_refresh_log'[id] = PrevId)
+				VAR Diff = CurVal - PrevVal
+				RETURN
+				    IF(
+				        ISBLANK(PrevId),
+				        "— Baseline",
+				        IF(Diff >= 0, "▲ +", "▼ ") & FORMAT(Diff, "0.00") & " pts vs Ref #" & PrevId
+				    )
+			displayFolder: 06 Refresh Deltas
+
+		measure 'FEFO Delta Color' =
+				VAR CurId = MAX('ops ier_refresh_log'[id])
+				VAR PrevId = CALCULATE(MAX('ops ier_refresh_log'[id]), 'ops ier_refresh_log'[id] < CurId)
+				VAR CurVal = CALCULATE(MAX('ops ier_refresh_log'[fefo_compliance_pct]), 'ops ier_refresh_log'[id] = CurId)
+				VAR PrevVal = CALCULATE(MAX('ops ier_refresh_log'[fefo_compliance_pct]), 'ops ier_refresh_log'[id] = PrevId)
+				RETURN
+				    IF(ISBLANK(PrevId), "#64748B", IF(CurVal >= PrevVal, "#0F9D58", "#D92D20"))
+			displayFolder: 06 Refresh Deltas
+
+		measure 'OTIF Delta vs Prev Refresh' =
+				VAR CurId = MAX('ops ier_refresh_log'[id])
+				VAR PrevId = CALCULATE(MAX('ops ier_refresh_log'[id]), 'ops ier_refresh_log'[id] < CurId)
+				VAR CurVal = CALCULATE(MAX('ops ier_refresh_log'[delivery_otif_pct]), 'ops ier_refresh_log'[id] = CurId)
+				VAR PrevVal = CALCULATE(MAX('ops ier_refresh_log'[delivery_otif_pct]), 'ops ier_refresh_log'[id] = PrevId)
+				VAR Diff = CurVal - PrevVal
+				RETURN
+				    IF(
+				        ISBLANK(PrevId),
+				        "— Baseline",
+				        IF(Diff >= 0, "▲ +", "▼ ") & FORMAT(Diff, "0.00") & " pts vs Ref #" & PrevId
+				    )
+			displayFolder: 06 Refresh Deltas
+
+		measure 'OTIF Delta Color' =
+				VAR CurId = MAX('ops ier_refresh_log'[id])
+				VAR PrevId = CALCULATE(MAX('ops ier_refresh_log'[id]), 'ops ier_refresh_log'[id] < CurId)
+				VAR CurVal = CALCULATE(MAX('ops ier_refresh_log'[delivery_otif_pct]), 'ops ier_refresh_log'[id] = CurId)
+				VAR PrevVal = CALCULATE(MAX('ops ier_refresh_log'[delivery_otif_pct]), 'ops ier_refresh_log'[id] = PrevId)
+				RETURN
+				    IF(ISBLANK(PrevId), "#64748B", IF(CurVal >= PrevVal, "#0F9D58", "#D92D20"))
+			displayFolder: 06 Refresh Deltas

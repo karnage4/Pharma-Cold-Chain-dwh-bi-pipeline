@@ -11,7 +11,7 @@
 |---|---|---|---|---|
 | **Phase 1 — Milestone 1 (SDI DWH + DE)** | `milestone/1-sdi` → `main` | **100% DONE** | `6986e15` | 5/5 test suites PASS; `$0.00` variance; 9.4× query speedup; 20-panel Grafana live; PDF + Excel + Video submitted |
 | **Phase 1 — Milestone 2 (SDI BI + Refresh)** | `milestone/1-sdi-bi` → `main` | **99% DONE** | `504cad4` | 2-page Power BI `.pbix` (`Refresh #5 \| 41 Months`, `$6.57M`, `23.4%`, `7.27M`, `92.8%`, `2,967` stockouts), 34 TMDL measures, 9-task Airflow DAG, 5-page PDF, Excel `BI.Dynamics`, README live on `main` *(Only pending: `Milestone.2.SDI.BI.Video.txt` Drive link)* |
-| **Phase 2 — Milestone 3 (IER DWH + BI)** | `milestone/3-inventory` | **~25–30% READY** | *In progress* | Shared DE/Grafana/FastAPI/Airflow infra ready. Next: load original `02`/`03`/`04` baselines into `raw.*` & design IER Star Schema + `mart_ier.*` + Power BI IER app |
+| **Phase 2 — Milestone 3 (IER DWH + BI)** | `milestone/3-inventory` | **95% DONE** *(Code, DWH, 2× Airflow Refresh, Tests, Both Excels, 5-Page PDF, TMDL & Demo Script Complete)* | *Ready to commit/push* | `warehouse/ier.duckdb` + `mart_ier.*` verified (`Refresh #2 \| 38 Months`, `119,184` wh rows, `$6.31M` EOM stock, `$1.86M` 90d risk, `0` orphans, `$0.00` drift, `7.38×` speedup, `4.92×` Parquet compression). *(Remaining: save `.pbix` in Power BI Desktop & record ≤5 min video)* |
 | **Phase 3 — Milestone 4 (Traceability & IoT)** | `milestone/3-traceability` | **~20% READY** | *Planned* | FastAPI `/ingestion/stream` + Grafana Row 2 ready; awaits Phase 2 IER completion |
 | **Phase 4 — Bonus (Fact Constellation)** | `phase4-constellation` | **PLANNED** | *Planned* | Unified 360° Fact Constellation + master Airflow DAG + 24/7 simulator |
 
@@ -32,6 +32,34 @@
 ---
 
 ## 2. Chronological Engineering & Milestone Log (Newest First)
+
+### 2026-12-05 — [Phase 2 — Milestone 3] Full End-to-End IER DWH, 8-Task Airflow DAG, 2× Live Refreshes, Power BI TMDL, Both Excels & 5-Page PDF Report
+- **Branch / Commit**: `milestone/3-inventory` (local verified, ready to commit & push upon user approval)
+- **Completed**:
+  - **Clean Original `02`/`03`/`04` Baselines & Coherent Generator**: Replaced stale test rows in Postgres `raw_manufacturing`, `raw_manufacturer_delivery`, `raw_warehouse` with immutable `2023–2025` baselines (`561` mfg, `999` delivery, `112,184` warehouse rows); added coherent `_synthesize_manufacturing`, `_synthesize_delivery`, `_synthesize_warehouse`, and `generate_ier_run()` in `src/generator.py` with uniform daily spacing and `dte <= 1000` bounds.
+  - **Silver Staging + Isolated DuckDB IER Star Schema**: Created `sql/04_ier_typed_staging.sql`, `sql/05_ier_star_schema.sql`, and `src/ier_transform.py` building `warehouse/ier.duckdb` (8 dims incl. conformed `dim_date` `2023–2029` [2,557], `dim_medicine`, `dim_location`; 5 role-playing date views; `dim_ier_junk` with `>85%` bin-cap overstock flag; 3 facts).
+  - **Query Optimization & Hive Parquet**: Created `sql/06_ier_analytical_queries.sql` and `src/ier_query_layer.py` (4 pre-aggregated summary tables, 10 OLAP indexes, 38 Hive Parquet partitions `warehouse/parquet_ier/` achieving `4.92×` compression: `25.262 MB → 5.132 MB`, and `2.29×–7.38×` OLAP query speedups).
+  - **Kimball Semi-Additive Gold BI Serving Mart**: Updated `src/proj_db.py` (`mart_ier`, `ops.ier_refresh_log`) and created `src/ier_bi_publisher.py` publishing 6 conformed slicer dims + 4 monthly EOM cubes (`eom_inventory_value_usd`, `eom_at_risk_30d/60d/90d_value_usd`, `avg_daily_inventory_value_usd`) eliminating 30× daily snapshot double-counting.
+  - **Airflow DAG & Automated Verification**: Created 8-task `dags/phase2_ier_dag.py` (`phase2_ier_pipeline`), `tests/test_ier_dwh.py`, and `tests/test_ier_bi_mart.py`. Executed 2 live manual Airflow refreshes (`ier_refresh_01` → `2026-01`, `ier_refresh_02` → `2026-02`) and paused DAG cleanly.
+  - **Power BI Assets, Diagrams, Excels & Report**: Created 38-measure `dashboards/ier_measures.tmdl` (with inverse Red-on-Increase delta colors), `docs/powerbi/IER_POWERBI_SETUP_GUIDE.md`, `docs/powerbi/IER_DASHBOARD_KPI_ANALYSIS.md`, `demo/Milestone_3_IER_Demo_Video_Script.md`, 4 crisp diagrams in `docs/bi_prototype/ier_*.png`, `Milestone.3.IER.DWH.Excel.xlsx` (7 sheets), `Milestone.3.IER.BI.Excel.xlsx` (8 sheets + 25-prompt `BI.Dynamics` + 4 PNGs), and visually verified 5-page `Milestone.3.Report.pdf` (root & `reports/`).
+- **Verified**:
+  - **Live Refresh `#0 → #1 → #2` (`ops.ier_refresh_log`)**:
+    - `#0` (`2025-12-31`, 36m): `561` mfg | `999` deliv | `112,184` wh | `$4,866,976.70` EOM inv | `$1,143,690.30` 90d risk | `541` SO | `3,803` OV | `96.43%` FEFO | `88.99%` OTIF | `97.13%` yield
+    - `#1` (`2026-01-31`, 37m): `591` mfg | `1,059` deliv | `115,684` wh | `$4,605,670.70` EOM inv | `$1,617,459.50` 90d risk | `640` SO | `4,157` OV | `96.40%` FEFO | `89.14%` OTIF | `97.17%` yield
+    - `#2` (`2026-02-28`, 38m): `621` mfg | `1,119` deliv | `119,184` wh | `$6,312,348.50` EOM inv | `$1,858,330.50` 90d risk | `718` SO | `4,494` OV | `96.39%` FEFO | `88.83%` OTIF | `97.19%` yield
+  - `tests/test_ier_dwh.py`: **PASS** (`mfg=621, del=1119, wh=119184, pq=38, orphans=0`).
+  - `tests/test_ier_bi_mart.py`: **PASS** (`10 mart_ier tables verified, $0.00 drift, 3 refresh snapshots`).
+  - `Milestone.3.Report.pdf`: Visually verified **5 pages exact** via `read_file`.
+- **Issues & Fixes**:
+  - *Future `BatchExpiryDate` orphan FKs*: Extended `dim_date` through `2029-12-31` (`2,557` rows) & clipped synthetic `dte <= 1000`.
+  - *0 overstocks under `>100%` bin cap*: Redefined `overstock_flag = 'Y'` at `>85%` of `AllocatedBinCapacityPacks`.
+  - *Batch 236 schema drift*: `raw_loader.py` atomically rolled back extra `BinUtilizationPct` column in synthetic CSV; removed derived column from `generator.py` and re-ran cleanly.
+  - *30× daily inventory double-counting*: Replaced naive daily sums with Kimball semi-additive EOM columns (`eom_inventory_value_usd`) in `mart_ier.*`.
+- **Next Action**:
+  1. Commit & push Milestone 3 deliverables to `origin/milestone/3-inventory` after user approval.
+  2. Build/save `dashboards/Milestone.3.IER.BI.Dashboard.pbix` in Power BI Desktop using `ier_measures.tmdl` + `IER_POWERBI_SETUP_GUIDE.md` and record `Milestone.3.IER.DWH.BI.Video`.
+
+---
 
 ### 2026-12-05 — [Governance & Handoff] Created Master `PROJECT_REFERENCE.md`, `LOGS.md` & Updated All 5 Milestone Handouts
 - **Branch / Commit**: `milestone/3-inventory` (branched off `main` `504cad4`)

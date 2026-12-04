@@ -1,0 +1,9 @@
+Inventory, Expiry & Replenishment Data Mart
+(with 2 times refreshing) 
+Phase Objective: Goal: Eliminate warehouse stockouts, overstocking, and product expiry waste by building the Inventory & Replenishment Data Mart.
+•	Dataset Scope: Input Datasets: 02_manufacturing_data.csv, 03_manufacturer_delivery_data.csv, 04_warehouse_data.csv (plus conformed Dim_Medicine).
+•	Data Engineering Tasks (change as you deem fit – you can simplify): Automate daily snapshot extraction in Airflow; calculate dynamic inventory metrics (Stockout Risk, FEFO Compliance %, Days Remaining Shelf Life); partition snapshot facts by SnapshotDate.
+•	Potential BI Dashboards (change as you deem fit);
+•	Real-time Regional Warehouse Stockout vs. Overstock Threshold Monitoring.
+•	Near-Expiry Risk Matrix (Products expiring within 30/60/90 days and Financial At-Risk Value).
+•	FEFO (First-Expired, First-Out) Compliance Score per Warehouse.

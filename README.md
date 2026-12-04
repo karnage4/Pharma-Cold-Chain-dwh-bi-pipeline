@@ -52,6 +52,12 @@ An end-to-end, containerized **Pharmaceutical Cold Supply Chain Automated Data W
 - **4 Operational KPI Cards**: **Overstock Events (`5,258`, `4.17%`)**, **Avg Bin Utilization (`47.5%`, `693.2d` avg DTE)**, **Avg Dock-to-Stock (`0.07 hrs`, `97.03%` pick accuracy)**, and **Mfg Batch Yield (`97.22%`, `24.7d` avg lead time)**.
 - **Upstream Reliability & Prescriptive Dispatch**: *Inbound Carrier Freight Spend vs. Delivery OTIF %* (flagging `BlueLine Healthcare Freight` below 85% vs. 90% SLA), zoomed `94%–100%` *Manufacturing Plant Batch Yield* (`South Plant` leading at `97.85%`), and the **RAG Color-Coded Warehouse × Medicine Prescriptive Action Workbench** (`$468.6K` 30d Risk / `$2.25M` 90d Risk).
 
+### Phase 2 IER Multi-Fact Star Schema (8 Dimensions × 3 Facts)
+![Phase 2 IER Multi-Fact Star Schema](docs/bi_prototype/ier_star_schema.png)
+
+- **Conformed Center Spine (Shared with Phase 1 SDI)**: `dim_medicine` (63 SKUs, `GTIN14` preserved as text), `dim_location` (6 hubs across 4 regions), and role-playing `dim_date` (`2023–2029`, 5 date views).
+- **3 Operational Fact Tables**: `fact_warehouse_inventory_snapshot` (semi-additive periodic daily snapshots, `126,184` rows), `fact_manufacturer_delivery` (`1,239` inbound shipment lines), and `fact_manufacturing_batch` (`681` factory batches) joined to `dim_warehouse`, `dim_storage_zone`, `dim_ier_junk`, `dim_plant`, and `dim_carrier`.
+
 ### Apache Airflow — `phase2_ier_pipeline` (8 Sequential Tasks, 5/5 Green Runs)
 
 | Grid & Run Details (5/5 Success, Mean 54s) | 8-Node Modular Graph View |

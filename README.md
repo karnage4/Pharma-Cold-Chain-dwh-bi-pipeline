@@ -28,11 +28,11 @@ An end-to-end, containerized **Pharmaceutical Cold Supply Chain Automated Data W
 
 | # | Required Deliverable | Direct Repository Path | Status |
 |---|---|---|---|
-| **1** | **Project Report PDF (≤ 5 pages)** | [`Milestone.3.Report.pdf`](Milestone.3.Report.pdf) *(also in [`reports/`](reports/Milestone.3.Report.pdf))* | Complete (5 pages exact — Grafana DE analysis, 7 IER DWH & BI problems/solutions, live Airflow & Refresh `#4` Power BI screenshots) |
+| **1** | **Project Report PDF (≤ 5 pages)** | [`Milestone.3.Report.pdf`](deliverables/m3/Milestone.3.Report.pdf) *(also in [`reports/`](reports/Milestone.3.Report.pdf))* | Complete (5 pages exact — Grafana DE analysis, 7 IER DWH & BI problems/solutions, live Airflow & Refresh `#4` Power BI screenshots) |
 | **2** | **IER DWH & BI Excel Workbooks** | [`Milestone.3.IER.DWH.Excel.xlsx`](deliverables/m3/Milestone.3.IER.DWH.Excel.xlsx) · [`Milestone.3.IER.BI.Excel.xlsx`](deliverables/m3/Milestone.3.IER.BI.Excel.xlsx) | Complete (7 DWH sheets + 25-prompt `BI.Dynamics` + 4 embedded IER architecture/BI diagrams) |
 | **3** | **2-Page Power BI IER Dashboard** | [`dashboards/Milestone.3.IER.BI.Dashboard.pbix`](dashboards/Milestone.3.IER.BI.Dashboard.pbix) · [`Milestone.3.IER.BI.Dashboard.pbip`](dashboards/Milestone.3.IER.BI.Dashboard.pbip) *(+ `.Report/`, `.SemanticModel/`, [`ier_measures.tmdl`](dashboards/ier_measures.tmdl))* | Complete & Live Verified (`Refresh #4 \| 40 Months`, 41 DAX measures, 15 `1:*` relationships, left checkbox rail + Time Slider, RAG Action Workbench) |
 | **4** | **All IER DWH, Airflow & Test Code** | [`dags/phase2_ier_dag.py`](dags/phase2_ier_dag.py) · [`sql/04..06_ier_*.sql`](sql/) · [`src/ier_*.py`](src/) · [`tests/test_ier_*.py`](tests/) | Complete (`5/5` green Airflow runs, `0` orphan FKs, `$0.00` DuckDB ↔ `mart_ier.*` drift, `4.92×` Parquet compression) |
-| **5** | **Demo Video (`Milestone.3.IER.DWH.BI.Video`, ≤ 5 mins)** | [`demo/Milestone_3_IER_Demo_Video_Script.md`](demo/Milestone_3_IER_Demo_Video_Script.md) | Script ready for 3-speaker live 2× refresh recording |
+| **5** | **Demo Video (`Milestone.3.IER.DWH.BI.Video`, maximum 5 mins)** | [`Milestone.3.IER.DWH.BI.Video.txt`](deliverables/m3/Milestone.3.IER.DWH.BI.Video.txt) ([Watch on Google Drive](https://drive.google.com/file/d/1w1dMY29S6yRyJa3tJ5YTgWDvgrm2OyOn/view?usp=sharing)) + [`demo/Milestone_3_IER_Demo_Video_Script.md`](demo/Milestone_3_IER_Demo_Video_Script.md) | Video link provided |
 
 ### Power BI Desktop — Phase 2 IER Control Tower (Before vs. After Live 2× Refresh)
 
@@ -232,6 +232,7 @@ All **6 automated test suites** in [`tests/`](tests/) pass cleanly:
 
 | Path | Purpose |
 |---|---|
+| `deliverables/m3/` | Four M3 submission files: IER DWH Excel, IER BI Excel, five-page report and video link |
 | `deliverables/m2/Milestone.2.SDI.BI.Report.pdf` | **Milestone 2 Project Report (5 pages exact)** — real Power BI screenshots, problems/solutions & BI approach (also in `reports/`) |
 | `deliverables/m2/Milestone.2.SDI.BI.Excel.xlsx` | **Complete 7-Tab DWH + BI.Dynamics Workbook** (all 6 DWH tabs + filled `BI.Dynamics` with 3 embedded diagrams) |
 | `deliverables/m1/Milestone.1.SDI.DWH.Report.pdf` | **Milestone 1 DWH Project Report (5 pages exact)** (also in `reports/`) |

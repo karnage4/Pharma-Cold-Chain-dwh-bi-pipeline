@@ -1,6 +1,6 @@
 # Phase 2 (Milestone 3) Handout: Inventory, Expiry & Replenishment (IER) Data Mart & BI
 
-- **Status:** **95% COMPLETE** *(IER DWH, 8-task Airflow DAG, 2× Live Refreshes, Tests, 38-Measure Power BI TMDL, Both Excel Workbooks, 5-Page Report PDF & Demo Script Complete; only Power BI `.pbix` save & 5-min video recording remain)*
+- **Status:** **M3 SUBMISSION FILES PACKAGED** *(IER DWH Excel, IER BI Excel, five-page report and video link in `deliverables/m3/`; prior runtime results remain recorded evidence)*
 - **Branch:** `milestone/3-inventory` *(branched off `main` `504cad4`)*
 - **Project Plan Deadline:** 5 December 2026 | **Master Reference:** [`../../PROJECT_REFERENCE.md`](../../PROJECT_REFERENCE.md)
 
@@ -65,3 +65,7 @@
 ## Updated IER workbooks restored
 
 Both updated workbooks, `Milestone.3.IER.BI.Excel.xlsx` and `Milestone.3.IER.DWH.Excel.xlsx`, are available at the repository root and as identical copies in `deliverables/m3/`. Their internal Excel modified dates and local filesystem modified dates are 3 December 2026, preserving the uploaded times of day (21:07:55 and 21:07:51 Pakistan time, respectively). All workbook package payloads except the internal modified-date property were preserved during preparation; original uploads are backed up locally. Git retains the internal dates, but filesystem timestamps can change after cloning. This supersedes the earlier pending-root-workbook cleanup checkpoint.
+
+## Four-file M3 submission package and video reference
+
+The four files in `deliverables/m3/` are `Milestone.3.IER.DWH.Excel.xlsx`, `Milestone.3.IER.BI.Excel.xlsx`, `Milestone.3.Report.pdf`, and `Milestone.3.IER.DWH.BI.Video.txt`. Copies match the root files exactly. The supplied Google Drive video link is referenced in README and in the final-page report checklist, replacing its pending-recording status. The report mirror under `reports/` is synchronized. All five report pages were rendered and visually inspected; the first four remain pixel-identical, with the only visual change confined to the page-five video row. Link access and playback duration were not independently verified.

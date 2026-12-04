@@ -20,3 +20,9 @@ Record dated work, branch or commit, verification, decisions, and next actions h
 - Restored the user-supplied IER BI and DWH workbooks at the root and under deliverables/m3/, replacing its placeholder.
 - Verified root/package copies match the prepared SHA-256 values. Internal Excel and local filesystem modified dates are 3 December 2026; workbook content is otherwise preserved.
 - Updated README workbook links and handout availability. The publication commit is dated 4 December 2026 to follow the user-requested inventory history dates; push authorized by the user.
+
+## M3 video publication and four-file package checkpoint
+- Added the supplied Milestone.3.IER.DWH.BI.Video.txt at the root and in deliverables/m3/.
+- Updated the five-page Milestone.3.Report.pdf with a clickable video reference and replaced Ready for Recording with Video link provided. Synchronized root, reports/ and deliverables/m3/ copies.
+- Verified all four packaged deliverables match their root copies; reviewed all five rendered report pages and confirmed visual changes are confined to the video checklist row.
+- Updated README submission links and inventory handout. User authorized the commit and push; commit date follows the branch convention of 4 December 2026.

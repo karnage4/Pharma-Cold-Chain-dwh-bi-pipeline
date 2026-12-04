@@ -15,3 +15,8 @@ Record dated work, branch or commit, verification, decisions, and next actions h
 - Imported only deliverables/ from milestone/2-sdi-bi at 451d57b, retaining its m1 and m2 subfolders and all six files unchanged.
 - Updated README submission links and repository-layout references to the imported copies, without restoring the removed root files or merging pipeline code from the other branch.
 - Verified exact source/destination Git tree equality. Local commit only; ask before pushing.
+
+## Updated IER workbook publication checkpoint
+- Restored the user-supplied IER BI and DWH workbooks at the root and under deliverables/m3/, replacing its placeholder.
+- Verified root/package copies match the prepared SHA-256 values. Internal Excel and local filesystem modified dates are 3 December 2026; workbook content is otherwise preserved.
+- Updated README workbook links and handout availability. The publication commit is dated 4 December 2026 to follow the user-requested inventory history dates; push authorized by the user.

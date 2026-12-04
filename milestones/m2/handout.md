@@ -61,3 +61,7 @@
 ## Shared deliverables folder copied
 
 10 December 2026: imported the complete `deliverables/` directory from `milestone/2-sdi-bi` at `451d57b` into `milestone/3-inventory`. It contains three M1 files under `deliverables/m1/` and three M2 files under `deliverables/m2/`, including the updated BI workbook and video link. The directory's Git tree matches the source exactly. README submission links now use these copies; root deliverables remain removed. Inventory/M3 replacement deliverables are a separate future step.
+
+## Updated IER workbooks restored
+
+Both updated workbooks, `Milestone.3.IER.BI.Excel.xlsx` and `Milestone.3.IER.DWH.Excel.xlsx`, are available at the repository root and as identical copies in `deliverables/m3/`. Their internal Excel modified dates and local filesystem modified dates are 3 December 2026, preserving the uploaded times of day (21:07:55 and 21:07:51 Pakistan time, respectively). All workbook package payloads except the internal modified-date property were preserved during preparation; original uploads are backed up locally. Git retains the internal dates, but filesystem timestamps can change after cloning. This supersedes the earlier pending-root-workbook cleanup checkpoint.

@@ -34,10 +34,13 @@ An end-to-end, containerized **Pharmaceutical Cold Supply Chain Automated Data W
 | **4** | **All IER DWH, Airflow & Test Code** | [`dags/phase2_ier_dag.py`](dags/phase2_ier_dag.py) · [`sql/04..06_ier_*.sql`](sql/) · [`src/ier_*.py`](src/) · [`tests/test_ier_*.py`](tests/) | Complete (`5/5` green Airflow runs, `0` orphan FKs, `$0.00` DuckDB ↔ `mart_ier.*` drift, `4.92×` Parquet compression) |
 | **5** | **Demo Video (`Milestone.3.IER.DWH.BI.Video`, ≤ 5 mins)** | [`demo/Milestone_3_IER_Demo_Video_Script.md`](demo/Milestone_3_IER_Demo_Video_Script.md) | Script ready for 3-speaker live 2× refresh recording |
 
-### Power BI Desktop — Phase 2 IER Control Tower (Live `Refresh #4 | 40 Months`)
+### Power BI Desktop — Phase 2 IER Control Tower (Before vs. After Live 2× Refresh)
 
-#### Page 1 — `IER Overview` (Executive Stock Health & 30/60/90-Day Expiry Risk)
-![Power BI Page 1 IER Overview](docs/powerbi/screenshots/ier/01_ier_powerbi_page1_overview.jpg)
+#### Page 1 — `IER Overview` (Pre-Refresh `Refresh #2 | 38 Months` → Post-2×-Refresh `Refresh #4 | 40 Months`)
+
+| Pre-Refresh (`Refresh #2 \| 38 Months` — thru `2026-02`) | Post 2× Live Refresh (`Refresh #4 \| 40 Months` — thru `2026-04`) |
+|---|---|
+| ![Power BI Page 1 Pre-Refresh #2](docs/powerbi/screenshots/ier/00_ier_powerbi_page1_prerefresh_r2.jpg) | ![Power BI Page 1 Post-Refresh #4](docs/powerbi/screenshots/ier/01_ier_powerbi_page1_overview.jpg) |
 
 - **Left Synced Filter Rail**: Page Navigator (`IER Overview` / `Action Queue`), horizontal **Time Period Slider** (`1/01/2023 – 1/04/2026`), and 4 tickbox filters (`Region`, `Storage Regime`, `Expiry Risk Band`, `Warehouse Hub`).
 - **5 Executive KPI Cards with Live Refresh Deltas**: **Ending Inventory Value (`$5.44M` Kimball semi-additive EOM)**, **At-Risk 90d Value (`$2.25M`)**, **Stockout Events (`906`)**, **FEFO Compliance (`96.34%`)**, and **Delivery OTIF (`87.49%`)**, paired with the top-right **`↺ Refresh #4 | 40 Months`** badge.

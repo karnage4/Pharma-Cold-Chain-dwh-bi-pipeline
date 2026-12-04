@@ -5,3 +5,8 @@ Record dated work, branch or commit, verification, decisions, and next actions h
 | Date | Work | Result and verification | Next action |
 |---|---|---|---|
 | 19 Nov 2026 | Created milestone tracking files | Scope and checklist recorded in `handout.md` | Start implementation after Milestone 1 integration |
+
+## 10 December 2026 - Inventory branch root cleanup
+- On milestone/3-inventory, backed up and removed exactly the seven root deliverable files selected by the user: Milestone.1.SDI.BI.Excel.xlsx, Milestone.1.SDI.BI.Report.pdf, Milestone.1.SDI.DWH.Excel.xlsx, Milestone.1.SDI.DWH.Report.pdf, Milestone.1.SDI.DWH.Video.txt, Milestone.3.IER.BI.Excel.xlsx, and Milestone.3.IER.DWH.Excel.xlsx.
+- Verified the seven-file recovery ZIP with CRC and SHA-256 checks before deletion. Files elsewhere and pipeline code were left unchanged.
+- Created a local cleanup checkpoint; user approval is required before pushing.

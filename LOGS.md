@@ -33,6 +33,19 @@
 
 ## 2. Chronological Engineering & Milestone Log (Newest First)
 
+### 2026-12-08 — [Phase 2 — Milestone 3] Built & Polished 2-Page Power BI PBIP/PBIR App, Live Refresh `#4 | 40 Months`, Updated Report & `README.md`
+- **Branch / Commit**: `milestone/3-inventory` (ready to commit & push on top of `68508af`)
+- **Completed**:
+  - Built native Power BI Desktop `2.160` PBIP project (`dashboards/Milestone.3.IER.BI.Dashboard.pbip` + `.SemanticModel/` TMDL + `.Report/` PBIR `2.0.0`) with **41 DAX measures**, 15 clean `1:*` relationships, synced Left Checkbox Filter Sidebar (`Region`, `Storage Regime`, `Expiry Risk Band`, `Warehouse Hub` without `Select all`, enlarged `+2 pt`) + horizontal Time Slider, sleek top-right `↺ Refresh #4 | 40 Months` pill, enlarged `+3 pt` KPI refresh delta arrows (`UNICHAR`), zoomed `94%–100%` Plant Yield bars, and DAX-driven Red/Amber/Green Action Workbench table.
+  - Cleared stale `/opt/airflow/airflow-webserver.pid` to restore Airflow `:8080` (`5/5` green `phase2_ier_pipeline` runs, mean `54s`).
+  - Saved 4 live UI screenshots into `docs/powerbi/screenshots/ier/` (`01_ier_powerbi_page1_overview.jpg`, `02_ier_powerbi_page2_action_queue.jpg`, `03_ier_airflow_grid_details.png`, `04_ier_airflow_8task_graph.png`).
+  - Rebuilt & visually verified **5-page exact** `Milestone.3.Report.pdf` (root & `reports/`) and updated `README.md` with all 4 real Airflow & Power BI screenshots plus the verified Refresh `#0 → #4` (`36 → 40 months`, `126,184` warehouse rows, `$5.44M` EOM stock, `$2.25M` 90d risk, `906` stockouts, `5,258` overstocks, `96.34%` FEFO, `87.49%` OTIF, `97.22%` yield) progression.
+- **Next Action**:
+  1. Save Power BI Desktop workbook as `dashboards/Milestone.3.IER.BI.Dashboard.pbix`, commit & push all updated Milestone 3 assets to `origin/milestone/3-inventory`.
+  2. Record ≤ 5-min demo video (`Milestone.3.IER.DWH.BI.Video`) and add Drive link in `Milestone.3.IER.DWH.BI.Video.txt`.
+
+---
+
 ### 2026-12-05 — [Phase 2 — Milestone 3] Full End-to-End IER DWH, 8-Task Airflow DAG, 2× Live Refreshes, Power BI TMDL, Both Excels & 5-Page PDF Report
 - **Branch / Commit**: `milestone/3-inventory` (local verified, ready to commit & push upon user approval)
 - **Completed**:

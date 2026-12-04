@@ -22,7 +22,7 @@ createOrReplace
 				        SUM('mart_ier warehouse_stock_cube'[eom_inventory_value_usd]),
 				        'mart_ier dim_year_month'[year_month] = LatestYM
 				    )
-			formatString: \$#,0.00;(\$#,0.00);\$0.00
+			formatString: $#,0.00;($#,0.00);$0.00
 			displayFolder: 01 Inventory & Stock Health
 
 		measure 'Avg Daily Inventory Value ($)' =
@@ -30,7 +30,7 @@ createOrReplace
 				    VALUES('mart_ier dim_year_month'[year_month]),
 				    CALCULATE(SUM('mart_ier warehouse_stock_cube'[avg_daily_inventory_value_usd]))
 				)
-			formatString: \$#,0.00;(\$#,0.00);\$0.00
+			formatString: $#,0.00;($#,0.00);$0.00
 			displayFolder: 01 Inventory & Stock Health
 
 		measure 'Ending Inventory Packs' =
@@ -86,19 +86,19 @@ createOrReplace
 			displayFolder: 01 Inventory & Stock Health
 
 		measure 'At-Risk 30d Value ($)' = SUM('mart_ier expiry_disease_cube'[eom_at_risk_30d_value_usd])
-			formatString: \$#,0;(\$#,0);\$0
+			formatString: $#,0;($#,0);$0
 			displayFolder: 02 Expiry Financial Risk
 
 		measure 'At-Risk 60d Value ($)' = SUM('mart_ier expiry_disease_cube'[eom_at_risk_60d_value_usd])
-			formatString: \$#,0;(\$#,0);\$0
+			formatString: $#,0;($#,0);$0
 			displayFolder: 02 Expiry Financial Risk
 
 		measure 'At-Risk 90d Value ($)' = SUM('mart_ier expiry_disease_cube'[eom_at_risk_90d_value_usd])
-			formatString: \$#,0;(\$#,0);\$0
+			formatString: $#,0;($#,0);$0
 			displayFolder: 02 Expiry Financial Risk
 
 		measure 'Expired Write-Off Value ($)' = SUM('mart_ier expiry_disease_cube'[eom_expired_loss_value_usd])
-			formatString: \$#,0;(\$#,0);\$0
+			formatString: $#,0;($#,0);$0
 			displayFolder: 02 Expiry Financial Risk
 
 		measure 'At-Risk 90d Share (%)' =
@@ -115,7 +115,7 @@ createOrReplace
 				    [At-Risk 90d Value ($)],
 				    'mart_ier dim_coldchain'[cold_chain_flag] = "Y"
 				)
-			formatString: \$#,0;(\$#,0);\$0
+			formatString: $#,0;($#,0);$0
 			displayFolder: 02 Expiry Financial Risk
 
 		measure 'Avg Days to Expiry' =
@@ -182,7 +182,7 @@ createOrReplace
 			displayFolder: 04 Replenishment & Mfg
 
 		measure 'Total Freight Cost ($)' = SUM('mart_ier replenishment_cube'[freight_cost_usd])
-			formatString: \$#,0;(\$#,0);\$0
+			formatString: $#,0;($#,0);$0
 			displayFolder: 04 Replenishment & Mfg
 
 		measure 'Freight per Pack ($)' =
@@ -191,7 +191,7 @@ createOrReplace
 				    SUM('mart_ier replenishment_cube'[shipped_packs]),
 				    0
 				)
-			formatString: \$#,0.000
+			formatString: $#,0.000
 			displayFolder: 04 Replenishment & Mfg
 
 		measure 'Avg Transit Hours' =

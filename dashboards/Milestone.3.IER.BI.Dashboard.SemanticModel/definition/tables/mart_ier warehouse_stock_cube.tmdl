@@ -1,0 +1,289 @@
+table 'mart_ier warehouse_stock_cube'
+	lineageTag: 9f5817df-127c-536c-9a47-ecc04d61e154
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: a2b3d591-3689-5450-be9a-360adc20fcea
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter
+		dataType: string
+		lineageTag: 3ca478a3-f503-574d-a755-072f75c8c51e
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column month_number
+		dataType: int64
+		formatString: 0
+		lineageTag: a1e4f247-58fb-5d9c-a948-2879b8f1e2eb
+		summarizeBy: none
+		sourceColumn: month_number
+
+	column year_month
+		dataType: string
+		lineageTag: 2317e712-42aa-5fab-9389-8cd699b4fe29
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column season
+		dataType: string
+		lineageTag: 7f0c6015-5099-5b9b-a810-340baf65683d
+		summarizeBy: none
+		sourceColumn: season
+
+	column warehouse_id
+		dataType: string
+		lineageTag: 7da3cbae-da09-5ad2-993f-58cad04d61ef
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column warehouse_name
+		dataType: string
+		lineageTag: fe1f87d2-0c1a-58d0-9f09-db5aad4835d2
+		summarizeBy: none
+		sourceColumn: warehouse_name
+
+	column city
+		dataType: string
+		lineageTag: 634f1a01-3bcc-58ca-bdcb-0b82c130132b
+		summarizeBy: none
+		sourceColumn: city
+
+	column region
+		dataType: string
+		lineageTag: 165bf70f-ec92-54a5-938a-48c6a3b0fc5f
+		summarizeBy: none
+		sourceColumn: region
+
+	column cold_chain_flag
+		dataType: string
+		lineageTag: 5fae43e3-2c51-5f0c-8365-b99219ffb50c
+		summarizeBy: none
+		sourceColumn: cold_chain_flag
+
+	column expiry_risk_band
+		dataType: string
+		lineageTag: a4dded0f-2437-5f26-90cd-b450c2e055f7
+		summarizeBy: none
+		sourceColumn: expiry_risk_band
+
+	column stock_health_status
+		dataType: string
+		lineageTag: c1cfd767-f736-533a-8539-1bdbbf649d3d
+		summarizeBy: none
+		sourceColumn: stock_health_status
+
+	column lot_snapshots
+		dataType: int64
+		formatString: 0
+		lineageTag: dfecba47-10d6-51f4-8d50-7c35018c0c98
+		summarizeBy: none
+		sourceColumn: lot_snapshots
+
+	column month_snap_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 819163b9-90bd-56c9-a11e-4daa31eb0456
+		summarizeBy: none
+		sourceColumn: month_snap_days
+
+	column eom_closing_packs
+		dataType: int64
+		formatString: 0
+		lineageTag: 757ef199-e648-5199-b9c2-18a2f0e2fd1d
+		summarizeBy: none
+		sourceColumn: eom_closing_packs
+
+	column eom_inventory_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 1ead460f-abe8-559c-be89-7113d798e299
+		summarizeBy: none
+		sourceColumn: eom_inventory_value_usd
+
+	column eom_at_risk_30d_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: efe11b0c-103f-55bf-8ee2-b074b2104910
+		summarizeBy: none
+		sourceColumn: eom_at_risk_30d_value_usd
+
+	column eom_at_risk_60d_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 66a2126f-597b-5008-8ac7-b0ad962d5078
+		summarizeBy: none
+		sourceColumn: eom_at_risk_60d_value_usd
+
+	column eom_at_risk_90d_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 8c6e1e9e-8597-50c4-943b-82911bde78ec
+		summarizeBy: none
+		sourceColumn: eom_at_risk_90d_value_usd
+
+	column eom_expired_loss_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 8f015dcd-09e2-5641-bd69-7245830aa2aa
+		summarizeBy: none
+		sourceColumn: eom_expired_loss_value_usd
+
+	column avg_daily_inventory_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 17e4124e-ee98-5784-a65b-65d3a6955dda
+		summarizeBy: none
+		sourceColumn: avg_daily_inventory_value_usd
+
+	column avg_daily_at_risk_90d_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: b71b3e0f-2d37-50f8-bd30-d643444f5eb2
+		summarizeBy: none
+		sourceColumn: avg_daily_at_risk_90d_value_usd
+
+	column closing_packs
+		dataType: int64
+		formatString: 0
+		lineageTag: 350b2a9c-4a62-51b4-8005-019d318cd297
+		summarizeBy: none
+		sourceColumn: closing_packs
+
+	column available_packs
+		dataType: int64
+		formatString: 0
+		lineageTag: faa52013-4b8a-50bb-95cc-adfcbf1f6525
+		summarizeBy: none
+		sourceColumn: available_packs
+
+	column quarantine_packs
+		dataType: int64
+		formatString: 0
+		lineageTag: a4b60a38-435d-5835-887b-2b8648ab665c
+		summarizeBy: none
+		sourceColumn: quarantine_packs
+
+	column expired_packs
+		dataType: int64
+		formatString: 0
+		lineageTag: ef7fcef2-7c62-5d35-bac0-e59dbb2b95a6
+		summarizeBy: none
+		sourceColumn: expired_packs
+
+	column damaged_packs
+		dataType: int64
+		formatString: 0
+		lineageTag: fd903060-d5b6-54e2-b485-41f79f1c4e30
+		summarizeBy: none
+		sourceColumn: damaged_packs
+
+	column allocated_bin_packs
+		dataType: int64
+		formatString: 0
+		lineageTag: 8e6407da-6d12-5df3-8ba6-48758046b8d8
+		summarizeBy: none
+		sourceColumn: allocated_bin_packs
+
+	column inventory_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: f4bbb81e-bdd0-56cc-82b0-887598359784
+		summarizeBy: none
+		sourceColumn: inventory_value_usd
+
+	column at_risk_30d_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: ccaadb0e-e01a-5f19-807b-e963458cdc0e
+		summarizeBy: none
+		sourceColumn: at_risk_30d_value_usd
+
+	column at_risk_60d_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 61ea07fb-e823-5700-b08f-8bfd876e9f47
+		summarizeBy: none
+		sourceColumn: at_risk_60d_value_usd
+
+	column at_risk_90d_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: c5e0e2be-18ec-584d-bda2-dad2f43110cb
+		summarizeBy: none
+		sourceColumn: at_risk_90d_value_usd
+
+	column expired_loss_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: ff3f4b1f-f95e-50cd-85bc-b2b7587ea47e
+		summarizeBy: none
+		sourceColumn: expired_loss_value_usd
+
+	column stockout_events
+		dataType: int64
+		formatString: 0
+		lineageTag: 0424ac03-d4ac-573e-95a0-667e040232f6
+		summarizeBy: none
+		sourceColumn: stockout_events
+
+	column overstock_events
+		dataType: int64
+		formatString: 0
+		lineageTag: e9fcabe2-453f-59be-b5da-0dd1daf419a4
+		summarizeBy: none
+		sourceColumn: overstock_events
+
+	column fefo_compliant_events
+		dataType: int64
+		formatString: 0
+		lineageTag: 5b7fd1ab-9d3a-538c-b97d-fff9ee9be328
+		summarizeBy: none
+		sourceColumn: fefo_compliant_events
+
+	column near_expiry_events
+		dataType: int64
+		formatString: 0
+		lineageTag: d8ca4c45-20be-57ab-8273-d595609e9176
+		summarizeBy: none
+		sourceColumn: near_expiry_events
+
+	column sum_bin_util_pct
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 2ca17397-9719-5346-82c6-83cced76c7dd
+		summarizeBy: none
+		sourceColumn: sum_bin_util_pct
+
+	column sum_dock_to_stock_hrs
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 54d16c3f-b3e3-5ae2-a9a1-827e5a57fa7c
+		summarizeBy: none
+		sourceColumn: sum_dock_to_stock_hrs
+
+	column sum_picking_acc_pct
+		dataType: double
+		formatString: #,0.00
+		lineageTag: b1678657-5644-5043-b5c3-a5fe34b4c284
+		summarizeBy: none
+		sourceColumn: sum_picking_acc_pct
+
+	column sum_days_to_expiry
+		dataType: int64
+		formatString: 0
+		lineageTag: 33a0cf87-1328-5e3c-9840-9e7580725621
+		summarizeBy: none
+		sourceColumn: sum_days_to_expiry
+
+	partition 'mart_ier warehouse_stock_cube' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Data = Source{[Schema="mart_ier",Item="warehouse_stock_cube"]}[Data]
+				in
+				    Data
+

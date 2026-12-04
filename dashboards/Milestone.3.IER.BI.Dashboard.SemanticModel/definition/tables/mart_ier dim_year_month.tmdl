@@ -1,0 +1,73 @@
+table 'mart_ier dim_year_month'
+	lineageTag: 4c44d3f0-d44b-5596-bc69-d2ad802f9642
+
+	column year_month
+		dataType: string
+		lineageTag: 5da6b632-4e39-5408-a36e-f80cf20c1bb3
+		summarizeBy: none
+		sourceColumn: year_month
+		sortByColumn: month_sort
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 5d2d120e-1bd5-59fb-a2bd-719af171842a
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter
+		dataType: string
+		lineageTag: 9cb7ea2c-09a1-50e2-9b74-159a43ba5649
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column month_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 7f04fa98-1c47-57ec-84ad-3c3b517fc3db
+		summarizeBy: none
+		sourceColumn: month_number
+
+	column season
+		dataType: string
+		lineageTag: e0774dfd-a84c-5268-a371-c66a6ae5db68
+		summarizeBy: none
+		sourceColumn: season
+
+	column month_date
+		dataType: dateTime
+		formatString: MMMM yyyy
+		lineageTag: 3c0c0906-1764-5c2b-9035-6d2279e8a730
+		summarizeBy: none
+		sourceColumn: month_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column quarter_label
+		dataType: string
+		lineageTag: aa5a22fe-14bf-5b9a-9ecd-dd21f243ab83
+		summarizeBy: none
+		sourceColumn: quarter_label
+
+	column month_sort
+		dataType: int64
+		formatString: 0
+		lineageTag: d1ae052e-82eb-52c0-a8cb-83ff96264849
+		summarizeBy: none
+		sourceColumn: month_sort
+
+	column period_group
+		dataType: string
+		lineageTag: 7d64767f-3528-5d06-84b8-3d8320254af0
+		summarizeBy: none
+		sourceColumn: period_group
+
+	partition 'mart_ier dim_year_month' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Data = Source{[Schema="mart_ier",Item="dim_year_month"]}[Data]
+				in
+				    Data
+

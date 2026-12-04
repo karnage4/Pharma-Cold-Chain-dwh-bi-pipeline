@@ -1,0 +1,43 @@
+table 'mart_ier dim_warehouse'
+	lineageTag: b48d5fb4-5069-596c-939a-dde5f6c1498d
+
+	column warehouse_id
+		dataType: string
+		lineageTag: 5d63b65e-5fea-5777-b51f-ef336df6833c
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column warehouse_name
+		dataType: string
+		lineageTag: 9eb24148-c766-5475-a0f0-f8e617129590
+		summarizeBy: none
+		sourceColumn: warehouse_name
+
+	column city
+		dataType: string
+		lineageTag: 55ae16b6-c40e-52b9-a7e2-309273d3cb92
+		summarizeBy: none
+		sourceColumn: city
+
+	column region
+		dataType: string
+		lineageTag: 2b37fca5-f91b-5d0c-bc10-efb1e0876daa
+		summarizeBy: none
+		sourceColumn: region
+
+	column warehouse_total_capacity_packs
+		dataType: int64
+		formatString: 0
+		lineageTag: c0d3f454-492b-58ee-92e4-f143221e07cf
+		summarizeBy: none
+		sourceColumn: warehouse_total_capacity_packs
+
+	partition 'mart_ier dim_warehouse' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Data = Source{[Schema="mart_ier",Item="dim_warehouse"]}[Data]
+				in
+				    Data
+

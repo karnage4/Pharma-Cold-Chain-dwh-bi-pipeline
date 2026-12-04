@@ -1,0 +1,168 @@
+table 'mart_ier replenishment_cube'
+	lineageTag: 26e6235b-d624-55b9-b726-3ee6a7745b32
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 128cc489-82e1-57cc-8047-73a6222cfb65
+		summarizeBy: none
+		sourceColumn: year
+
+	column year_month
+		dataType: string
+		lineageTag: bf01bca3-dfa2-5cab-9edf-fa2cfef18430
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column season
+		dataType: string
+		lineageTag: 3e5639b9-4852-5386-9350-e0a93c470f7d
+		summarizeBy: none
+		sourceColumn: season
+
+	column warehouse_id
+		dataType: string
+		lineageTag: 86e8d3cf-113b-520b-9307-592db3bd2223
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column warehouse_name
+		dataType: string
+		lineageTag: ba75cba2-2a81-55b4-9f53-00493ec3cfb9
+		summarizeBy: none
+		sourceColumn: warehouse_name
+
+	column region
+		dataType: string
+		lineageTag: dfe62691-3857-5af9-b1f7-4d5077148c42
+		summarizeBy: none
+		sourceColumn: region
+
+	column plant_id
+		dataType: string
+		lineageTag: 0f07b6df-075f-5f68-8e94-3e288555da5c
+		summarizeBy: none
+		sourceColumn: plant_id
+
+	column plant_name
+		dataType: string
+		lineageTag: c7656120-b45a-5f32-8919-5f9f4a06187f
+		summarizeBy: none
+		sourceColumn: plant_name
+
+	column carrier_id
+		dataType: string
+		lineageTag: ff6f0c47-61ff-52df-b795-34e54e734a6e
+		summarizeBy: none
+		sourceColumn: carrier_id
+
+	column carrier_name
+		dataType: string
+		lineageTag: 8ae719e7-2101-5dc7-afd4-3b4cb8b6cdaa
+		summarizeBy: none
+		sourceColumn: carrier_name
+
+	column transport_mode
+		dataType: string
+		lineageTag: 04817179-3c30-5124-9761-6df73064a596
+		summarizeBy: none
+		sourceColumn: transport_mode
+
+	column cold_chain_flag
+		dataType: string
+		lineageTag: 663f82ba-a521-5e3c-9729-0cc6d7e81aae
+		summarizeBy: none
+		sourceColumn: cold_chain_flag
+
+	column disease_category
+		dataType: string
+		lineageTag: c52e809d-e519-52f0-bccd-97eb22a60315
+		summarizeBy: none
+		sourceColumn: disease_category
+
+	column shipment_lines
+		dataType: int64
+		formatString: 0
+		lineageTag: 691c02f2-3a86-54e3-9068-f72ac4a67b76
+		summarizeBy: none
+		sourceColumn: shipment_lines
+
+	column on_time_lines
+		dataType: int64
+		formatString: 0
+		lineageTag: c27c56b9-11fb-5e5a-a1cb-c60141c880bf
+		summarizeBy: none
+		sourceColumn: on_time_lines
+
+	column in_full_lines
+		dataType: int64
+		formatString: 0
+		lineageTag: 7278d8f5-db8e-5bc7-a2cd-e3aa925b6846
+		summarizeBy: none
+		sourceColumn: in_full_lines
+
+	column otif_lines
+		dataType: int64
+		formatString: 0
+		lineageTag: c6c68762-89f6-5957-b508-1fb1ae6d5084
+		summarizeBy: none
+		sourceColumn: otif_lines
+
+	column shipped_packs
+		dataType: int64
+		formatString: 0
+		lineageTag: 8b66c087-10e3-5e7a-8acd-63b60a0d1653
+		summarizeBy: none
+		sourceColumn: shipped_packs
+
+	column received_packs
+		dataType: int64
+		formatString: 0
+		lineageTag: 9267361b-7820-5f1c-843c-894481935189
+		summarizeBy: none
+		sourceColumn: received_packs
+
+	column damaged_packs
+		dataType: int64
+		formatString: 0
+		lineageTag: 9be8abe2-a177-5876-a8c1-2f51fee5667b
+		summarizeBy: none
+		sourceColumn: damaged_packs
+
+	column short_packs
+		dataType: int64
+		formatString: 0
+		lineageTag: a01eae4f-db53-5ed8-9140-d3f5b7ec423a
+		summarizeBy: none
+		sourceColumn: short_packs
+
+	column sum_transit_hrs
+		dataType: double
+		formatString: #,0.00
+		lineageTag: bfa89929-206a-5633-a767-475fdb4aa0c5
+		summarizeBy: none
+		sourceColumn: sum_transit_hrs
+
+	column sum_delay_days
+		dataType: int64
+		formatString: 0
+		lineageTag: a341993b-af7a-564e-9fb3-6c2da50bc7d4
+		summarizeBy: none
+		sourceColumn: sum_delay_days
+
+	column freight_cost_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: c926374e-f59c-5edb-9248-dc957596060a
+		summarizeBy: none
+		sourceColumn: freight_cost_usd
+
+	partition 'mart_ier replenishment_cube' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Data = Source{[Schema="mart_ier",Item="replenishment_cube"]}[Data]
+				in
+				    Data
+

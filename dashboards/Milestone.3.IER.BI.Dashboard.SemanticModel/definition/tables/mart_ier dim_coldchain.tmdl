@@ -1,0 +1,24 @@
+table 'mart_ier dim_coldchain'
+	lineageTag: c5879372-766e-5d49-8055-dbd3296178ad
+
+	column cold_chain_flag
+		dataType: string
+		lineageTag: 2d0d4dea-9801-536c-b893-a06bbeb5479b
+		summarizeBy: none
+		sourceColumn: cold_chain_flag
+
+	column storage_label
+		dataType: string
+		lineageTag: d1ff3713-e9a6-5edc-bfb9-e239ae1ec918
+		summarizeBy: none
+		sourceColumn: storage_label
+
+	partition 'mart_ier dim_coldchain' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Data = Source{[Schema="mart_ier",Item="dim_coldchain"]}[Data]
+				in
+				    Data
+

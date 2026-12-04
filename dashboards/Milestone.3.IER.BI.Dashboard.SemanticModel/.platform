@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Milestone.3.IER.BI.Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "086e3bf2-644a-41ff-ac94-e8a3f37a85e6"
+  }
+}

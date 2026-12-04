@@ -1,0 +1,29 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["mart_ier dim_coldchain","mart_ier dim_expiry_band","mart_ier dim_region","mart_ier dim_warehouse","mart_ier dim_year","mart_ier dim_year_month","mart_ier expiry_disease_cube","mart_ier mfg_batch_cube","mart_ier replenishment_cube","mart_ier warehouse_stock_cube","ops ier_refresh_log","_Measures"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'mart_ier dim_coldchain'
+ref table 'mart_ier dim_expiry_band'
+ref table 'mart_ier dim_region'
+ref table 'mart_ier dim_warehouse'
+ref table 'mart_ier dim_year'
+ref table 'mart_ier dim_year_month'
+ref table 'mart_ier expiry_disease_cube'
+ref table 'mart_ier mfg_batch_cube'
+ref table 'mart_ier replenishment_cube'
+ref table 'mart_ier warehouse_stock_cube'
+ref table 'ops ier_refresh_log'
+ref table _Measures
+
+ref cultureInfo en-US
+

@@ -1,0 +1,137 @@
+table 'mart_ier mfg_batch_cube'
+	lineageTag: ff9b8601-fc72-504b-8eed-aa5343c755dc
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 50d63b53-aaef-55ee-b0c5-b8a58e4d8ae3
+		summarizeBy: none
+		sourceColumn: year
+
+	column year_month
+		dataType: string
+		lineageTag: 0eb5de30-7c7e-51b8-9ad9-5245504b2bfb
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column season
+		dataType: string
+		lineageTag: 4b251b6e-4084-5dff-a6cd-950dae830971
+		summarizeBy: none
+		sourceColumn: season
+
+	column plant_id
+		dataType: string
+		lineageTag: 20d84351-0be1-5c5a-b765-0d62c43e9f1e
+		summarizeBy: none
+		sourceColumn: plant_id
+
+	column plant_name
+		dataType: string
+		lineageTag: f8824de0-41fe-50dc-82c4-4a4d13c4413e
+		summarizeBy: none
+		sourceColumn: plant_name
+
+	column disease_category
+		dataType: string
+		lineageTag: 314d351e-3420-5c59-8a0f-f93c851ea1ac
+		summarizeBy: none
+		sourceColumn: disease_category
+
+	column cold_chain_flag
+		dataType: string
+		lineageTag: 03dac9cd-a8ce-5200-b2b7-c0e6e4950a32
+		summarizeBy: none
+		sourceColumn: cold_chain_flag
+
+	column batch_status
+		dataType: string
+		lineageTag: ad9818fd-e123-5d16-9f0a-62e79cc3a52b
+		summarizeBy: none
+		sourceColumn: batch_status
+
+	column quality_test_status
+		dataType: string
+		lineageTag: be888c72-a4e6-5476-a93a-c4e4aa3075ff
+		summarizeBy: none
+		sourceColumn: quality_test_status
+
+	column batch_count
+		dataType: int64
+		formatString: 0
+		lineageTag: c95cad47-737f-54ec-a1b3-f425c763ef0e
+		summarizeBy: none
+		sourceColumn: batch_count
+
+	column planned_packs
+		dataType: int64
+		formatString: 0
+		lineageTag: 9727ce60-5a19-5652-93e2-fd153ac598b3
+		summarizeBy: none
+		sourceColumn: planned_packs
+
+	column actual_packs
+		dataType: int64
+		formatString: 0
+		lineageTag: c7b581dd-176f-5de1-bf67-9a223c71808e
+		summarizeBy: none
+		sourceColumn: actual_packs
+
+	column rejected_packs
+		dataType: int64
+		formatString: 0
+		lineageTag: cd875716-88eb-528a-a5b5-671ddeb223bc
+		summarizeBy: none
+		sourceColumn: rejected_packs
+
+	column released_packs
+		dataType: int64
+		formatString: 0
+		lineageTag: 2051dad8-53e4-5432-a4f9-6279c1a29923
+		summarizeBy: none
+		sourceColumn: released_packs
+
+	column sum_yield_pct
+		dataType: double
+		formatString: #,0.00
+		lineageTag: f4115015-7bcd-5eec-9d7c-c09d8dcdc81f
+		summarizeBy: none
+		sourceColumn: sum_yield_pct
+
+	column sum_lead_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 9562d5a5-0ba6-585a-9010-0b738b42a4cd
+		summarizeBy: none
+		sourceColumn: sum_lead_days
+
+	column sum_delay_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 6ac3ef39-fcc3-5d8f-ae5f-6080184d4007
+		summarizeBy: none
+		sourceColumn: sum_delay_days
+
+	column sum_downtime_hrs
+		dataType: double
+		formatString: #,0.00
+		lineageTag: e81c7633-464a-5a53-a939-73707ebf2fa2
+		summarizeBy: none
+		sourceColumn: sum_downtime_hrs
+
+	column total_mfg_cost_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a5fc6640-19a3-50bc-b6d7-048fabe16f34
+		summarizeBy: none
+		sourceColumn: total_mfg_cost_usd
+
+	partition 'mart_ier mfg_batch_cube' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Data = Source{[Schema="mart_ier",Item="mfg_batch_cube"]}[Data]
+				in
+				    Data
+

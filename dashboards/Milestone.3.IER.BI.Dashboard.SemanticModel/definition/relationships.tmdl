@@ -1,0 +1,60 @@
+relationship be109ae2-b3f1-594a-bd4a-277518930169
+	fromColumn: 'mart_ier dim_year_month'.year
+	toColumn: 'mart_ier dim_year'.year
+
+relationship 799052a6-6fd3-5432-aa9e-ea35f972556b
+	fromColumn: 'mart_ier warehouse_stock_cube'.year_month
+	toColumn: 'mart_ier dim_year_month'.year_month
+
+relationship 1f5f4ad2-e468-5a3b-8f33-78d1425a85bb
+	fromColumn: 'mart_ier expiry_disease_cube'.year_month
+	toColumn: 'mart_ier dim_year_month'.year_month
+
+relationship 3925c144-3df4-5359-83aa-3d6377926da7
+	fromColumn: 'mart_ier replenishment_cube'.year_month
+	toColumn: 'mart_ier dim_year_month'.year_month
+
+relationship dd5301a2-9bf7-5112-a39c-a5aae25874c0
+	fromColumn: 'mart_ier mfg_batch_cube'.year_month
+	toColumn: 'mart_ier dim_year_month'.year_month
+
+relationship 9a5fdfc5-0d5c-5988-829d-5a83202ba69a
+	fromColumn: 'mart_ier dim_warehouse'.region
+	toColumn: 'mart_ier dim_region'.region
+
+relationship 670f0d72-ef5a-5ccd-8a0d-997099b5cfbc
+	fromColumn: 'mart_ier warehouse_stock_cube'.warehouse_id
+	toColumn: 'mart_ier dim_warehouse'.warehouse_id
+
+relationship 8c16159d-9ec5-5a8e-97d8-fe306e9ac790
+	fromColumn: 'mart_ier expiry_disease_cube'.warehouse_id
+	toColumn: 'mart_ier dim_warehouse'.warehouse_id
+
+relationship 23c3ad12-a5af-59cf-9e1b-7d1c12a3c55c
+	fromColumn: 'mart_ier replenishment_cube'.warehouse_id
+	toColumn: 'mart_ier dim_warehouse'.warehouse_id
+
+relationship 8729fb64-e0f4-5bb8-afb6-9302ee809fcd
+	fromColumn: 'mart_ier warehouse_stock_cube'.cold_chain_flag
+	toColumn: 'mart_ier dim_coldchain'.cold_chain_flag
+
+relationship dcb61f93-7735-573a-88d0-8b10d3774003
+	fromColumn: 'mart_ier expiry_disease_cube'.cold_chain_flag
+	toColumn: 'mart_ier dim_coldchain'.cold_chain_flag
+
+relationship 95393791-0a5e-519e-9e77-fc2e9dd7020a
+	fromColumn: 'mart_ier replenishment_cube'.cold_chain_flag
+	toColumn: 'mart_ier dim_coldchain'.cold_chain_flag
+
+relationship c338dfcb-c3f6-519b-b02c-9105b71dd76a
+	fromColumn: 'mart_ier mfg_batch_cube'.cold_chain_flag
+	toColumn: 'mart_ier dim_coldchain'.cold_chain_flag
+
+relationship eb49d55e-e50b-5bb7-a7fe-2666a07519e9
+	fromColumn: 'mart_ier warehouse_stock_cube'.expiry_risk_band
+	toColumn: 'mart_ier dim_expiry_band'.expiry_risk_band
+
+relationship b7d8ea8c-8db4-54bc-ac27-2e0ae9a0bc65
+	fromColumn: 'mart_ier expiry_disease_cube'.expiry_risk_band
+	toColumn: 'mart_ier dim_expiry_band'.expiry_risk_band
+

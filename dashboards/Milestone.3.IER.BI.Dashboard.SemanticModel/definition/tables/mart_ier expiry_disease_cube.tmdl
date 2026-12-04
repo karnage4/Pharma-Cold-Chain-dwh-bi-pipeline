@@ -1,0 +1,211 @@
+table 'mart_ier expiry_disease_cube'
+	lineageTag: 1528ebbc-ad3c-57fe-8523-3fde67357e9e
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 39d3d4d0-d809-50bc-b194-f9d8d25070f4
+		summarizeBy: none
+		sourceColumn: year
+
+	column year_month
+		dataType: string
+		lineageTag: f74f6abc-8b25-5a60-9945-b8ee0be7ff3f
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column season
+		dataType: string
+		lineageTag: d9c03085-54ca-575a-809d-1d6277f594d2
+		summarizeBy: none
+		sourceColumn: season
+
+	column warehouse_id
+		dataType: string
+		lineageTag: e8c2561d-c55a-5215-a756-158224ecbf73
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column warehouse_name
+		dataType: string
+		lineageTag: 93e64f45-9d25-578e-85a4-aa87a5c18316
+		summarizeBy: none
+		sourceColumn: warehouse_name
+
+	column region
+		dataType: string
+		lineageTag: dffe0931-4dd1-5803-bfe5-1f65ba850b0e
+		summarizeBy: none
+		sourceColumn: region
+
+	column medicine_id
+		dataType: string
+		lineageTag: 9f230af4-efa2-570f-bc42-17e071a4aacf
+		summarizeBy: none
+		sourceColumn: medicine_id
+
+	column med_name
+		dataType: string
+		lineageTag: 8547fbb6-32a7-560b-a26a-78a2fb3686e1
+		summarizeBy: none
+		sourceColumn: med_name
+
+	column disease_category
+		dataType: string
+		lineageTag: 47d32a7f-5731-5339-baf1-57491636ee44
+		summarizeBy: none
+		sourceColumn: disease_category
+
+	column therapeutic_class
+		dataType: string
+		lineageTag: 014ff885-8d0b-516b-a81e-e3466e9bdacd
+		summarizeBy: none
+		sourceColumn: therapeutic_class
+
+	column cold_chain_flag
+		dataType: string
+		lineageTag: 1b0d244d-aca8-5fc0-a4f0-5d79a516bf0a
+		summarizeBy: none
+		sourceColumn: cold_chain_flag
+
+	column expiry_risk_band
+		dataType: string
+		lineageTag: aa720cd9-e0ef-5119-953e-4d58f010803d
+		summarizeBy: none
+		sourceColumn: expiry_risk_band
+
+	column lot_snapshots
+		dataType: int64
+		formatString: 0
+		lineageTag: 4b74dbf0-e8c8-5750-a259-71f4933ce447
+		summarizeBy: none
+		sourceColumn: lot_snapshots
+
+	column eom_closing_packs
+		dataType: int64
+		formatString: 0
+		lineageTag: 4a2e865c-402e-59c9-9a18-df3ff1b1a3f3
+		summarizeBy: none
+		sourceColumn: eom_closing_packs
+
+	column eom_inventory_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 4ddc3454-24c5-5954-b786-c756a99cb812
+		summarizeBy: none
+		sourceColumn: eom_inventory_value_usd
+
+	column eom_at_risk_30d_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 2a49bfbc-35ef-5a97-989b-b9db8a2b8b81
+		summarizeBy: none
+		sourceColumn: eom_at_risk_30d_value_usd
+
+	column eom_at_risk_60d_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 980b85fc-300a-517f-82c3-eea247e48e73
+		summarizeBy: none
+		sourceColumn: eom_at_risk_60d_value_usd
+
+	column eom_at_risk_90d_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 603727d9-1cc5-56ee-b64a-47a776c28754
+		summarizeBy: none
+		sourceColumn: eom_at_risk_90d_value_usd
+
+	column eom_expired_loss_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 6463ccd1-88f0-5237-bc93-296f9af80382
+		summarizeBy: none
+		sourceColumn: eom_expired_loss_value_usd
+
+	column avg_daily_inventory_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 85844a7e-cdf5-54e6-8d4f-7b384dd95a4c
+		summarizeBy: none
+		sourceColumn: avg_daily_inventory_value_usd
+
+	column avg_daily_at_risk_90d_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 14910203-d2f7-5178-a79f-0ef7b4133962
+		summarizeBy: none
+		sourceColumn: avg_daily_at_risk_90d_value_usd
+
+	column closing_packs
+		dataType: int64
+		formatString: 0
+		lineageTag: 42a0c37f-217d-540c-a5e9-e6983d230237
+		summarizeBy: none
+		sourceColumn: closing_packs
+
+	column inventory_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 6a11d6e7-2491-5056-96e6-5d6fd8bf6d3b
+		summarizeBy: none
+		sourceColumn: inventory_value_usd
+
+	column at_risk_30d_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 2b0e3244-7c1a-5a94-9927-66a73276e703
+		summarizeBy: none
+		sourceColumn: at_risk_30d_value_usd
+
+	column at_risk_60d_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 5afd1669-4d39-5f33-b92b-82984f924542
+		summarizeBy: none
+		sourceColumn: at_risk_60d_value_usd
+
+	column at_risk_90d_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 73f5187f-8a52-5f1a-901c-affc91d87301
+		summarizeBy: none
+		sourceColumn: at_risk_90d_value_usd
+
+	column expired_loss_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: c5ce28a0-3f90-56be-961e-383994c0dc45
+		summarizeBy: none
+		sourceColumn: expired_loss_value_usd
+
+	column stockout_events
+		dataType: int64
+		formatString: 0
+		lineageTag: 00d64a77-221c-5ca2-8159-e08c6ebccfa5
+		summarizeBy: none
+		sourceColumn: stockout_events
+
+	column overstock_events
+		dataType: int64
+		formatString: 0
+		lineageTag: 3a99aacc-8c0c-58b1-94e4-f900dead3919
+		summarizeBy: none
+		sourceColumn: overstock_events
+
+	column fefo_compliant_events
+		dataType: int64
+		formatString: 0
+		lineageTag: eb263183-1e55-54e9-8b2f-85fd8abef584
+		summarizeBy: none
+		sourceColumn: fefo_compliant_events
+
+	partition 'mart_ier expiry_disease_cube' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Data = Source{[Schema="mart_ier",Item="expiry_disease_cube"]}[Data]
+				in
+				    Data
+

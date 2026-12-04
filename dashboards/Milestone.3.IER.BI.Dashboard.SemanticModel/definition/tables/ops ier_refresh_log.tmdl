@@ -1,0 +1,128 @@
+table 'ops ier_refresh_log'
+	lineageTag: d4a3ff5e-ce60-5155-9286-f5eae2c4e568
+
+	column id
+		dataType: int64
+		formatString: 0
+		lineageTag: a73fd368-5ca6-5e7c-9ffc-9291613ee566
+		summarizeBy: none
+		sourceColumn: id
+
+	column refreshed_at_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 56a70ad8-6eee-5f76-9f23-59e11c1867bb
+		summarizeBy: none
+		sourceColumn: refreshed_at_utc
+
+	column run_label
+		dataType: string
+		lineageTag: d8646cc2-2433-5358-9c48-2712341acb21
+		summarizeBy: none
+		sourceColumn: run_label
+
+	column min_date
+		dataType: string
+		lineageTag: dc622bb9-83cc-50f3-b9ba-f13ea7044d6d
+		summarizeBy: none
+		sourceColumn: min_date
+
+	column max_date
+		dataType: string
+		lineageTag: 0c2aefcb-d54c-5fc9-a4ce-e2e7e6862df3
+		summarizeBy: none
+		sourceColumn: max_date
+
+	column distinct_months
+		dataType: int64
+		formatString: 0
+		lineageTag: 9cf36fe9-4e4c-5451-b285-81d5c413d487
+		summarizeBy: none
+		sourceColumn: distinct_months
+
+	column mfg_rows
+		dataType: int64
+		formatString: 0
+		lineageTag: 7989f797-c4ed-5d97-8e09-a080e62a34ae
+		summarizeBy: none
+		sourceColumn: mfg_rows
+
+	column delivery_rows
+		dataType: int64
+		formatString: 0
+		lineageTag: b1c9ada9-5e65-5836-ba53-c55e4c95fb40
+		summarizeBy: none
+		sourceColumn: delivery_rows
+
+	column warehouse_rows
+		dataType: int64
+		formatString: 0
+		lineageTag: b8d41f6e-e6d2-5d3a-9a12-5f79475d783f
+		summarizeBy: none
+		sourceColumn: warehouse_rows
+
+	column total_inventory_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 9e54014e-b681-5d18-82c1-40723a94c8a6
+		summarizeBy: none
+		sourceColumn: total_inventory_value_usd
+
+	column at_risk_90d_value_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 423d489d-8743-5834-be0e-8db80236e8eb
+		summarizeBy: none
+		sourceColumn: at_risk_90d_value_usd
+
+	column stockout_events
+		dataType: int64
+		formatString: 0
+		lineageTag: 677b6c99-7d74-5895-a218-672ea69bac16
+		summarizeBy: none
+		sourceColumn: stockout_events
+
+	column overstock_events
+		dataType: int64
+		formatString: 0
+		lineageTag: 804add5a-42dd-5943-ae43-415d1ec76091
+		summarizeBy: none
+		sourceColumn: overstock_events
+
+	column fefo_compliance_pct
+		dataType: double
+		formatString: #,0.00
+		lineageTag: ff4db29c-eef2-5efa-9279-36a8ddd76985
+		summarizeBy: none
+		sourceColumn: fefo_compliance_pct
+
+	column delivery_otif_pct
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 7e6a1d6a-a82a-5b63-b479-a710879bbeba
+		summarizeBy: none
+		sourceColumn: delivery_otif_pct
+
+	column avg_mfg_yield_pct
+		dataType: double
+		formatString: #,0.00
+		lineageTag: e29e7cfb-0b5e-58cc-a8d1-b7326016d727
+		summarizeBy: none
+		sourceColumn: avg_mfg_yield_pct
+
+	column refresh_duration_sec
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 96e60099-993d-5857-91da-0d43999dc02c
+		summarizeBy: none
+		sourceColumn: refresh_duration_sec
+
+	partition 'ops ier_refresh_log' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Data = Source{[Schema="ops",Item="ier_refresh_log"]}[Data]
+				in
+				    Data
+

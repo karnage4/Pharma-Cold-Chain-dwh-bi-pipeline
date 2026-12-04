@@ -1,68 +1,80 @@
-# Milestone 3 — IER Data Warehouse & BI Dashboard Demo Video Script
-**Target Filename**: `Milestone.3.IER.DWH.BI.Video` (Max Duration: **5:00 minutes**)
-**Team**: Karam Hussain (`27857`), Muhammad Ramz (`28423`), Syed Hamza Ahsan (`28903`)
-**Core Requirement**: Explain complete Phase 2 IER DWH + IER BI work AND demonstrate live **2x refresh** of DWH + Power BI Dashboard.
+# Milestone 3 — 5-Minute Presentation & Live Demo Script
+**Target File**: `Milestone.3.IER.DWH.BI.Video` (**Strictly ≤ 5:00 minutes** — planned runtime **4:45**, ~685 spoken words at a calm pace)  
+**Companion Slides**: [`demo/Milestone.3.IER.DWH.BI.Demo.pptx`](Milestone.3.IER.DWH.BI.Demo.pptx) (8 clean slides)  
+**Team Members**: **Karam Hussain (`27857`)**, **Muhammad Ramz (`28423`)**, **Syed Hamza Ahsan (`28903`)**
 
 ---
 
-## Timeline & Speaker Allocation (4:45 Target — 15s Buffer)
+## Fair 3-Way Split Across Both Dashboard Pages & Live 2× Refresh
 
-| Segment | Time | Speaker | Visual on Screen |
-|---|---|---|---|
-| **1. Intro, Business Scope & IER Star Schema** | `0:00 – 1:15` (75s) | **Karam Hussain (`27857`)** | `Milestone.3.IER.BI.Excel.xlsx` (`Star.Schema` + `BI.Dynamics` KPI Tree) & `02`/`03`/`04` schemas |
-| **2. IER DuckDB Warehouse, Optimization & Live Refresh #1** | `1:15 – 2:50` (95s) | **Muhammad Ramz (`28423`)** | Airflow UI (`phase2_ier_pipeline` 8-node DAG), terminal `test_ier_dwh.py` + `test_ier_bi_mart.py`, Grafana DE dashboard |
-| **3. 2-Page IER Power BI Walkthrough & Live Refresh #2** | `2:50 – 4:45` (115s) | **Syed Hamza Ahsan (`28903`)** | Power BI Desktop (`Milestone.3.IER.BI.Dashboard.pbix`) — Refresh `#1` click -> Page 1 & Page 2 cross-filtering -> Trigger Refresh `#2` -> Refresh `#2` click |
-
----
-
-## Speaker Scripts (Plain, Natural Spoken English)
-
-### Segment 1 — Karam Hussain (`0:00 – 1:15`)
-> *[Screen: Show `Milestone.3.IER.BI.Excel.xlsx` on `Star.Schema` tab, then `BI.Dynamics` KPI Tree]*
->
-> "Hi everyone, I'm Karam Hussain. In Milestone 3, we built the Phase 2 **Inventory, Expiry, and Replenishment — or IER — Data Mart and BI Dashboard** for our Pharmaceutical Cold Supply Chain platform.
->
-> While Phase 1 analyzed downstream pharmacy sales and hospital demand, Phase 2 moves upstream across three new operational datasets: **561 manufacturing batches**, **999 manufacturer-to-warehouse delivery lines**, and **112,184 daily warehouse lot snapshots**, all conformed with our 63-SKU master catalog.
->
-> In our IER Star Schema, we modeled **three fact tables** — a periodic daily warehouse inventory snapshot fact, a delivery transaction fact, and a manufacturing batch fact — surrounded by **eight dimensions**, including three conformed dimensions shared directly with Phase 1 (`dim_date` extended to 2029 for future expiry dates, `dim_medicine`, and `dim_location`), five role-playing date views, and a 38-combination `dim_ier_junk` dimension tracking stockouts, overstocks above 85% bin capacity, 30/60/90-day expiry bands, and FEFO compliance.
->
-> Now I'll hand over to Ramz to walk through our automated DuckDB warehouse, optimization benchmarks, Grafana DE observability, and our first live refresh."
+| Speaker | Time | Slides & Live Screens | Page 1 Features Owned | Page 2 Features Owned | Core Topics Covered |
+|---|---:|---|---|---|---|
+| **1. Karam Hussain (`27857`)** | **0:00 – 1:35** *(95s)* | Slides 1–3 + Live Power BI (Page 1 & Page 2) | **Left Filter Rail** (Time Slider + 4 Tickbox Filters) & **Chart 1** (*Monthly Stockouts & Overstocks vs. FEFO %*) | **Bottom Table** (*Warehouse × Medicine Color-Coded Action Workbench*) | Problem statement, 4 data sources, IER Star Schema, filter & trend + action-table analysis |
+| **2. Muhammad Ramz (`28423`)** | **1:35 – 3:10** *(95s)* | Slide 4 + Live Grafana + Airflow **Refresh #1** + Power BI **Refresh #1** | **Top 5 KPI Cards** (with live green/red arrows) + **Chart 2** (*30/60/90-Day Expiry*) & **Chart 3** (*Regional Hubs*) | **Top 4 Operational KPI Cards** (Overstocks, Bin Util, Dock-to-Stock, Mfg Yield) | Automated DWH, daily partitioning, speedups, Grafana health, **Live Refresh #1 (`38 → 39 mos`)** |
+| **3. Syed Hamza Ahsan (`28903`)** | **3:10 – 4:45** *(95s)* | Airflow **Refresh #2** + Power BI **Refresh #2** + Slides 7–8 | **Top-Right Refresh Badge** + **Chart 4** (*Disease Category Treemap*) | **Chart 5** (*Carrier Freight vs. OTIF %*) & **Chart 6** (*Plant Yield %*) | **Live Refresh #2 (`39 → 40 mos`)**, upstream carrier/plant analysis, how the dashboard solves the problem |
 
 ---
 
-### Segment 2 — Muhammad Ramz (`1:15 – 2:50`)
-> *[Screen: Airflow UI at `http://localhost:8080/dags/phase2_ier_pipeline/grid` -> Click **Trigger DAG** for Refresh #1 -> Show Grafana at `http://localhost:3000` -> Show terminal running `test_ier_dwh.py` & `test_ier_bi_mart.py`]*
->
-> "Thanks Karam, I'm Muhammad Ramz. Here in Apache Airflow you can see our dedicated 8-task **`phase2_ier_pipeline`** DAG. Let me trigger our **first live refresh** right now — this generates a full new month of coherent manufacturing, delivery, and 3,500 daily warehouse snapshots, registers them through our FastAPI ingestion gateway with SHA-256 deduplication, atomically loads them into PostgreSQL, rebuilds our isolated `warehouse/ier.duckdb` Star Schema, refreshes 4 pre-aggregated summary tables and Hive-partitioned Parquet files, and publishes 10 Gold BI cubes into PostgreSQL `mart_ier`.
->
-> While those 8 nodes turn green, let's look at **Grafana** (`localhost:3000`), which monitors our data engineering health in real time across four rows: batch throughput (`194` loaded batches, `967K+` accepted rows), IoT streaming latency (`~0.30s` P95), storage compression (our IER DuckDB file is `25.3 MB`, while Hive-partitioned Parquet compresses it **4.9x down to `5.1 MB`**), and query latency.
->
-> Our pre-aggregated summary tables and 10 OLAP indexes accelerate all four analytical IER queries by **2.3x to 7.4x** — dropping our monthly warehouse stockout/overstock query from `17.7 ms` down to `2.4 ms` with exact row parity.
->
-> And you can see all 8 Airflow tasks just turned green! Running our automated test suites confirms **zero orphan foreign keys**, **zero rejected rows**, and **`$0.00` financial reconciliation drift** between DuckDB and PostgreSQL `mart_ier`. Over to Hamza for our Power BI dashboard and second live refresh."
+## Pre-Recording 30-Second Setup (Before Pressing Record)
+1. Confirm Docker is running (`postgres`, `airflow`, `grafana`, `ingestion-api` UP) and Airflow `phase2_ier_pipeline` toggle is **Paused (gray)** at `http://localhost:8080/dags/phase2_ier_pipeline/grid`.
+2. Open Power BI Desktop on `dashboards/Milestone.3.IER.BI.Dashboard.pbix` (or `.pbip`) and click **Home → Refresh** once so the screen starts cleanly at **`↺ Refresh #2 | 38 Months`**.
+3. Keep 4 windows ready to switch smoothly: **PowerPoint (`Milestone.3.IER.DWH.BI.Demo.pptx`)**, **Grafana (`http://localhost:3000`)**, **Airflow (`http://localhost:8080`)**, and **Power BI Desktop**.
 
 ---
 
-### Segment 3 — Syed Hamza Ahsan (`2:50 – 4:45`)
-> *[Screen: Power BI Desktop open on Page 1 -> Click **Home -> Refresh** (Refresh #1 updates live!) -> Click `WH006` & `Diabetes` to show cross-filtering -> Switch to Page 2 -> Trigger Airflow Refresh #2 -> Click **Home -> Refresh** in Power BI (Refresh #2 updates live!)]*
+## Spoken Script (Plain, Easy English — Minimal Jargon)
+
+### Part 1 — Karam Hussain (`0:00 – 1:35` | ~225 words)
+
+**[Show Slide 1 → Slide 2 — Problem Statement & Data Scope]**
+> "Hi everyone, I'm Karam Hussain. Today my team — Ramz, Hamza, and I — are presenting Milestone 3: our **Inventory, Expiry, and Replenishment** data warehouse and Power BI dashboard for a pharmaceutical cold supply chain.
 >
-> "Thanks Ramz, I'm Syed Hamza Ahsan. Here is our **2-page IER Executive & Operational Power BI Desktop Dashboard** connected directly to PostgreSQL `mart_ier` with **38 TMDL DAX measures**.
+> Let's start with the **business problem**. When factories, delivery trucks, and regional warehouses keep their records separate, managers get hit by three problems at the same time: medicines run out of stock in one city, shelves get overcrowded in another, and expensive refrigerated drugs like insulin quietly expire on the shelf. In our data, cold-chain medicines are only **3% of warehouse records**, yet they cause over **21% of all near-expiry money at risk**.
 >
-> First, let's click **Refresh** in Power BI to pull in the live Refresh #1 data Ramz just ran. Notice in two seconds the top-right **Refresh Badge** updates (`36 -> 37 Months`), and our live delta arrows under each KPI card immediately recalculate — using **inverse red-on-increase coloring** for 90-day Expiry Risk and Stockout Events so rising risk stands out instantly.
+> To solve this, we brought together **four datasets**: our 63-medicine master catalog, 561 factory batches, 999 carrier shipments, and over **112,000 daily warehouse snapshots**."
+
+**[Show Slide 3 — IER Star Schema]**
+> "Here is our **Star Schema**. In the middle we have **three fact tables**: daily warehouse inventory, manufacturer deliveries, and factory batches. Around them are **eight dimension tables** — including calendar dates extended to 2029 for future expiry dates, medicines, and locations shared directly with Phase 1, plus warehouses, plants, carriers, storage zones, and a status table that flags stockouts, overstocks above 85% bin space, and 30-, 60-, and 90-day expiry bands."
+
+**[Switch to Live Power BI — Page 1 Left Sidebar + Chart 1, then glance at Page 2 Bottom Table]**
+> "In our Power BI dashboard, notice the **left filter sidebar** synced across both pages: a **Time Slider** plus four clean **tickbox filters** for Region, Storage Type, Expiry Band, and Warehouse Hub. On Page 1, the **top-left combo chart** tracks monthly stockouts and overstocks against our **FEFO** — First-Expired, First-Out — score, showing compliance holding steady above **96%**. And at the bottom of Page 2, our **color-coded Action Table** automatically tags every risky Warehouse and Medicine row — highlighting urgent stockouts in red and near-expiry lots in amber so warehouse teams know exactly what to ship or transfer first.
 >
-> Notice a crucial Kimball modeling detail we solved: warehouse inventory is **semi-additive across time**, so instead of blindly summing daily snapshots, our top-left KPI displays exact **Month-End Ending Inventory Value** (`$4.61M -> $6.31M`).
->
-> On **Page 1**, executives spot the core issue within ten seconds: **New England Cold Chain Hub (`WH006`)** holds **27% of all 90-day expiry risk (`$503K`)**, and clicking **Diabetes Mellitus (`$732K`)** cross-filters every chart — proving that Cold-Chain biologics represent only 3.1% of lot snapshots yet drive **21.4% of financial expiry risk**.
->
-> Switching to **Page 2**, operations teams diagnose carrier reliability — seeing **BlueLine Freight (`CAR02`) lagging at 84.5% OTIF** against our 90% SLA — and immediately export the bottom **Warehouse x SKU Action Workbench**, where **Insulin Aspart** and **Insulin Glargine** at `WH006` are automatically flagged `CRITICAL: 30d FEFO Markdown/Transfer`.
->
-> Finally, let's prove our **second end-to-end refresh** live: I trigger `phase2_ier_pipeline` in Airflow for `2026-02` *(fast-forward / wait ~40s to green)*, click **Refresh** in Power BI a second time, and watch the badge advance to **Refresh #2 | 38 Months**, Ending Inventory jump to **`$6.31M`**, 90-day risk update to **`$1.86M`**, and our monthly trend chart extend automatically with zero manual intervention. Thank you!"
+> Now Ramz will walk through our automated pipeline, Grafana health dashboard, KPIs, and our **first live refresh**."
 
 ---
 
-## Pre-Recording Checklist
-- [ ] Docker running (`docker compose ps` all 5 containers `Up`), `phase1_sdi_pipeline` and `phase2_ier_pipeline` paused before recording
-- [ ] Airflow open on `http://localhost:8080/dags/phase2_ier_pipeline/grid`
-- [ ] Grafana open on `http://localhost:3000`
-- [ ] Power BI Desktop open with `dashboards/Milestone.3.IER.BI.Dashboard.pbix`
-- [ ] Save recorded video & share Google Drive link in `Milestone.3.IER.DWH.BI.Video.txt`
+### Part 2 — Muhammad Ramz (`1:35 – 3:10` | ~230 words)
+
+**[Show Slide 4 → Quick view of Grafana `localhost:3000` → Airflow `localhost:8080`]**
+> "Thanks Karam, I'm Muhammad Ramz. Under the hood, our **8-step Apache Airflow pipeline** automates everything: generating the next month of factory, delivery, and 3,500 daily warehouse records, checking duplicates through our API, loading PostgreSQL, rebuilding our DuckDB warehouse, partitioning snapshots by date into Parquet files — cutting storage almost **5 times smaller** — and running summary tables that make queries up to **7.4 times faster**. In **Grafana**, we monitor batch success, streaming speed, storage size, and sub-3-millisecond query times in real time.
+>
+> Let's run our **first live refresh** right now: I click **Trigger DAG** in Airflow for month 39 *(wait/cut to all 8 boxes turning dark green in ~45 seconds)*. Now in Power BI Desktop, I click **Refresh** — watch the top-right badge jump from **Refresh #2 (38 Months)** to **Refresh #3 (39 Months)** in two seconds!"
+
+**[Stay on Live Power BI — Page 1 Top 5 KPIs + Charts 2 & 3, then Page 2 Top 4 KPIs]**
+> "Look at the **five top KPI cards** on Page 1. Because you can't just add daily stock balances across days, our first card shows the true **month-end inventory value**, alongside **90-day expiry risk**, **stockout events**, **FEFO compliance**, and **carrier on-time-in-full delivery**. Under each number, live **green and red arrows** immediately compare this refresh against the last one — turning red whenever risk or stockouts go up.
+>
+> Next, the **top-right Expiry Chart** breaks near-expiry value into 30-, 60-, and 90-day buckets, proving cold-chain stock holds a huge share of urgent risk. Below it, the **Warehouse Hub chart** shows **New England Cold Chain Hub** carries the heaviest expiry exposure in the network. On Page 2, our **four operational KPI cards** track total overstocks, bin fullness at ~47.5%, fast dock-to-stock time, and strong **97.2% factory yield**.
+>
+> Over to Hamza for our **second live refresh**, the remaining charts, and how this solves our business problem."
+
+---
+
+### Part 3 — Syed Hamza Ahsan (`3:10 – 4:45` | ~225 words)
+
+**[Switch to Airflow `localhost:8080` → Trigger DAG #2 → Switch back to Live Power BI]**
+> "Thanks Ramz, I'm Syed Hamza Ahsan. Let's prove our **second live end-to-end refresh**: I trigger our Airflow pipeline one more time for month 40 *(wait/cut to green)*, and click **Refresh** in Power BI a second time. Instantly the top-right badge updates to **Refresh #4 | 40 Months**, the Time Slider extends to April 2026, ending inventory updates to **$5.44 million**, 90-day risk updates to **$2.25 million**, and stockouts update to **906** — with zero manual work and zero reconciliation errors.
+>
+> Looking at the **bottom-right Disease Treemap** on Page 1, two categories jump right out: **Diabetes** and **Respiratory** medicines drive about **70%** of all expiry risk, led by refrigerated insulin pens. Clicking Diabetes cross-filters every chart on the page in one click.
+>
+> Switching to **Page 2**, our **Carrier Freight vs. OTIF chart** on the left exposes a major delivery bottleneck: **BlueLine Healthcare Freight** falls below **85% on-time-in-full** — missing our 90% target — while **NorthStar Logistics** hits over **90%** at nearly the same shipping cost. On the right, our zoomed **Factory Yield chart** shows **Clarity Pharma South Plant** leading production reliability at **97.85%**."
+
+**[Show Slide 7 → Slide 8 — How This Solves the Problem & Closing]**
+> "So how does this dashboard **actually solve the problem**? Within ten seconds, managers see **which hub** is exposed (`New England Cold Hub`), **which medicines** need immediate FEFO transfers (`Insulin` and `Sitagliptin`), **which SKUs** need emergency restocking (`Empagliflozin` and `Bisoprolol`), and **which carrier** to replace (`BlueLine`). Instead of waiting weeks for spreadsheets and writing off expired medicine, teams act on live, verified data in seconds. Thank you!"
+
+---
+
+## Word-Count & Timing Check
+- **Karam**: ~225 words (~1:35 at 142 wpm)
+- **Ramz**: ~230 words (~1:35 at 145 wpm)
+- **Hamza**: ~225 words (~1:35 at 142 wpm)
+- **Total**: **~680 spoken words = 4:45** (cleanly under the **5:00** hard limit, with 15s breathing room for clicking screens!).

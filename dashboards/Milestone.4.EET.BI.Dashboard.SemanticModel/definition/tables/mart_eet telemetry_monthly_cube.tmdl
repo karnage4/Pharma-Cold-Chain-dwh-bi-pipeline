@@ -1,0 +1,224 @@
+table 'mart_eet telemetry_monthly_cube'
+	lineageTag: 2484d229-859f-5862-8212-dd6a1df1a52f
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: b77a74a3-24f4-57ab-8f4f-fcb81ceff17b
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter
+		dataType: string
+		lineageTag: 6237598c-b3b9-52fc-97d3-3e9de314686d
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column month_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 1101b859-a6e4-5d29-9104-43163240f142
+		summarizeBy: none
+		sourceColumn: month_number
+
+	column year_month
+		dataType: string
+		lineageTag: 1a487b78-8e04-5c1e-b697-01eda977dc21
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column season
+		dataType: string
+		lineageTag: b18efbcf-9f37-57cf-9534-c44a036b4192
+		summarizeBy: none
+		sourceColumn: season
+
+	column warehouse_id
+		dataType: string
+		lineageTag: bee572b7-5ab2-5f70-9503-9f69b6de2ad2
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column warehouse_name
+		dataType: string
+		lineageTag: d178024f-43eb-55b6-be11-d49a6e1e4094
+		summarizeBy: none
+		sourceColumn: warehouse_name
+
+	column city
+		dataType: string
+		lineageTag: 62546fd7-f83c-5c66-a7d1-7b15417f918d
+		summarizeBy: none
+		sourceColumn: city
+
+	column region
+		dataType: string
+		lineageTag: 21990f52-3385-5cff-9508-a2e4dce522f6
+		summarizeBy: none
+		sourceColumn: region
+
+	column asset_type
+		dataType: string
+		lineageTag: 8a7c5d62-bd6d-52d7-843e-33c21bc78422
+		summarizeBy: none
+		sourceColumn: asset_type
+
+	column cold_chain_flag
+		dataType: string
+		lineageTag: 853ddba4-814b-5ed6-a0da-c3bb92e56776
+		summarizeBy: none
+		sourceColumn: cold_chain_flag
+
+	column storage_condition
+		dataType: string
+		lineageTag: f6f80555-7561-5000-9f09-c452d0ff0c53
+		summarizeBy: none
+		sourceColumn: storage_condition
+
+	column alert_severity
+		dataType: string
+		lineageTag: 00ce3249-3be2-5a61-8a7a-f5ab44d8a25d
+		summarizeBy: none
+		sourceColumn: alert_severity
+
+	column excursion_type
+		dataType: string
+		lineageTag: 67322d03-6461-5305-a3f5-2b97a04953bf
+		summarizeBy: none
+		sourceColumn: excursion_type
+
+	column total_readings
+		dataType: int64
+		formatString: 0
+		lineageTag: 5d6caf67-d33f-595a-b6d6-fd7f962a660a
+		summarizeBy: none
+		sourceColumn: total_readings
+
+	column excursion_events
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 967a9265-61bc-5b89-8e46-68ad08f4c656
+		summarizeBy: none
+		sourceColumn: excursion_events
+
+	column critical_events
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 1abfa11c-8860-5f56-9dae-5b5a03069c38
+		summarizeBy: none
+		sourceColumn: critical_events
+
+	column warning_events
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 8f87ca0c-452b-5fda-8a2f-1bce0cfc128d
+		summarizeBy: none
+		sourceColumn: warning_events
+
+	column temp_breaches
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 0e399893-eb0a-5e48-967f-b02f314be60c
+		summarizeBy: none
+		sourceColumn: temp_breaches
+
+	column humidity_breaches
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 81f83385-1391-5e91-bb5b-18955cedea97
+		summarizeBy: none
+		sourceColumn: humidity_breaches
+
+	column shock_breaches
+		dataType: double
+		formatString: #,0.00
+		lineageTag: c0db056b-1915-5518-9393-fc8a450cd218
+		summarizeBy: none
+		sourceColumn: shock_breaches
+
+	column door_open_events
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 65c9f755-ed5f-5588-9c02-9dd47d497833
+		summarizeBy: none
+		sourceColumn: door_open_events
+
+	column late_arrival_events
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 11bb3801-ef51-5845-981c-e6f5c9630e1b
+		summarizeBy: none
+		sourceColumn: late_arrival_events
+
+	column exposure_duration_hours
+		dataType: double
+		formatString: #,0.00
+		lineageTag: d9730931-1aa8-5eff-a07e-88df386ec72c
+		summarizeBy: none
+		sourceColumn: exposure_duration_hours
+
+	column sum_temp_c
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 6981f44a-70d0-54ba-8f96-707c90d3da9c
+		summarizeBy: none
+		sourceColumn: sum_temp_c
+
+	column peak_temp_c
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 4496beef-ea9c-57f8-aa8b-a8c8281989ca
+		summarizeBy: none
+		sourceColumn: peak_temp_c
+
+	column sum_temp_deviation_c
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 1f52808d-aae9-516f-bb8e-6c02cec05d0c
+		summarizeBy: none
+		sourceColumn: sum_temp_deviation_c
+
+	column max_temp_deviation_c
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 42c2ee84-b6a6-5e00-a98f-831e3d5b9b88
+		summarizeBy: none
+		sourceColumn: max_temp_deviation_c
+
+	column sum_humidity_pct
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 9167f65a-494c-55f9-954d-a0239d1feece
+		summarizeBy: none
+		sourceColumn: sum_humidity_pct
+
+	column max_shock_g
+		dataType: double
+		formatString: #,0.00
+		lineageTag: e139d515-0080-5e24-a37f-dc0f07ef9c5f
+		summarizeBy: none
+		sourceColumn: max_shock_g
+
+	column sum_latency_sec
+		dataType: double
+		formatString: #,0.00
+		lineageTag: e0c0ea24-0e6f-5b25-a3d0-1b6751072863
+		summarizeBy: none
+		sourceColumn: sum_latency_sec
+
+	column active_devices
+		dataType: int64
+		formatString: 0
+		lineageTag: 16ce69a3-80bb-51b9-b500-a41648f24f58
+		summarizeBy: none
+		sourceColumn: active_devices
+
+	partition 'mart_eet telemetry_monthly_cube' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Data = Source{[Schema="mart_eet",Item="telemetry_monthly_cube"]}[Data]
+				in
+				    Data
+

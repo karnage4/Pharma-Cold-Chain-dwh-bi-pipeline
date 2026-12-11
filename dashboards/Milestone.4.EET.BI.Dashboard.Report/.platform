@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Milestone.4.EET.BI.Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "34a5a114-49f8-4e7a-8a55-e9f742310b15"
+  }
+}

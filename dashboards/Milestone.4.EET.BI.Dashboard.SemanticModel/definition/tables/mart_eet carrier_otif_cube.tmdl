@@ -1,0 +1,177 @@
+table 'mart_eet carrier_otif_cube'
+	lineageTag: a0300c5d-80df-5785-9a59-2e9de9f1c00e
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 8a4abe2f-06c5-529c-953e-521edfa4e7d0
+		summarizeBy: none
+		sourceColumn: year
+
+	column year_month
+		dataType: string
+		lineageTag: 5999ea8a-924d-5c98-a8ff-acbe86d4543a
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column carrier_id
+		dataType: string
+		lineageTag: 9731af78-7e77-5c4a-a710-cfd04f4bb771
+		summarizeBy: none
+		sourceColumn: carrier_id
+
+	column carrier_name
+		dataType: string
+		lineageTag: c3a894b1-75a5-5bef-981b-1d9d9becda19
+		summarizeBy: none
+		sourceColumn: carrier_name
+
+	column transport_mode
+		dataType: string
+		lineageTag: 5b802996-e781-5f3d-9f18-fa3c61923d6d
+		summarizeBy: none
+		sourceColumn: transport_mode
+
+	column vehicle_id
+		dataType: string
+		lineageTag: 07337bce-5719-5e11-8fd3-61902b3fb4db
+		summarizeBy: none
+		sourceColumn: vehicle_id
+
+	column vehicle_type
+		dataType: string
+		lineageTag: 596241c0-2e18-5349-9b3f-dc9c035857cf
+		summarizeBy: none
+		sourceColumn: vehicle_type
+
+	column warehouse_id
+		dataType: string
+		lineageTag: 5166f626-d52f-5dd7-be1d-0f86c34167d5
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column warehouse_name
+		dataType: string
+		lineageTag: 8e4c8dba-edd4-59f1-a64a-dff07c36e731
+		summarizeBy: none
+		sourceColumn: warehouse_name
+
+	column region
+		dataType: string
+		lineageTag: 65dd87b8-ff31-547f-86ec-777e529d0091
+		summarizeBy: none
+		sourceColumn: region
+
+	column cold_chain_flag
+		dataType: string
+		lineageTag: faaed385-45ea-56b2-a7eb-16af94e77c7f
+		summarizeBy: none
+		sourceColumn: cold_chain_flag
+
+	column total_shipments
+		dataType: int64
+		formatString: 0
+		lineageTag: 975ce2b8-f8ed-526a-9d43-45d5232286f6
+		summarizeBy: none
+		sourceColumn: total_shipments
+
+	column otif_shipments
+		dataType: double
+		formatString: #,0.00
+		lineageTag: c1b4688a-7263-5db5-ab6a-aeacdbf8fc96
+		summarizeBy: none
+		sourceColumn: otif_shipments
+
+	column on_time_shipments
+		dataType: double
+		formatString: #,0.00
+		lineageTag: e100fc8d-8178-5faf-8f61-fb05820970cd
+		summarizeBy: none
+		sourceColumn: on_time_shipments
+
+	column in_full_shipments
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 5ef7eddc-1fed-51ab-80b3-a06a3a8e383d
+		summarizeBy: none
+		sourceColumn: in_full_shipments
+
+	column iot_breached_shipments
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 737a8d9d-4569-5348-8664-c046bf148d0d
+		summarizeBy: none
+		sourceColumn: iot_breached_shipments
+
+	column total_iot_excursions
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 55753a81-b630-5399-a8d4-5feb1d63e6f4
+		summarizeBy: none
+		sourceColumn: total_iot_excursions
+
+	column total_iot_critical
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 30f0b29b-47e2-52cc-b123-0dcdb3392350
+		summarizeBy: none
+		sourceColumn: total_iot_critical
+
+	column shipped_packs
+		dataType: int64
+		formatString: 0
+		lineageTag: d6034fdd-9a87-5ab0-bde5-dd2a968c84f3
+		summarizeBy: none
+		sourceColumn: shipped_packs
+
+	column received_packs
+		dataType: int64
+		formatString: 0
+		lineageTag: 66a4ec8a-31f7-52e9-9474-b5449fe5fb3f
+		summarizeBy: none
+		sourceColumn: received_packs
+
+	column damaged_packs
+		dataType: int64
+		formatString: 0
+		lineageTag: 158ed3be-546f-5db0-8576-df80c3e483cc
+		summarizeBy: none
+		sourceColumn: damaged_packs
+
+	column freight_cost_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 84df2fdd-52f3-5665-8ff7-b714daca14e0
+		summarizeBy: none
+		sourceColumn: freight_cost_usd
+
+	column sum_transit_hours
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 52bfa3da-322d-5a23-b0a9-c276dc1eefd9
+		summarizeBy: none
+		sourceColumn: sum_transit_hours
+
+	column sum_distance_miles
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 8b89b8e3-f2b4-53ad-a396-98d97f47d8e1
+		summarizeBy: none
+		sourceColumn: sum_distance_miles
+
+	column iot_exposure_hours
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 143d49ce-8d36-51d0-bd6c-e1d1c3e0cf0e
+		summarizeBy: none
+		sourceColumn: iot_exposure_hours
+
+	partition 'mart_eet carrier_otif_cube' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Data = Source{[Schema="mart_eet",Item="carrier_otif_cube"]}[Data]
+				in
+				    Data
+

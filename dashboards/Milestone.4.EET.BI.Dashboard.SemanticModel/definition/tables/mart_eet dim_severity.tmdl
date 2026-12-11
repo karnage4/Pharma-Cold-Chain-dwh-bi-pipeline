@@ -1,0 +1,26 @@
+table 'mart_eet dim_severity'
+	lineageTag: 07136f31-609c-5aed-a1ee-32a1aca75ded
+
+	column alert_severity
+		dataType: string
+		lineageTag: c6b42a0a-b4a0-5a9a-9af4-76d1e1966c65
+		summarizeBy: none
+		sourceColumn: alert_severity
+		sortByColumn: severity_sort
+
+	column severity_sort
+		dataType: int64
+		formatString: 0
+		lineageTag: 3d2a02ab-cf86-553c-8e69-05b999f86b10
+		summarizeBy: none
+		sourceColumn: severity_sort
+
+	partition 'mart_eet dim_severity' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Data = Source{[Schema="mart_eet",Item="dim_severity"]}[Data]
+				in
+				    Data
+

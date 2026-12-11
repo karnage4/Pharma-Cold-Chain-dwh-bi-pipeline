@@ -1,0 +1,36 @@
+table 'mart_eet dim_warehouse'
+	lineageTag: a8451908-3edd-561f-b0e3-c814f7af3198
+
+	column warehouse_id
+		dataType: string
+		lineageTag: 5e7133a4-2880-534e-a943-cec7e5723ddd
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column warehouse_name
+		dataType: string
+		lineageTag: 829e1e60-5a22-52f7-8a54-390d89633e18
+		summarizeBy: none
+		sourceColumn: warehouse_name
+
+	column city
+		dataType: string
+		lineageTag: c28f8c86-e377-5624-b904-617c774d4496
+		summarizeBy: none
+		sourceColumn: city
+
+	column region
+		dataType: string
+		lineageTag: 49583dce-b078-5044-b9a6-f0bcba9f1416
+		summarizeBy: none
+		sourceColumn: region
+
+	partition 'mart_eet dim_warehouse' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Data = Source{[Schema="mart_eet",Item="dim_warehouse"]}[Data]
+				in
+				    Data
+

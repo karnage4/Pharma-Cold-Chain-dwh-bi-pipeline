@@ -1,0 +1,24 @@
+table 'mart_eet dim_asset_type'
+	lineageTag: c03ddb43-4c27-58e2-84e2-119dfd64827e
+
+	column asset_type
+		dataType: string
+		lineageTag: 79c694ed-e820-5147-9b20-2747a51c1e6d
+		summarizeBy: none
+		sourceColumn: asset_type
+
+	column asset_label
+		dataType: string
+		lineageTag: 538e1668-c17f-549a-b033-f56f9e37c0b8
+		summarizeBy: none
+		sourceColumn: asset_label
+
+	partition 'mart_eet dim_asset_type' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Data = Source{[Schema="mart_eet",Item="dim_asset_type"]}[Data]
+				in
+				    Data
+

@@ -1,0 +1,149 @@
+table 'ops eet_refresh_log'
+	lineageTag: 938e516f-edb2-5013-a55b-fec795bfb574
+
+	column id
+		dataType: int64
+		formatString: 0
+		lineageTag: 0e1307eb-ef4a-5e3d-8cb4-d31b97de68f4
+		summarizeBy: none
+		sourceColumn: id
+
+	column refreshed_at_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: b685ab51-2f86-5d7d-a702-179104072d55
+		summarizeBy: none
+		sourceColumn: refreshed_at_utc
+
+	column run_label
+		dataType: string
+		lineageTag: b4524e9e-5083-5141-97a7-428ac8880854
+		summarizeBy: none
+		sourceColumn: run_label
+
+	column min_date
+		dataType: string
+		lineageTag: e7f53a27-9404-55e5-8d8c-e7e3810283b5
+		summarizeBy: none
+		sourceColumn: min_date
+
+	column max_date
+		dataType: string
+		lineageTag: a39d1f89-6b20-56c4-9d40-662eda5325ac
+		summarizeBy: none
+		sourceColumn: max_date
+
+	column distinct_months
+		dataType: int64
+		formatString: 0
+		lineageTag: 48964f0e-ff3c-50fa-b4f5-b814d1d22d09
+		summarizeBy: none
+		sourceColumn: distinct_months
+
+	column iot_rows
+		dataType: int64
+		formatString: 0
+		lineageTag: 9dbf69e1-7bd1-5e1d-8b9c-a3e61e6f1111
+		summarizeBy: none
+		sourceColumn: iot_rows
+
+	column delivery_rows
+		dataType: int64
+		formatString: 0
+		lineageTag: 8a344e76-95c8-5669-b777-301cebcb67ea
+		summarizeBy: none
+		sourceColumn: delivery_rows
+
+	column warehouse_rows
+		dataType: int64
+		formatString: 0
+		lineageTag: 64a591a6-fea5-539d-acb7-a93b1df37fc6
+		summarizeBy: none
+		sourceColumn: warehouse_rows
+
+	column total_excursions
+		dataType: int64
+		formatString: 0
+		lineageTag: 76326a55-f115-555f-8fb7-964932a74a67
+		summarizeBy: none
+		sourceColumn: total_excursions
+
+	column critical_excursions
+		dataType: int64
+		formatString: 0
+		lineageTag: 417ba75c-41e7-5bb2-8063-b09983bf4c76
+		summarizeBy: none
+		sourceColumn: critical_excursions
+
+	column temp_breaches
+		dataType: int64
+		formatString: 0
+		lineageTag: 73e5d727-f35d-5187-aab1-f9b919cd3d6b
+		summarizeBy: none
+		sourceColumn: temp_breaches
+
+	column humidity_breaches
+		dataType: int64
+		formatString: 0
+		lineageTag: c8ed33bf-402d-57bf-8063-240c6a7fd30a
+		summarizeBy: none
+		sourceColumn: humidity_breaches
+
+	column shock_breaches
+		dataType: int64
+		formatString: 0
+		lineageTag: 3c1cbf3b-0851-566f-94be-8a9a062be230
+		summarizeBy: none
+		sourceColumn: shock_breaches
+
+	column compliance_rate_pct
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 75046227-3dfb-52b7-aab8-115be5aed100
+		summarizeBy: none
+		sourceColumn: compliance_rate_pct
+
+	column delivery_otif_pct
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 7467f5de-8efd-5593-a26f-80ba6ad25efe
+		summarizeBy: none
+		sourceColumn: delivery_otif_pct
+
+	column avg_temp_deviation_c
+		dataType: double
+		formatString: #,0.00
+		lineageTag: ec7f82ec-4459-5f6c-82ab-9b4206ca5396
+		summarizeBy: none
+		sourceColumn: avg_temp_deviation_c
+
+	column total_freight_cost_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 9f4209c7-aac7-5fd6-a2c0-9814c24897df
+		summarizeBy: none
+		sourceColumn: total_freight_cost_usd
+
+	column refresh_duration_sec
+		dataType: double
+		formatString: #,0.00
+		lineageTag: e3307f0d-9c6f-5715-8167-8b10ca18e0b1
+		summarizeBy: none
+		sourceColumn: refresh_duration_sec
+
+	column total_exposure_hours
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a1f5251d-8998-58e6-8987-0744b3f646d9
+		summarizeBy: none
+		sourceColumn: total_exposure_hours
+
+	partition 'ops eet_refresh_log' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Data = Source{[Schema="ops",Item="eet_refresh_log"]}[Data]
+				in
+				    Data
+

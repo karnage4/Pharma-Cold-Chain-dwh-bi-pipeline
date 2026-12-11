@@ -1,0 +1,335 @@
+table _Measures
+	lineageTag: 2c5f94a5-721c-5732-9729-1aec62028d52
+
+	measure 'Total IoT Readings' = SUM('mart_eet telemetry_monthly_cube'[total_readings])
+		formatString: #,0
+		displayFolder: 01 Telemetry & Compliance
+		lineageTag: 0c60af45-b6fd-52aa-af3f-7f32fb783846
+
+	measure 'Total Excursions' = SUM('mart_eet telemetry_monthly_cube'[excursion_events])
+		formatString: #,0
+		displayFolder: 01 Telemetry & Compliance
+		lineageTag: 9d50c8c6-af2c-5c0e-aa00-f86e8859b4d9
+
+	measure 'Critical Breaches' = SUM('mart_eet telemetry_monthly_cube'[critical_events])
+		formatString: #,0
+		displayFolder: 01 Telemetry & Compliance
+		lineageTag: 29c5b303-ef7f-5666-95bb-9850d8dabb62
+
+	measure 'Warning Breaches' = SUM('mart_eet telemetry_monthly_cube'[warning_events])
+		formatString: #,0
+		displayFolder: 01 Telemetry & Compliance
+		lineageTag: dc353547-b01a-5d2a-8428-5133912fdc9d
+
+	measure 'Cold-Chain Compliance (%)' = DIVIDE([Total IoT Readings] - [Total Excursions], [Total IoT Readings], 1)
+		formatString: 0.00%
+		displayFolder: 01 Telemetry & Compliance
+		lineageTag: a1e4cfd8-ed33-5ad8-947d-fcee5828b393
+
+	measure 'Excursion Rate (%)' = DIVIDE([Total Excursions], [Total IoT Readings], 0)
+		formatString: 0.00%
+		displayFolder: 01 Telemetry & Compliance
+		lineageTag: 17b56987-9094-5bab-92d8-4e31137c76c4
+
+	measure 'Thermal Exposure (hrs)' = SUM('mart_eet telemetry_monthly_cube'[exposure_duration_hours])
+		formatString: #,0.0
+		displayFolder: 01 Telemetry & Compliance
+		lineageTag: ab02e3ab-caca-5c32-8895-f23099919c5a
+
+	measure 'Temp Breaches' = SUM('mart_eet telemetry_monthly_cube'[temp_breaches])
+		formatString: #,0
+		displayFolder: 01 Telemetry & Compliance
+		lineageTag: ab2c3c43-f59f-599f-8436-671b3f864c2e
+
+	measure 'Humidity Breaches' = SUM('mart_eet telemetry_monthly_cube'[humidity_breaches])
+		formatString: #,0
+		displayFolder: 01 Telemetry & Compliance
+		lineageTag: fdc72b34-b4c0-50d0-8e87-9dbc38a50399
+
+	measure 'Shock Breaches' = SUM('mart_eet telemetry_monthly_cube'[shock_breaches])
+		formatString: #,0
+		displayFolder: 01 Telemetry & Compliance
+		lineageTag: d0204386-7af9-59cc-aeab-add762c24137
+
+	measure 'Peak Temp (C)' = MAX('mart_eet telemetry_monthly_cube'[peak_temp_c])
+		formatString: 0.0
+		displayFolder: 01 Telemetry & Compliance
+		lineageTag: 3fb562c2-2dd8-5ad3-aba9-0a4cee068040
+
+	measure 'Avg Sensor Latency (sec)' = DIVIDE(SUM('mart_eet telemetry_monthly_cube'[sum_latency_sec]), [Total IoT Readings], 0)
+		formatString: 0.0
+		displayFolder: 01 Telemetry & Compliance
+		lineageTag: 0535d6ca-71bc-59aa-92e0-ccfa5c7a2fdc
+
+	measure 'Heatmap Excursions' = SUM('mart_eet excursion_heatmap_cube'[excursion_events])
+		formatString: #,0
+		displayFolder: 02 Heatmap & Exposure
+		lineageTag: c3071abe-1148-5fe7-8d83-5d6f4bf91494
+
+	measure 'Asset Exposure Hours' = SUM('mart_eet excursion_heatmap_cube'[exposure_duration_hours])
+		formatString: #,0.0
+		displayFolder: 02 Heatmap & Exposure
+		lineageTag: ec514a30-799e-5cc5-b927-0db53406fcf2
+
+	measure 'Heatmap Cell BG Color' = ```
+				VAR v = [Heatmap Excursions]
+				RETURN
+				    SWITCH(
+				        TRUE(),
+				        ISBLANK(v) || v = 0, "#ECFDF5",
+				        v >= 45, "#FEE2E2",
+				        v >= 25, "#FEF3C7",
+				        "#DBEAFE"
+				    )
+			```
+		displayFolder: 02 Heatmap & Exposure
+		lineageTag: 02be06dc-9d1a-5652-85aa-1cefc5320041
+
+	measure 'Total Shipments' = SUM('mart_eet carrier_otif_cube'[total_shipments])
+		formatString: #,0
+		displayFolder: 03 Carrier OTIF & Freight
+		lineageTag: a562998f-a5c6-501a-9f7b-c00cbbcc8a65
+
+	measure 'Carrier OTIF (%)' = DIVIDE(SUM('mart_eet carrier_otif_cube'[otif_shipments]), [Total Shipments], 0)
+		formatString: 0.00%
+		displayFolder: 03 Carrier OTIF & Freight
+		lineageTag: a517dd3c-0443-578a-8d09-ef5824621d3c
+
+	measure 'Total Freight Spend ($)' = SUM('mart_eet carrier_otif_cube'[freight_cost_usd])
+		formatString: $#,0
+		displayFolder: 03 Carrier OTIF & Freight
+		lineageTag: 0cddf1ec-edbb-57f2-8f17-bd4f3156b535
+
+	measure 'Avg Transit Hours' = DIVIDE(SUM('mart_eet carrier_otif_cube'[sum_transit_hours]), [Total Shipments], 0)
+		formatString: 0.0
+		displayFolder: 03 Carrier OTIF & Freight
+		lineageTag: c5c48f3e-a565-5b1a-abf7-95ff1ef6768c
+
+	measure 'IoT Breached Shipments' = SUM('mart_eet carrier_otif_cube'[iot_breached_shipments])
+		formatString: #,0
+		displayFolder: 03 Carrier OTIF & Freight
+		lineageTag: 6ada65a6-e3bc-5e8b-922c-7229e6c42287
+
+	measure 'Temp Breach Share (%)' = DIVIDE([Temp Breaches], [Total Excursions], 0)
+		formatString: 0.0%
+		displayFolder: 03 Carrier OTIF & Freight
+		lineageTag: 63c3d23e-aaa7-5542-802e-3871854f0c65
+
+	measure 'Queue Excursions' = SUM('mart_eet batch_traceability_cube'[excursion_events])
+		formatString: #,0
+		displayFolder: 04 QA Compliance Queue
+		lineageTag: d3a1a143-3e6d-50ab-8848-dac074bf3e40
+
+	measure 'Queue Critical' = SUM('mart_eet batch_traceability_cube'[critical_events])
+		formatString: #,0
+		displayFolder: 04 QA Compliance Queue
+		lineageTag: d73fa524-99a1-53f2-8d08-726026fe6975
+
+	measure 'Queue Peak Temp (C)' = MAX('mart_eet batch_traceability_cube'[peak_temp_c])
+		formatString: 0.0
+		displayFolder: 04 QA Compliance Queue
+		lineageTag: a7d2023d-0134-506f-aa94-c723216bdffd
+
+	measure 'Queue Exposure (hrs)' = SUM('mart_eet batch_traceability_cube'[exposure_duration_hours])
+		formatString: #,0.0
+		displayFolder: 04 QA Compliance Queue
+		lineageTag: 0cddeaa5-88d4-5b4e-b21d-f31659f2b29d
+
+	measure 'Queue Compliance (%)' = DIVIDE(SUM('mart_eet batch_traceability_cube'[total_readings]) - [Queue Excursions], SUM('mart_eet batch_traceability_cube'[total_readings]), 1)
+		formatString: 0.00%
+		displayFolder: 04 QA Compliance Queue
+		lineageTag: a1faa334-d46f-56d5-80bd-15bebe227d04
+
+	measure 'QA Recommended Action' = ```
+				IF(
+				    NOT HASONEVALUE('mart_eet batch_traceability_cube'[asset_unit_id]),
+				    BLANK(),
+				    VAR crit = [Queue Critical]
+				    VAR exc  = [Queue Excursions]
+				    VAR hrs  = [Queue Exposure (hrs)]
+				    RETURN
+				        SWITCH(
+				            TRUE(),
+				            crit >= 10 || hrs >= 60, "URGENT: QA Quarantine & HVAC Audit",
+				            crit >= 3  || exc >= 15, "HIGH: Cold-Room / Fleet Inspection",
+				            exc >= 1,                "WATCH: Monitor Sensor & Logs",
+				            "Compliant"
+				        )
+				)
+			```
+		displayFolder: 04 QA Compliance Queue
+		lineageTag: 28da0af4-4453-5090-8726-a7d792a5e946
+
+	measure 'QA Action BG Color' = ```
+				VAR tag = [QA Recommended Action]
+				RETURN
+				    SWITCH(
+				        TRUE(),
+				        ISBLANK(tag), "#FFFFFF",
+				        LEFT(tag, 6) = "URGENT", "#FEE2E2",
+				        LEFT(tag, 4) = "HIGH",   "#FEF3C7",
+				        LEFT(tag, 5) = "WATCH",  "#DBEAFE",
+				        "#DCFCE7"
+				    )
+			```
+		displayFolder: 04 QA Compliance Queue
+		lineageTag: 8a7cc7e8-3875-5871-a13e-9a28796613e4
+
+	measure 'QA Critical BG Color' = ```
+				IF(
+				    NOT HASONEVALUE('mart_eet batch_traceability_cube'[asset_unit_id]),
+				    "#FFFFFF",
+				    VAR c = [Queue Critical]
+				    RETURN IF(c >= 10, "#FEE2E2", IF(c >= 3, "#FEF3C7", "#DCFCE7"))
+				)
+			```
+		displayFolder: 04 QA Compliance Queue
+		lineageTag: b188d068-28c0-518e-9cb5-546bf61ed6b0
+
+	measure 'QA Compliance BG Color' = ```
+				IF(
+				    NOT HASONEVALUE('mart_eet batch_traceability_cube'[asset_unit_id]),
+				    "#FFFFFF",
+				    VAR p = [Queue Compliance (%)]
+				    RETURN IF(p < 0.985, "#FEE2E2", IF(p < 0.995, "#FEF3C7", "#DCFCE7"))
+				)
+			```
+		displayFolder: 04 QA Compliance Queue
+		lineageTag: 954c3d06-775d-5b5d-81e4-fdb96c2021d3
+
+	measure 'Refresh Badge' = ```
+				VAR CurID  = MAX('ops eet_refresh_log'[id])
+				VAR Mos    = CALCULATE(MAX('ops eet_refresh_log'[distinct_months]), 'ops eet_refresh_log'[id] = CurID)
+				VAR RefNum = IF(ISBLANK(CurID), 0, CurID - 1)
+				RETURN UNICHAR(8634) & " Refresh #" & RefNum & " | " & Mos & " Months"
+			```
+		displayFolder: 05 Live Refresh Deltas
+		lineageTag: a4c9f793-4830-5704-aa24-163519e38261
+
+	measure 'Compliance Delta vs Prev' = ```
+				VAR CurID  = MAX('ops eet_refresh_log'[id])
+				VAR PrevID = CALCULATE(MAX('ops eet_refresh_log'[id]), 'ops eet_refresh_log'[id] < CurID)
+				VAR CurV   = CALCULATE(MAX('ops eet_refresh_log'[compliance_rate_pct]), 'ops eet_refresh_log'[id] = CurID)
+				VAR PrevV  = CALCULATE(MAX('ops eet_refresh_log'[compliance_rate_pct]), 'ops eet_refresh_log'[id] = PrevID)
+				VAR Diff   = CurV - PrevV
+				VAR PrevN  = IF(ISBLANK(PrevID), 0, PrevID - 1)
+				RETURN IF(ISBLANK(PrevID), "Baseline (36m)", IF(Diff >= 0, UNICHAR(9650) & " +", UNICHAR(9660) & " ") & FORMAT(Diff, "0.00") & " pts vs #" & PrevN)
+			```
+		displayFolder: 05 Live Refresh Deltas
+		lineageTag: 04ec251f-b156-52c8-99f3-83257c6a157b
+
+	measure 'Compliance Delta Color' = ```
+				VAR CurID  = MAX('ops eet_refresh_log'[id])
+				VAR PrevID = CALCULATE(MAX('ops eet_refresh_log'[id]), 'ops eet_refresh_log'[id] < CurID)
+				VAR Diff   = CALCULATE(MAX('ops eet_refresh_log'[compliance_rate_pct]), 'ops eet_refresh_log'[id] = CurID)
+				           - CALCULATE(MAX('ops eet_refresh_log'[compliance_rate_pct]), 'ops eet_refresh_log'[id] = PrevID)
+				RETURN IF(ISBLANK(PrevID) || Diff >= 0, "#0F9D58", "#D92D20")
+			```
+		displayFolder: 05 Live Refresh Deltas
+		lineageTag: 86fea108-9542-5dd6-b1e1-f0bce5eb6226
+
+	measure 'Excursions Delta vs Prev' = ```
+				VAR CurID  = MAX('ops eet_refresh_log'[id])
+				VAR PrevID = CALCULATE(MAX('ops eet_refresh_log'[id]), 'ops eet_refresh_log'[id] < CurID)
+				VAR CurV   = CALCULATE(MAX('ops eet_refresh_log'[total_excursions]), 'ops eet_refresh_log'[id] = CurID)
+				VAR PrevV  = CALCULATE(MAX('ops eet_refresh_log'[total_excursions]), 'ops eet_refresh_log'[id] = PrevID)
+				VAR Diff   = CurV - PrevV
+				VAR PrevN  = IF(ISBLANK(PrevID), 0, PrevID - 1)
+				RETURN IF(ISBLANK(PrevID), "Baseline (36m)", IF(Diff > 0, UNICHAR(9650) & " +", UNICHAR(9660) & " ") & FORMAT(Diff, "#,0") & " vs #" & PrevN)
+			```
+		displayFolder: 05 Live Refresh Deltas
+		lineageTag: 65be4a95-eaa8-50f3-8f29-ba098af9fbd9
+
+	measure 'Excursions Delta Color' = ```
+				VAR CurID  = MAX('ops eet_refresh_log'[id])
+				VAR PrevID = CALCULATE(MAX('ops eet_refresh_log'[id]), 'ops eet_refresh_log'[id] < CurID)
+				VAR Diff   = CALCULATE(MAX('ops eet_refresh_log'[total_excursions]), 'ops eet_refresh_log'[id] = CurID)
+				           - CALCULATE(MAX('ops eet_refresh_log'[total_excursions]), 'ops eet_refresh_log'[id] = PrevID)
+				RETURN IF(ISBLANK(PrevID) || Diff <= 0, "#0F9D58", "#D92D20")
+			```
+		displayFolder: 05 Live Refresh Deltas
+		lineageTag: 851378f3-cf0a-5ab3-8758-d3f337cdfd08
+
+	measure 'Critical Delta vs Prev' = ```
+				VAR CurID  = MAX('ops eet_refresh_log'[id])
+				VAR PrevID = CALCULATE(MAX('ops eet_refresh_log'[id]), 'ops eet_refresh_log'[id] < CurID)
+				VAR CurV   = CALCULATE(MAX('ops eet_refresh_log'[critical_excursions]), 'ops eet_refresh_log'[id] = CurID)
+				VAR PrevV  = CALCULATE(MAX('ops eet_refresh_log'[critical_excursions]), 'ops eet_refresh_log'[id] = PrevID)
+				VAR Diff   = CurV - PrevV
+				VAR PrevN  = IF(ISBLANK(PrevID), 0, PrevID - 1)
+				RETURN IF(ISBLANK(PrevID), "Baseline (36m)", IF(Diff > 0, UNICHAR(9650) & " +", UNICHAR(9660) & " ") & FORMAT(Diff, "#,0") & " vs #" & PrevN)
+			```
+		displayFolder: 05 Live Refresh Deltas
+		lineageTag: 227efd95-79dc-55d6-a713-7a6cd99bca92
+
+	measure 'Critical Delta Color' = ```
+				VAR CurID  = MAX('ops eet_refresh_log'[id])
+				VAR PrevID = CALCULATE(MAX('ops eet_refresh_log'[id]), 'ops eet_refresh_log'[id] < CurID)
+				VAR Diff   = CALCULATE(MAX('ops eet_refresh_log'[critical_excursions]), 'ops eet_refresh_log'[id] = CurID)
+				           - CALCULATE(MAX('ops eet_refresh_log'[critical_excursions]), 'ops eet_refresh_log'[id] = PrevID)
+				RETURN IF(ISBLANK(PrevID) || Diff <= 0, "#0F9D58", "#D92D20")
+			```
+		displayFolder: 05 Live Refresh Deltas
+		lineageTag: 3db03971-fbc1-55c4-ba4f-54b778e3d673
+
+	measure 'Exposure Delta vs Prev' = ```
+				VAR CurID  = MAX('ops eet_refresh_log'[id])
+				VAR PrevID = CALCULATE(MAX('ops eet_refresh_log'[id]), 'ops eet_refresh_log'[id] < CurID)
+				VAR CurV   = CALCULATE(MAX('ops eet_refresh_log'[total_exposure_hours]), 'ops eet_refresh_log'[id] = CurID)
+				VAR PrevV  = CALCULATE(MAX('ops eet_refresh_log'[total_exposure_hours]), 'ops eet_refresh_log'[id] = PrevID)
+				VAR Diff   = CurV - PrevV
+				VAR PrevN  = IF(ISBLANK(PrevID), 0, PrevID - 1)
+				RETURN IF(ISBLANK(PrevID), "Baseline (36m)", IF(Diff > 0, UNICHAR(9650) & " +", UNICHAR(9660) & " ") & FORMAT(Diff, "#,0.0") & "h vs #" & PrevN)
+			```
+		displayFolder: 05 Live Refresh Deltas
+		lineageTag: 89163850-eab8-5a52-bc6f-693e51784c05
+
+	measure 'Exposure Delta Color' = ```
+				VAR CurID  = MAX('ops eet_refresh_log'[id])
+				VAR PrevID = CALCULATE(MAX('ops eet_refresh_log'[id]), 'ops eet_refresh_log'[id] < CurID)
+				VAR Diff   = CALCULATE(MAX('ops eet_refresh_log'[total_exposure_hours]), 'ops eet_refresh_log'[id] = CurID)
+				           - CALCULATE(MAX('ops eet_refresh_log'[total_exposure_hours]), 'ops eet_refresh_log'[id] = PrevID)
+				RETURN IF(ISBLANK(PrevID) || Diff <= 0, "#0F9D58", "#D92D20")
+			```
+		displayFolder: 05 Live Refresh Deltas
+		lineageTag: 7c2ed093-0308-534b-8a8a-40b2735c066d
+
+	measure 'OTIF Delta vs Prev' = ```
+				VAR CurID  = MAX('ops eet_refresh_log'[id])
+				VAR PrevID = CALCULATE(MAX('ops eet_refresh_log'[id]), 'ops eet_refresh_log'[id] < CurID)
+				VAR CurV   = CALCULATE(MAX('ops eet_refresh_log'[delivery_otif_pct]), 'ops eet_refresh_log'[id] = CurID)
+				VAR PrevV  = CALCULATE(MAX('ops eet_refresh_log'[delivery_otif_pct]), 'ops eet_refresh_log'[id] = PrevID)
+				VAR Diff   = CurV - PrevV
+				VAR PrevN  = IF(ISBLANK(PrevID), 0, PrevID - 1)
+				RETURN IF(ISBLANK(PrevID), "SLA Target >= 90%", IF(Diff >= 0, UNICHAR(9650) & " +", UNICHAR(9660) & " ") & FORMAT(Diff, "0.00") & " pts vs #" & PrevN)
+			```
+		displayFolder: 05 Live Refresh Deltas
+		lineageTag: 7d9d0bec-b1f0-5b7d-998b-fd9811f50861
+
+	measure 'OTIF Delta Color' = ```
+				VAR CurID  = MAX('ops eet_refresh_log'[id])
+				VAR PrevID = CALCULATE(MAX('ops eet_refresh_log'[id]), 'ops eet_refresh_log'[id] < CurID)
+				VAR Diff   = CALCULATE(MAX('ops eet_refresh_log'[delivery_otif_pct]), 'ops eet_refresh_log'[id] = CurID)
+				           - CALCULATE(MAX('ops eet_refresh_log'[delivery_otif_pct]), 'ops eet_refresh_log'[id] = PrevID)
+				RETURN IF(ISBLANK(PrevID) || Diff >= 0, "#0F9D58", "#D92D20")
+			```
+		displayFolder: 05 Live Refresh Deltas
+		lineageTag: 8c5edf84-5d7d-5816-a571-2ab66748a7bc
+
+	column _Dummy
+		dataType: string
+		isHidden
+		lineageTag: 231fde45-62d1-5f71-b7ee-3995d7398f41
+		summarizeBy: none
+		sourceColumn: _Dummy
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table({"_Dummy"}, {{1}})
+				in
+				    Source
+

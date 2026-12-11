@@ -1,0 +1,80 @@
+relationship d8bfd790-5b14-5779-aa3e-7ae3799a06a0
+	fromColumn: 'mart_eet dim_year_month'.year
+	toColumn: 'mart_eet dim_year'.year
+
+relationship 0aaa8cd9-9436-5b72-a394-5375b5c877ef
+	fromColumn: 'mart_eet dim_warehouse'.region
+	toColumn: 'mart_eet dim_region'.region
+
+relationship 73f01698-98d0-538c-a5cc-524d5de73fe8
+	fromColumn: 'mart_eet telemetry_monthly_cube'.year_month
+	toColumn: 'mart_eet dim_year_month'.year_month
+
+relationship c4dbfed0-59f5-52e4-acf1-405162da83a1
+	fromColumn: 'mart_eet telemetry_monthly_cube'.warehouse_id
+	toColumn: 'mart_eet dim_warehouse'.warehouse_id
+
+relationship 1206934b-18b9-5bd3-9552-4780c2148d5f
+	fromColumn: 'mart_eet telemetry_monthly_cube'.cold_chain_flag
+	toColumn: 'mart_eet dim_coldchain'.cold_chain_flag
+
+relationship a9ac983b-35f3-52dc-bd5f-89ed22d0e3d9
+	fromColumn: 'mart_eet telemetry_monthly_cube'.asset_type
+	toColumn: 'mart_eet dim_asset_type'.asset_type
+
+relationship a53e68f7-304a-52df-a167-48c503cbbc75
+	fromColumn: 'mart_eet telemetry_monthly_cube'.alert_severity
+	toColumn: 'mart_eet dim_severity'.alert_severity
+
+relationship 68ea9c64-6505-5f4a-843a-4862afb1b839
+	fromColumn: 'mart_eet excursion_heatmap_cube'.year_month
+	toColumn: 'mart_eet dim_year_month'.year_month
+
+relationship 56d360be-f7ff-54ab-b402-4a146254fc8c
+	fromColumn: 'mart_eet excursion_heatmap_cube'.warehouse_id
+	toColumn: 'mart_eet dim_warehouse'.warehouse_id
+
+relationship 4ccb706e-70c9-5f5f-a499-c14e64acf3db
+	fromColumn: 'mart_eet excursion_heatmap_cube'.cold_chain_flag
+	toColumn: 'mart_eet dim_coldchain'.cold_chain_flag
+
+relationship 35c08a09-38c1-50e1-9aa3-8d566fb7933a
+	fromColumn: 'mart_eet excursion_heatmap_cube'.asset_type
+	toColumn: 'mart_eet dim_asset_type'.asset_type
+
+relationship 7a78c722-6ff3-518a-95e4-388389455e3f
+	fromColumn: 'mart_eet excursion_heatmap_cube'.alert_severity
+	toColumn: 'mart_eet dim_severity'.alert_severity
+
+relationship 79486024-8530-5cdf-b828-f7e608ea5590
+	fromColumn: 'mart_eet carrier_otif_cube'.year_month
+	toColumn: 'mart_eet dim_year_month'.year_month
+
+relationship 05e12088-01d9-5baa-bb31-f1e01ee4e3a6
+	fromColumn: 'mart_eet carrier_otif_cube'.warehouse_id
+	toColumn: 'mart_eet dim_warehouse'.warehouse_id
+
+relationship 7b21e4f2-6637-55d4-b8dc-6309f62d3bde
+	fromColumn: 'mart_eet carrier_otif_cube'.cold_chain_flag
+	toColumn: 'mart_eet dim_coldchain'.cold_chain_flag
+
+relationship 573fca5b-fbae-5c7d-8b07-3985fda52a11
+	fromColumn: 'mart_eet batch_traceability_cube'.year_month
+	toColumn: 'mart_eet dim_year_month'.year_month
+
+relationship c542cde7-78c2-5455-834a-dc46801f1cfd
+	fromColumn: 'mart_eet batch_traceability_cube'.warehouse_id
+	toColumn: 'mart_eet dim_warehouse'.warehouse_id
+
+relationship 33be9b4b-d979-5769-9238-f83a5a96cf7e
+	fromColumn: 'mart_eet batch_traceability_cube'.cold_chain_flag
+	toColumn: 'mart_eet dim_coldchain'.cold_chain_flag
+
+relationship c976c936-e8ac-537b-abbe-98e429815368
+	fromColumn: 'mart_eet batch_traceability_cube'.asset_type
+	toColumn: 'mart_eet dim_asset_type'.asset_type
+
+relationship 59fa380d-501f-51f4-9f1d-b9bfcfa50d1d
+	fromColumn: 'mart_eet batch_traceability_cube'.alert_severity
+	toColumn: 'mart_eet dim_severity'.alert_severity
+

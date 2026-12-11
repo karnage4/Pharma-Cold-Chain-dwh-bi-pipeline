@@ -9,6 +9,7 @@ CREATE SCHEMA IF NOT EXISTS staging;
 CREATE SCHEMA IF NOT EXISTS ops;
 CREATE SCHEMA IF NOT EXISTS mart_sdi;
 CREATE SCHEMA IF NOT EXISTS mart_ier;
+CREATE SCHEMA IF NOT EXISTS mart_eet;
 
 CREATE TABLE IF NOT EXISTS ops.batch_run (
     batch_id SERIAL PRIMARY KEY,
@@ -138,6 +139,30 @@ CREATE TABLE IF NOT EXISTS ops.ier_refresh_log (
     avg_mfg_yield_pct NUMERIC,
     refresh_duration_sec NUMERIC
 );
+
+CREATE TABLE IF NOT EXISTS ops.eet_refresh_log (
+    id SERIAL PRIMARY KEY,
+    refreshed_at_utc TIMESTAMP DEFAULT (now() AT TIME ZONE 'utc'),
+    run_label TEXT,
+    min_date TEXT,
+    max_date TEXT,
+    distinct_months INT,
+    iot_rows BIGINT,
+    delivery_rows BIGINT,
+    warehouse_rows BIGINT,
+    total_excursions BIGINT,
+    critical_excursions BIGINT,
+    temp_breaches BIGINT,
+    humidity_breaches BIGINT,
+    shock_breaches BIGINT,
+    compliance_rate_pct NUMERIC,
+    delivery_otif_pct NUMERIC,
+    avg_temp_deviation_c NUMERIC,
+    total_freight_cost_usd NUMERIC,
+    total_exposure_hours NUMERIC,
+    refresh_duration_sec NUMERIC
+);
+ALTER TABLE ops.eet_refresh_log ADD COLUMN IF NOT EXISTS total_exposure_hours NUMERIC;
 """
 
 def init_db():

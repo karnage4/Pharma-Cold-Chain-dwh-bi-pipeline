@@ -13,6 +13,7 @@ INCOMING_DIR = os.getenv("INGESTION_INCOMING_DIR", f"{BASE}/incoming")
 SOURCE_DIR = os.getenv("SOURCE_DIR", f"{BASE}/Pharma.Supply.Chain.Dataset")
 DUCKDB_PATH = f"{BASE}/warehouse/sdi.duckdb"
 IER_DUCKDB_PATH = f"{BASE}/warehouse/ier.duckdb"
+EET_DUCKDB_PATH = f"{BASE}/warehouse/eet.duckdb"
 API_URL = os.getenv("API_URL", "http://localhost:8000")
 
 APPROVED_DOMAINS = {

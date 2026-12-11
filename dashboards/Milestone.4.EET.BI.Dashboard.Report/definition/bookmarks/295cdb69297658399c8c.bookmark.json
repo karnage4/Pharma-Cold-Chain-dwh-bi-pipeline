@@ -1,0 +1,21 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.2.0/schema.json",
+  "displayName": "Reset All Filters",
+  "name": "295cdb69297658399c8c",
+  "options": {
+    "suppressActiveSection": true,
+    "suppressDisplay": true
+  },
+  "explorationState": {
+    "version": "1.0",
+    "activeSection": "1c20c506daba5479b70d",
+    "sections": {
+      "1c20c506daba5479b70d": {
+        "visualContainers": {}
+      },
+      "3271a58ea8395e6aa0f2": {
+        "visualContainers": {}
+      }
+    }
+  }
+}

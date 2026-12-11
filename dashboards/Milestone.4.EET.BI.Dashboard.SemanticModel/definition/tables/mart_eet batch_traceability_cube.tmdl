@@ -1,0 +1,167 @@
+table 'mart_eet batch_traceability_cube'
+	lineageTag: a8fbcb75-0771-5d5a-b9e8-516834446a0d
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: ba09bbea-7670-58cd-a0ba-c4d3ec4bfb74
+		summarizeBy: none
+		sourceColumn: year
+
+	column year_month
+		dataType: string
+		lineageTag: 49eed987-a978-56b8-9cff-f349f054b15e
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column warehouse_id
+		dataType: string
+		lineageTag: 5a3d1fdf-5a53-53e1-b5d1-4d9cf8a36ccf
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column warehouse_name
+		dataType: string
+		lineageTag: 67fe37e6-98f5-5ca7-828a-53cca3f3c6b1
+		summarizeBy: none
+		sourceColumn: warehouse_name
+
+	column region
+		dataType: string
+		lineageTag: 16fa23f9-fa47-51db-a51e-6422ea3b7ce3
+		summarizeBy: none
+		sourceColumn: region
+
+	column asset_type
+		dataType: string
+		lineageTag: 101a3dac-16ad-53c7-b45e-259569bf72ae
+		summarizeBy: none
+		sourceColumn: asset_type
+
+	column asset_unit_id
+		dataType: string
+		lineageTag: a843d58c-ddd7-511a-9f1b-4f0847c77a9b
+		summarizeBy: none
+		sourceColumn: asset_unit_id
+
+	column carrier_name
+		dataType: string
+		lineageTag: 5e207c04-18db-5fc0-94e9-125c9f9ca8f9
+		summarizeBy: none
+		sourceColumn: carrier_name
+
+	column medicine_id
+		dataType: string
+		lineageTag: 890a6de5-6b70-520c-9f62-ee449136c1f1
+		summarizeBy: none
+		sourceColumn: medicine_id
+
+	column med_name
+		dataType: string
+		lineageTag: 99967be4-6fd2-57ab-ae3a-7a2d98c90030
+		summarizeBy: none
+		sourceColumn: med_name
+
+	column disease_category
+		dataType: string
+		lineageTag: d4d61b27-1e4f-534f-881d-bd772dcc8822
+		summarizeBy: none
+		sourceColumn: disease_category
+
+	column cold_chain_flag
+		dataType: string
+		lineageTag: 544ee047-5f7b-5a48-8bab-3abeb7bdb6b5
+		summarizeBy: none
+		sourceColumn: cold_chain_flag
+
+	column storage_condition
+		dataType: string
+		lineageTag: c2f90c07-e6ac-50e5-9037-a2922b902282
+		summarizeBy: none
+		sourceColumn: storage_condition
+
+	column alert_severity
+		dataType: string
+		lineageTag: 51329a19-09e3-5e94-b1e7-ec122ada49f2
+		summarizeBy: none
+		sourceColumn: alert_severity
+
+	column total_readings
+		dataType: int64
+		formatString: 0
+		lineageTag: a6490fa2-7906-503e-af8d-78ceb57a11ad
+		summarizeBy: none
+		sourceColumn: total_readings
+
+	column excursion_events
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 374f09d1-b87b-586d-978a-efb83c1e76da
+		summarizeBy: none
+		sourceColumn: excursion_events
+
+	column critical_events
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 24ee2714-4766-506c-b778-5420bff5fd9d
+		summarizeBy: none
+		sourceColumn: critical_events
+
+	column temp_breaches
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 9acab157-9f1a-5ec0-9828-c85748eb5964
+		summarizeBy: none
+		sourceColumn: temp_breaches
+
+	column humidity_breaches
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 26f5e2e5-400b-5cec-a3e6-a5a71198fbd9
+		summarizeBy: none
+		sourceColumn: humidity_breaches
+
+	column shock_breaches
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 40d2d0e6-385c-5287-bc5f-aa9079830046
+		summarizeBy: none
+		sourceColumn: shock_breaches
+
+	column peak_temp_c
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 7c9e4948-086e-5311-a647-3165e778cb39
+		summarizeBy: none
+		sourceColumn: peak_temp_c
+
+	column max_temp_deviation_c
+		dataType: double
+		formatString: #,0.00
+		lineageTag: becef78e-6d7b-5b2c-9371-2d5a7971bd4b
+		summarizeBy: none
+		sourceColumn: max_temp_deviation_c
+
+	column max_shock_g
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 01375c38-2110-5bc7-b2d1-4a31fa70f45b
+		summarizeBy: none
+		sourceColumn: max_shock_g
+
+	column exposure_duration_hours
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 6acb7011-c71d-574f-ad9a-bb9de00de70c
+		summarizeBy: none
+		sourceColumn: exposure_duration_hours
+
+	partition 'mart_eet batch_traceability_cube' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Data = Source{[Schema="mart_eet",Item="batch_traceability_cube"]}[Data]
+				in
+				    Data
+

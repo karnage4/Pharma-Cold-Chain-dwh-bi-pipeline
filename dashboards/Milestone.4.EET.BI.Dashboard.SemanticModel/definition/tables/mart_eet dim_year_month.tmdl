@@ -1,0 +1,49 @@
+table 'mart_eet dim_year_month'
+	lineageTag: f1bd129f-4386-512b-8001-1b94f591e509
+
+	column year_month
+		dataType: string
+		lineageTag: c1f41776-a535-547e-a3c9-dd71426763c4
+		summarizeBy: none
+		sourceColumn: year_month
+		sortByColumn: month_sort
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 90856071-b9ea-5edd-b650-92ee8f60df36
+		summarizeBy: none
+		sourceColumn: year
+
+	column month_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 75ab92d3-de57-54e1-a2a6-21ad94f2e69f
+		summarizeBy: none
+		sourceColumn: month_number
+
+	column month_sort
+		dataType: int64
+		formatString: 0
+		lineageTag: 98cbf28a-3d33-5506-9d25-65281b8a4682
+		summarizeBy: none
+		sourceColumn: month_sort
+
+	column month_date
+		dataType: dateTime
+		formatString: MMMM yyyy
+		lineageTag: 4a3958c0-9ba3-57f9-a0f9-9a96ad18190c
+		summarizeBy: none
+		sourceColumn: month_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition 'mart_eet dim_year_month' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Data = Source{[Schema="mart_eet",Item="dim_year_month"]}[Data]
+				in
+				    Data
+

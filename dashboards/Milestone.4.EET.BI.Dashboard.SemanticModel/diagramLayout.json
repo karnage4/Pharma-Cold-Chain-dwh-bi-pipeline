@@ -1,0 +1,191 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1494.4859496477998,
+            "y": 463.60902966841456
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "2c5f94a5-721c-5732-9729-1aec62028d52",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 433.18076084074977,
+            "y": 493.82956981188306
+          },
+          "nodeIndex": "mart_eet batch_traceability_cube",
+          "nodeLineageTag": "a8fbcb75-0771-5d5a-b9e8-516834446a0d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 432.36831062777617,
+            "y": 877.21805933682936
+          },
+          "nodeIndex": "mart_eet carrier_otif_cube",
+          "nodeLineageTag": "a0300c5d-80df-5785-9a59-2e9de9f1c00e",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 578.225824691948,
+            "y": -50
+          },
+          "nodeIndex": "mart_eet dim_asset_type",
+          "nodeLineageTag": "c03ddb43-4c27-58e2-84e2-119dfd64827e",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 719.30237790075284,
+            "y": 698.07706586989559
+          },
+          "nodeIndex": "mart_eet dim_coldchain",
+          "nodeLineageTag": "dd082773-132e-561b-92a4-bf72e909e4f4",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1260.4859496477998,
+            "y": 795.08100112604347
+          },
+          "nodeIndex": "mart_eet dim_region",
+          "nodeLineageTag": "30d770a2-7236-5045-a02f-e4934252e9f5",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 973.29479498105172,
+            "y": 876.58317681969493
+          },
+          "nodeIndex": "mart_eet dim_severity",
+          "nodeLineageTag": "07136f31-609c-5aed-a1ee-32a1aca75ded",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1260.1325916240057,
+            "y": 567.51187357772312
+          },
+          "nodeIndex": "mart_eet dim_warehouse",
+          "nodeLineageTag": "a8451908-3edd-561f-b0e3-c814f7af3198",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 846.31029118630715
+          },
+          "nodeIndex": "mart_eet dim_year",
+          "nodeLineageTag": "40159778-29bf-570b-89f9-f08bd86a5aac",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 146.36344898057939,
+            "y": 594.73370753288873
+          },
+          "nodeIndex": "mart_eet dim_year_month",
+          "nodeLineageTag": "f1bd129f-4386-512b-8001-1b94f591e509",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 720.10911765742844,
+            "y": 196.14422714019634
+          },
+          "nodeIndex": "mart_eet excursion_heatmap_cube",
+          "nodeLineageTag": "dfe308b0-aaac-5c8b-9ed5-b5478a8633c4",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 433.70890706452894,
+            "y": 130.08810376202678
+          },
+          "nodeIndex": "mart_eet telemetry_monthly_cube",
+          "nodeLineageTag": "2484d229-859f-5862-8212-dd6a1df1a52f",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1778.4859496477998,
+            "y": 463.60902966841456
+          },
+          "nodeIndex": "ops eet_refresh_log",
+          "nodeLineageTag": "938e516f-edb2-5013-a55b-fec795bfb574",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

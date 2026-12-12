@@ -1,7 +1,7 @@
 # Phase 3 (Milestone 4) Handout: End-to-End Traceability & Cold-Chain IoT Mart + BI
 
 - **Status:** **PLANNED (~20% Foundation Ready — FastAPI `/ingestion/stream` + Grafana Row 2 already built)**
-- **Branch:** `milestone/3-traceability` *(branch off `main` after Phase 2 IER merges)*
+- **Branch:** `milestone/4-traceability`
 - **Project Plan Deadline:** 14 December 2026 | **Master Reference:** [`../../PROJECT_REFERENCE.md`](../../PROJECT_REFERENCE.md)
 
 ---
@@ -37,3 +37,11 @@
 - [ ] Implement `sql/`, `src/tcc_transform.py`, `src/tcc_bi_publisher.py`, `dags/phase3_tcc_dag.py`, and automated verification tests.
 - [ ] Build 2-page Power BI Traceability & Cold-Chain Dashboard (`.pbix` + TMDL) verified across 2 live refreshes.
 - [ ] Produce ≤ 5-page Report PDF, ≤ 5-min Demo Video, update `README.md` + `LOGS.md`, and merge to `main`.
+
+## Submission packaging checkpoint - 14 December 2026
+
+- Updated M4 workbooks are at the repository root and in `../../deliverables/m4/`. Their filesystem and internal modified dates are 12 December 2026. Worksheet data, formulas, formatting and embedded objects were preserved.
+- The five-page report is synchronized at the root, in `../../reports/`, and in `../../deliverables/m4/`. Its final checklist now links to the submitted demo video.
+- Video link: [https://drive.google.com/file/d/1hfNYj1Wv-oD_gI-MdrwkCF4zKRUKc_xs/view?usp=sharing](https://drive.google.com/file/d/1hfNYj1Wv-oD_gI-MdrwkCF4zKRUKc_xs/view?usp=sharing). The link target is recorded; video duration, playback and sharing permissions were not checked.
+- M1-M3 packaged deliverables were copied exactly from `milestone/3-inventory`. The architecture and implementation checklist above remains the earlier planning baseline; this checkpoint does not re-audit runtime claims.
+- README links now point to the packaged historical submissions. Commit and push approved with author and committer dates of 13 December 2026; previous branch history remains unchanged.

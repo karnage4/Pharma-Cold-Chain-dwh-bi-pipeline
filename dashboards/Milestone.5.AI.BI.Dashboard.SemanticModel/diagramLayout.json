@@ -1,0 +1,191 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1203.1579621951241,
+            "y": 372.25337620730988
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "2ffbf604-6d1f-5e90-9c45-2a8dff1e29d9",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 681.87740153816435,
+            "y": 673.91725203559668
+          },
+          "nodeIndex": "mart_efc carrier_supply_360_cube",
+          "nodeLineageTag": "ae8162a5-03a3-5258-8fc8-e7d572431383",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 674.58301612389664,
+            "y": 393.5187985551467
+          },
+          "nodeIndex": "mart_efc coldchain_funnel_cube",
+          "nodeLineageTag": "a136a590-c4a8-594a-84b7-6fd828d48760",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1487.1579621951241,
+            "y": 446.25337620730988
+          },
+          "nodeIndex": "mart_efc de_pipeline_health_cube",
+          "nodeLineageTag": "1f2cc1b6-dd5b-5d43-a4ac-dca4d6c465a7",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 369.68015164035194,
+            "y": 392.06382623783895
+          },
+          "nodeIndex": "mart_efc dim_coldchain",
+          "nodeLineageTag": "dd45ea48-3c46-507c-9a2e-e2a4392cf843",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 166.37473192670791,
+            "y": -50
+          },
+          "nodeIndex": "mart_efc dim_disease",
+          "nodeLineageTag": "dc3d1f12-eb1e-5c0a-b02e-b59a0c24453d",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 391.76420030262796,
+            "y": 890.50675241461988
+          },
+          "nodeIndex": "mart_efc dim_region",
+          "nodeLineageTag": "03fca668-d0b8-560c-846e-f63127dbe680",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 244.95373057047709,
+            "y": 573.84545032170308
+          },
+          "nodeIndex": "mart_efc dim_warehouse",
+          "nodeLineageTag": "3fb04b1b-8205-5c78-8aff-8895fe8af4a7",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 969.15796219512436,
+            "y": 599.76312372380767
+          },
+          "nodeIndex": "mart_efc dim_year",
+          "nodeLineageTag": "f19a4f57-d54a-54e9-b298-66d0e514d0af",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 966.62771983906407,
+            "y": 300.1931827671512
+          },
+          "nodeIndex": "mart_efc dim_year_month",
+          "nodeLineageTag": "ed37ff20-f4fb-53ed-9eb0-765cadf325ef",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 501.08941233572011,
+            "y": 37.065330971369463
+          },
+          "nodeIndex": "mart_efc monthly_360_cube",
+          "nodeLineageTag": "55723514-4773-5fa5-8695-1965c1a383c0",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 217.60078183713802
+          },
+          "nodeIndex": "mart_efc sku_360_risk_cube",
+          "nodeLineageTag": "8eeba66d-07ee-5517-a65b-44134bdf1283",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1771.1579621951241,
+            "y": 372.25337620730988
+          },
+          "nodeIndex": "ops efc_refresh_log",
+          "nodeLineageTag": "e083e6bc-fc7d-53bf-90a8-4c9314eafb94",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

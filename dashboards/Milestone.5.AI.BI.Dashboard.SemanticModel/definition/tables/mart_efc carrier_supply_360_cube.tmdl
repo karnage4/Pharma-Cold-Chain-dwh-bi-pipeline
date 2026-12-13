@@ -1,0 +1,132 @@
+table 'mart_efc carrier_supply_360_cube'
+	lineageTag: ae8162a5-03a3-5258-8fc8-e7d572431383
+
+	column year_month
+		dataType: string
+		lineageTag: f66fbf5e-7669-518c-9f9c-3b1a742d24b0
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column warehouse_id
+		dataType: string
+		lineageTag: 688c6e8b-6d64-5b93-acf7-9c80412883c7
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column cold_chain_flag
+		dataType: string
+		lineageTag: 308da9c2-4315-5c68-ae4d-5689652ece14
+		summarizeBy: none
+		sourceColumn: cold_chain_flag
+
+	column carrier_id
+		dataType: string
+		lineageTag: f0f18ea7-8dea-50fc-beda-b11438c138c3
+		summarizeBy: none
+		sourceColumn: carrier_id
+
+	column carrier_name
+		dataType: string
+		lineageTag: 256dcad0-b69b-5415-8854-61183afc3753
+		summarizeBy: none
+		sourceColumn: carrier_name
+
+	column transport_mode
+		dataType: string
+		lineageTag: 22c6b1b1-9419-564c-941c-1aa4cc918d5d
+		summarizeBy: none
+		sourceColumn: transport_mode
+
+	column total_shipments
+		dataType: int64
+		formatString: #,0
+		lineageTag: ab19602e-e871-5159-98a6-0ae7b8c40044
+		summarizeBy: sum
+		sourceColumn: total_shipments
+
+	column otif_shipments
+		dataType: double
+		formatString: #,0
+		lineageTag: 58461416-b22b-5673-89bc-6f3e86b71da2
+		summarizeBy: sum
+		sourceColumn: otif_shipments
+
+	column on_time_shipments
+		dataType: double
+		formatString: #,0
+		lineageTag: ba340dfe-d698-5986-a9b2-dd8cb50ae971
+		summarizeBy: sum
+		sourceColumn: on_time_shipments
+
+	column in_full_shipments
+		dataType: double
+		formatString: #,0
+		lineageTag: 295d6456-9649-5ec3-abd2-b00d7bac8800
+		summarizeBy: sum
+		sourceColumn: in_full_shipments
+
+	column iot_breached_shipments
+		dataType: double
+		formatString: #,0
+		lineageTag: 92a17921-1b23-55ce-bb4c-26283178b34d
+		summarizeBy: sum
+		sourceColumn: iot_breached_shipments
+
+	column shipped_packs
+		dataType: double
+		formatString: #,0
+		lineageTag: db4f6895-2839-568e-a5b6-d2f12af7e73f
+		summarizeBy: sum
+		sourceColumn: shipped_packs
+
+	column received_packs
+		dataType: double
+		formatString: #,0
+		lineageTag: 6b99a91d-752e-5913-a344-f029e343087a
+		summarizeBy: sum
+		sourceColumn: received_packs
+
+	column damaged_packs
+		dataType: double
+		formatString: #,0
+		lineageTag: 24995286-328b-5c7a-a3af-70bf4cc5f6b0
+		summarizeBy: sum
+		sourceColumn: damaged_packs
+
+	column freight_cost_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 0d6ddb82-c5e7-58a8-bc41-341a34268c3b
+		summarizeBy: sum
+		sourceColumn: freight_cost_usd
+
+	column sum_transit_hrs
+		dataType: double
+		formatString: #,0.0
+		lineageTag: e8f9dc8a-c86b-57fa-8ba7-f616a19ac034
+		summarizeBy: sum
+		sourceColumn: sum_transit_hrs
+
+	column iot_excursions
+		dataType: double
+		formatString: #,0
+		lineageTag: f127ae79-b054-5918-9ea6-c1266145390d
+		summarizeBy: sum
+		sourceColumn: iot_excursions
+
+	column iot_exposure_hours
+		dataType: double
+		formatString: #,0.0
+		lineageTag: ad6a7fbe-8655-5df8-ad64-f9bcb83b194e
+		summarizeBy: sum
+		sourceColumn: iot_exposure_hours
+
+	partition 'mart_efc carrier_supply_360_cube' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Tbl = Source{[Schema="mart_efc",Item="carrier_supply_360_cube"]}[Data]
+				in
+				    Tbl
+

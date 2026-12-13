@@ -173,8 +173,8 @@ def collect_storage_metrics():
         finally:
             con.close()
 
-    # 3. Phase 2 (IER) & Phase 3 (EET) DuckDB files + Partitioned Parquet directories via os.path.getsize()
-    for ddb_name in ("ier.duckdb", "eet.duckdb"):
+    # 3. Phase 2 (IER), Phase 3 (EET) & Phase 4 (EFC) DuckDB files + Partitioned Parquet directories via os.path.getsize()
+    for ddb_name in ("ier.duckdb", "eet.duckdb", "efc.duckdb"):
         ddb_path = os.path.join(BASE, "warehouse", ddb_name)
         if os.path.isfile(ddb_path):
             rows_to_log.append({
@@ -187,7 +187,7 @@ def collect_storage_metrics():
                 "distinct_months": None,
             })
 
-    for pq_name in ("fact_pharmacy_sales_parquet", "fact_hospital_demand_parquet", "parquet_ier", "parquet_eet"):
+    for pq_name in ("fact_pharmacy_sales_parquet", "fact_hospital_demand_parquet", "parquet_ier", "parquet_eet", "parquet_efc"):
         pq_path = os.path.join(BASE, "warehouse", pq_name)
         if os.path.exists(pq_path):
             rows_to_log.append({

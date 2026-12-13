@@ -1,0 +1,33 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["mart_efc dim_year","mart_efc dim_year_month","mart_efc dim_region","mart_efc dim_warehouse","mart_efc dim_coldchain","mart_efc dim_disease","mart_efc monthly_360_cube","mart_efc sku_360_risk_cube","mart_efc carrier_supply_360_cube","mart_efc coldchain_funnel_cube","mart_efc de_pipeline_health_cube","ops efc_refresh_log"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'mart_efc dim_year'
+ref table 'mart_efc dim_year_month'
+ref table 'mart_efc dim_region'
+ref table 'mart_efc dim_warehouse'
+ref table 'mart_efc dim_coldchain'
+ref table 'mart_efc dim_disease'
+ref table 'mart_efc monthly_360_cube'
+ref table 'mart_efc sku_360_risk_cube'
+ref table 'mart_efc carrier_supply_360_cube'
+ref table 'mart_efc coldchain_funnel_cube'
+ref table 'mart_efc de_pipeline_health_cube'
+ref table 'ops efc_refresh_log'
+ref table _Measures
+ref table DateTableTemplate_8c4e1f67-35ae-47d2-98d0-96a0435df325
+ref table LocalDateTable_12b8e55e-5c65-4bf3-90c9-becfde4fb9ce
+ref table LocalDateTable_2965961a-e1ef-4d64-b012-4005b88f6b55
+
+ref cultureInfo en-US
+

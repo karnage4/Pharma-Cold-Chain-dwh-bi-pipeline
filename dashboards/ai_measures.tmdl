@@ -1,0 +1,284 @@
+table _Measures
+	lineageTag: 2ffbf604-6d1f-5e90-9c45-2a8dff1e29d9
+
+	measure 'Net Sales ($)' = SUM('mart_efc monthly_360_cube'[net_sales_usd])
+		formatString: $#,0
+		lineageTag: 26261d58-7868-5d0e-8fc4-4316e13cea87
+
+	measure 'Gross Margin ($)' = SUM('mart_efc monthly_360_cube'[gross_margin_usd])
+		formatString: $#,0
+		lineageTag: 9f84f826-fd5a-5d64-bdda-e215ecac14cd
+
+	measure 'Gross Margin (%)' = DIVIDE([Gross Margin ($)], [Net Sales ($)], 0)
+		formatString: 0.0%
+		lineageTag: 7ac0bde7-2eca-5ee9-8164-4fe4ec73f07f
+
+	measure 'Return Rate (%)' = DIVIDE(SUM('mart_efc monthly_360_cube'[returned_packs]), SUM('mart_efc monthly_360_cube'[packs_sold]), 0)
+		formatString: 0.00%
+		lineageTag: b263a8a0-f174-55e3-a43f-e3f666f80fe5
+
+	measure 'Ending Stock ($)' =
+			VAR LatestWHMonth = CALCULATE(MAX('mart_efc monthly_360_cube'[year_month]), FILTER(ALLSELECTED('mart_efc monthly_360_cube'), 'mart_efc monthly_360_cube'[eom_inventory_usd] > 0))
+			RETURN CALCULATE(SUM('mart_efc monthly_360_cube'[eom_inventory_usd]), 'mart_efc monthly_360_cube'[year_month] = LatestWHMonth)
+		formatString: $#,0
+		lineageTag: 16c10b74-6b8c-5da2-8a54-9e06fc654213
+
+	measure '90d Risk ($)' =
+			VAR LatestWHMonth = CALCULATE(MAX('mart_efc monthly_360_cube'[year_month]), FILTER(ALLSELECTED('mart_efc monthly_360_cube'), 'mart_efc monthly_360_cube'[eom_inventory_usd] > 0))
+			RETURN CALCULATE(SUM('mart_efc monthly_360_cube'[at_risk_90d_usd]), 'mart_efc monthly_360_cube'[year_month] = LatestWHMonth)
+		formatString: $#,0
+		lineageTag: 68b1dc75-778e-5bca-9860-b931bd315065
+
+	measure '30d Risk ($)' =
+			VAR LatestWHMonth = CALCULATE(MAX('mart_efc monthly_360_cube'[year_month]), FILTER(ALLSELECTED('mart_efc monthly_360_cube'), 'mart_efc monthly_360_cube'[eom_inventory_usd] > 0))
+			RETURN CALCULATE(SUM('mart_efc monthly_360_cube'[at_risk_30d_usd]), 'mart_efc monthly_360_cube'[year_month] = LatestWHMonth)
+		formatString: $#,0
+		lineageTag: a1415ed6-2135-5c02-8682-6b4a8565aeee
+
+	measure 'Compliance (%)' = DIVIDE(SUM('mart_efc monthly_360_cube'[iot_readings]) - SUM('mart_efc monthly_360_cube'[excursion_events]), SUM('mart_efc monthly_360_cube'[iot_readings]), 0)
+		formatString: 0.00%
+		lineageTag: 14247aed-a7b6-5afe-b105-a2041f330ba2
+
+	measure 'Carrier OTIF (%)' = DIVIDE(SUM('mart_efc carrier_supply_360_cube'[otif_shipments]), SUM('mart_efc carrier_supply_360_cube'[total_shipments]), 0)
+		formatString: 0.00%
+		lineageTag: a6335146-bc2a-5d14-ba1d-681da4f57ac8
+
+	measure 'FEFO Compliance (%)' = DIVIDE(SUM('mart_efc monthly_360_cube'[fefo_compliant_lots]), SUM('mart_efc monthly_360_cube'[lot_snapshots]), 0)
+		formatString: 0.00%
+		lineageTag: 2a389fd7-d11a-52b6-b494-55014f6fa536
+
+	measure 'Mfg Batch Yield (%)' = DIVIDE(SUM('mart_efc monthly_360_cube'[sum_yield_pct]), SUM('mart_efc monthly_360_cube'[mfg_batches]), 0) / 100
+		formatString: 0.00%
+		lineageTag: 726694cd-27ac-5ed9-81d6-0a67dfc43d68
+
+	measure 'Pipeline Batch Health (%)' = DIVIDE(CALCULATE(MAX('mart_efc de_pipeline_health_cube'[metric_value]), 'mart_efc de_pipeline_health_cube'[metric_key] = "batch_success_pct"), 100, 0)
+		formatString: 0.0%
+		lineageTag: 64d7ef7a-1158-575d-827d-4fcb1cac389f
+
+	measure 'Gauge Min 0' = 0
+		formatString: 0%
+		lineageTag: 423e98c1-95d4-53e9-8649-5f69ad536747
+
+	measure 'Gauge Min 80' = 0.80
+		formatString: 0%
+		lineageTag: 4b643084-0831-5299-ac87-545936f3878d
+
+	measure 'Gauge Min 95' = 0.95
+		formatString: 0%
+		lineageTag: 2cf481c1-090a-58d7-bde1-7822d3810cfb
+
+	measure 'Gauge Max 100' = 1.00
+		formatString: 0%
+		lineageTag: 87a73a28-6616-5f44-a2cd-353bc0d13f36
+
+	measure 'FEFO Target' = 0.96
+		formatString: 0%
+		lineageTag: d18ea29e-8e43-50e3-8cd4-f3f918b507dc
+
+	measure 'Yield Target' = 0.95
+		formatString: 0%
+		lineageTag: c8e7f80e-7149-59f5-b289-000b8190949a
+
+	measure 'Compliance Target' = 0.995
+		formatString: 0.0%
+		lineageTag: 5360e0cc-ccc7-56b6-a82f-722254120e4d
+
+	measure 'Batch Health Target' = 0.98
+		formatString: 0%
+		lineageTag: 33c60dbe-033c-552f-8df7-9f7631454b06
+
+	measure 'Hospital Stockouts' = SUM('mart_efc monthly_360_cube'[hospital_stockout_days])
+		formatString: #,0
+		lineageTag: 8f7f5773-f99d-5f23-b463-4a679b9005d6
+
+	measure 'Unfulfilled Packs' = SUM('mart_efc monthly_360_cube'[unfulfilled_packs])
+		formatString: #,0
+		lineageTag: 612f57a8-5e02-5d45-835d-de33f9c354c0
+
+	measure 'Total Excursions' = SUM('mart_efc monthly_360_cube'[excursion_events])
+		formatString: #,0
+		lineageTag: 249113dc-3764-5dad-b7a2-62dd263ea07d
+
+	measure 'Critical Breaches' = SUM('mart_efc monthly_360_cube'[critical_events])
+		formatString: #,0
+		lineageTag: 3a9d1b58-d541-594b-9d60-d38742255049
+
+	measure 'Thermal Exposure (hrs)' = SUM('mart_efc monthly_360_cube'[exposure_hours])
+		formatString: #,0.0
+		lineageTag: 1946e121-8fff-5100-a6e2-da525d3b8432
+
+	measure 'IoT Breached Shipments' = SUM('mart_efc carrier_supply_360_cube'[iot_breached_shipments])
+		formatString: #,0
+		lineageTag: e2285d36-b080-53bd-a7fb-37f57045396e
+
+	measure 'Total Freight Spend ($)' = SUM('mart_efc carrier_supply_360_cube'[freight_cost_usd])
+		formatString: $#,0
+		lineageTag: acab0232-c062-5928-b017-fb6112b986a0
+
+	measure 'Pharmacy Packs Sold' = SUM('mart_efc monthly_360_cube'[packs_sold])
+		formatString: #,0
+		lineageTag: b5ec585c-d5e8-53a0-92e1-b45e62ff19c8
+
+	measure 'Hospital Requested Packs' = SUM('mart_efc monthly_360_cube'[requested_packs])
+		formatString: #,0
+		lineageTag: 0caf5f04-e1cc-513c-90ea-5a2704c6dbc4
+
+	measure 'Funnel Events' = SUM('mart_efc coldchain_funnel_cube'[event_count])
+		formatString: #,0
+		lineageTag: d24a93fe-feff-58f8-acf0-ce615fe98e18
+
+	measure 'SKU Net Sales ($)' = SUM('mart_efc sku_360_risk_cube'[net_sales_usd])
+		formatString: $#,0
+		lineageTag: 155bf1be-d721-5731-8c6f-ae0b0b0d5a13
+
+	measure 'SKU 90d Risk ($)' = SUM('mart_efc sku_360_risk_cube'[at_risk_90d_usd])
+		formatString: $#,0
+		lineageTag: c6593822-1a5d-558e-b1df-b7127615ae34
+
+	measure 'SKU Hospital Stockouts' = SUM('mart_efc sku_360_risk_cube'[hospital_stockout_days])
+		formatString: #,0
+		lineageTag: 5043408d-158e-5c9a-a1d9-6604feb6f797
+
+	measure 'SKU FEFO (%)' = DIVIDE(SUM('mart_efc sku_360_risk_cube'[fefo_compliant_lots]), SUM('mart_efc sku_360_risk_cube'[lot_snapshots]), 0)
+		formatString: 0.0%
+		lineageTag: 87404ee1-7507-56eb-9db5-02f880559a9a
+
+	measure 'SKU IoT Excursions' = SUM('mart_efc sku_360_risk_cube'[iot_excursions])
+		formatString: #,0
+		lineageTag: 21604898-c7b1-5940-88d4-d6257b368847
+
+	measure 'Enterprise Action Tag' =
+			IF(
+			    NOT HASONEVALUE('mart_efc sku_360_risk_cube'[med_name]),
+			    BLANK(),
+			    VAR r90 = [SKU 90d Risk ($)]
+			    VAR sd  = [SKU Hospital Stockouts]
+			    VAR exc = [SKU IoT Excursions]
+			    RETURN
+			    SWITCH(
+			        TRUE(),
+			        r90 >= 15000 && sd >= 8, "URGENT: FEFO Rebalance + Restock",
+			        exc >= 5,                "URGENT: QA Cold-Room Inspection",
+			        r90 >= 15000,            "ACTION: Prioritize FEFO Transfer",
+			        sd >= 10,                "ACTION: Expedite Hospital Supply",
+			        "OK: Nominal Operations"
+			    )
+			)
+		lineageTag: c4233719-e603-5fda-98e3-39c8dcdccaec
+
+	measure 'Action Risk BG Color' =
+			IF(NOT HASONEVALUE('mart_efc sku_360_risk_cube'[med_name]), BLANK(),
+			    VAR r90 = [SKU 90d Risk ($)]
+			    RETURN IF(r90 >= 25000, "#FEE2E2", IF(r90 >= 10000, "#FEF3C7", "#DCFCE7")))
+		lineageTag: 0ffa7b98-1f3b-5439-aa78-28bcf6c059c1
+
+	measure 'Action Stockout BG Color' =
+			IF(NOT HASONEVALUE('mart_efc sku_360_risk_cube'[med_name]), BLANK(),
+			    VAR sd = [SKU Hospital Stockouts]
+			    RETURN IF(sd >= 12, "#FEE2E2", IF(sd >= 6, "#FEF3C7", "#DCFCE7")))
+		lineageTag: a0fb47c6-210f-5bef-8390-bc3e82681811
+
+	measure 'Action Tag BG Color' =
+			IF(NOT HASONEVALUE('mart_efc sku_360_risk_cube'[med_name]), BLANK(),
+			    VAR tag = [Enterprise Action Tag]
+			    RETURN IF(LEFT(tag, 6) = "URGENT", "#FEE2E2", IF(LEFT(tag, 6) = "ACTION", "#FEF3C7", "#DCFCE7")))
+		lineageTag: efe49593-1dc5-5a3b-8626-fab42ec0282b
+
+	measure 'Heatmap Risk BG Color' =
+			VAR v = [90d Risk ($)]
+			RETURN IF(ISBLANK(v) || v = 0, "#F8FAFC", IF(v >= 60000, "#FECACA", IF(v >= 20000, "#FEF08A", "#DBEAFE")))
+		lineageTag: d280241f-c45e-5540-b51f-c75b5f304c28
+
+	measure 'Refresh Badge' =
+			VAR MaxId = MAX('ops efc_refresh_log'[id])
+			VAR Mos   = CALCULATE(MAX('ops efc_refresh_log'[distinct_months]), 'ops efc_refresh_log'[id] = MaxId)
+			VAR RefNo = IF(MaxId <= 1, 0, MaxId - 1)
+			RETURN UNICHAR(8634) & " Refresh #" & RefNo & " | " & Mos & " Months"
+		lineageTag: 10ace7a5-f37a-5f51-b372-c43fe62c4fcc
+
+	measure 'NSV Delta vs Prev' =
+			VAR CurId  = MAX('ops efc_refresh_log'[id])
+			VAR PrevId = CALCULATE(MAX('ops efc_refresh_log'[id]), FILTER(ALL('ops efc_refresh_log'), 'ops efc_refresh_log'[id] < CurId))
+			VAR CurV   = CALCULATE(MAX('ops efc_refresh_log'[total_nsv_usd]), 'ops efc_refresh_log'[id] = CurId)
+			VAR PrevV  = CALCULATE(MAX('ops efc_refresh_log'[total_nsv_usd]), 'ops efc_refresh_log'[id] = PrevId)
+			VAR Diff   = CurV - PrevV
+			RETURN IF(ISBLANK(PrevId), "Baseline #0", IF(Diff >= 0, UNICHAR(9650) & " +$" & FORMAT(Diff/1000, "#,0") & "K vs #" & (PrevId-1), UNICHAR(9660) & " -$" & FORMAT(ABS(Diff)/1000, "#,0") & "K vs #" & (PrevId-1)))
+		lineageTag: 14802715-fafa-55dd-b079-3521d5674ea4
+
+	measure 'NSV Delta Color' =
+			VAR CurId  = MAX('ops efc_refresh_log'[id])
+			VAR PrevId = CALCULATE(MAX('ops efc_refresh_log'[id]), FILTER(ALL('ops efc_refresh_log'), 'ops efc_refresh_log'[id] < CurId))
+			VAR Diff   = CALCULATE(MAX('ops efc_refresh_log'[total_nsv_usd]), 'ops efc_refresh_log'[id] = CurId) - CALCULATE(MAX('ops efc_refresh_log'[total_nsv_usd]), 'ops efc_refresh_log'[id] = PrevId)
+			RETURN IF(ISBLANK(PrevId), "#475569", IF(Diff >= 0, "#0F9D58", "#D92D20"))
+		lineageTag: 93ca1543-7a5e-551a-95fc-a24df0601963
+
+	measure 'Stock Delta vs Prev' =
+			VAR CurId  = MAX('ops efc_refresh_log'[id])
+			VAR PrevId = CALCULATE(MAX('ops efc_refresh_log'[id]), FILTER(ALL('ops efc_refresh_log'), 'ops efc_refresh_log'[id] < CurId))
+			VAR CurV   = CALCULATE(MAX('ops efc_refresh_log'[ending_inventory_usd]), 'ops efc_refresh_log'[id] = CurId)
+			VAR PrevV  = CALCULATE(MAX('ops efc_refresh_log'[ending_inventory_usd]), 'ops efc_refresh_log'[id] = PrevId)
+			VAR Diff   = CurV - PrevV
+			RETURN IF(ISBLANK(PrevId), "Baseline #0", IF(Diff >= 0, UNICHAR(9650) & " +$" & FORMAT(Diff/1000, "#,0") & "K vs #" & (PrevId-1), UNICHAR(9660) & " -$" & FORMAT(ABS(Diff)/1000, "#,0") & "K vs #" & (PrevId-1)))
+		lineageTag: 029709fd-8c3d-55ee-bd25-8bd0ba1d2a53
+
+	measure 'Stock Delta Color' =
+			VAR CurId  = MAX('ops efc_refresh_log'[id])
+			VAR PrevId = CALCULATE(MAX('ops efc_refresh_log'[id]), FILTER(ALL('ops efc_refresh_log'), 'ops efc_refresh_log'[id] < CurId))
+			VAR Diff   = CALCULATE(MAX('ops efc_refresh_log'[ending_inventory_usd]), 'ops efc_refresh_log'[id] = CurId) - CALCULATE(MAX('ops efc_refresh_log'[ending_inventory_usd]), 'ops efc_refresh_log'[id] = PrevId)
+			RETURN IF(ISBLANK(PrevId), "#475569", IF(Diff >= 0, "#0F9D58", "#D92D20"))
+		lineageTag: 33d51164-c27e-5df4-b873-2ca3742145b9
+
+	measure 'Risk90 Delta vs Prev' =
+			VAR CurId  = MAX('ops efc_refresh_log'[id])
+			VAR PrevId = CALCULATE(MAX('ops efc_refresh_log'[id]), FILTER(ALL('ops efc_refresh_log'), 'ops efc_refresh_log'[id] < CurId))
+			VAR CurV   = CALCULATE(MAX('ops efc_refresh_log'[at_risk_90d_usd]), 'ops efc_refresh_log'[id] = CurId)
+			VAR PrevV  = CALCULATE(MAX('ops efc_refresh_log'[at_risk_90d_usd]), 'ops efc_refresh_log'[id] = PrevId)
+			VAR Diff   = CurV - PrevV
+			RETURN IF(ISBLANK(PrevId), "Baseline #0", IF(Diff > 0, UNICHAR(9650) & " +$" & FORMAT(Diff/1000, "#,0") & "K vs #" & (PrevId-1), UNICHAR(9660) & " -$" & FORMAT(ABS(Diff)/1000, "#,0") & "K vs #" & (PrevId-1)))
+		lineageTag: 9a4fc59f-35c3-5ddf-96b1-f50d5b7e0f42
+
+	measure 'Risk90 Delta Color' =
+			VAR CurId  = MAX('ops efc_refresh_log'[id])
+			VAR PrevId = CALCULATE(MAX('ops efc_refresh_log'[id]), FILTER(ALL('ops efc_refresh_log'), 'ops efc_refresh_log'[id] < CurId))
+			VAR Diff   = CALCULATE(MAX('ops efc_refresh_log'[at_risk_90d_usd]), 'ops efc_refresh_log'[id] = CurId) - CALCULATE(MAX('ops efc_refresh_log'[at_risk_90d_usd]), 'ops efc_refresh_log'[id] = PrevId)
+			RETURN IF(ISBLANK(PrevId), "#475569", IF(Diff > 0, "#D92D20", "#0F9D58"))
+		lineageTag: 64d75914-b542-5253-a3b5-e7042bb2e298
+
+	measure 'Compliance Delta vs Prev' =
+			VAR CurId  = MAX('ops efc_refresh_log'[id])
+			VAR PrevId = CALCULATE(MAX('ops efc_refresh_log'[id]), FILTER(ALL('ops efc_refresh_log'), 'ops efc_refresh_log'[id] < CurId))
+			VAR Diff   = CALCULATE(MAX('ops efc_refresh_log'[coldchain_compliance_pct]), 'ops efc_refresh_log'[id] = CurId) - CALCULATE(MAX('ops efc_refresh_log'[coldchain_compliance_pct]), 'ops efc_refresh_log'[id] = PrevId)
+			RETURN IF(ISBLANK(PrevId), "Baseline #0", IF(Diff >= 0, UNICHAR(9650) & " +" & FORMAT(Diff, "0.00") & " pts vs #" & (PrevId-1), UNICHAR(9660) & " " & FORMAT(Diff, "0.00") & " pts vs #" & (PrevId-1)))
+		lineageTag: 9cefc5e4-eae9-5763-9f4d-aa5758471b2c
+
+	measure 'Compliance Delta Color' =
+			VAR CurId  = MAX('ops efc_refresh_log'[id])
+			VAR PrevId = CALCULATE(MAX('ops efc_refresh_log'[id]), FILTER(ALL('ops efc_refresh_log'), 'ops efc_refresh_log'[id] < CurId))
+			VAR Diff   = CALCULATE(MAX('ops efc_refresh_log'[coldchain_compliance_pct]), 'ops efc_refresh_log'[id] = CurId) - CALCULATE(MAX('ops efc_refresh_log'[coldchain_compliance_pct]), 'ops efc_refresh_log'[id] = PrevId)
+			RETURN IF(ISBLANK(PrevId), "#475569", IF(Diff >= 0, "#0F9D58", "#D92D20"))
+		lineageTag: c14f1e56-c62d-540a-a770-20587a04b2e4
+
+	measure 'OTIF Delta vs Prev' =
+			VAR CurId  = MAX('ops efc_refresh_log'[id])
+			VAR PrevId = CALCULATE(MAX('ops efc_refresh_log'[id]), FILTER(ALL('ops efc_refresh_log'), 'ops efc_refresh_log'[id] < CurId))
+			VAR Diff   = CALCULATE(MAX('ops efc_refresh_log'[carrier_otif_pct]), 'ops efc_refresh_log'[id] = CurId) - CALCULATE(MAX('ops efc_refresh_log'[carrier_otif_pct]), 'ops efc_refresh_log'[id] = PrevId)
+			RETURN IF(ISBLANK(PrevId), "Baseline #0", IF(Diff >= 0, UNICHAR(9650) & " +" & FORMAT(Diff, "0.00") & " pts vs #" & (PrevId-1), UNICHAR(9660) & " " & FORMAT(Diff, "0.00") & " pts vs #" & (PrevId-1)))
+		lineageTag: bcd36e8e-b213-5c39-9b32-024cf579ea47
+
+	measure 'OTIF Delta Color' =
+			VAR CurId  = MAX('ops efc_refresh_log'[id])
+			VAR PrevId = CALCULATE(MAX('ops efc_refresh_log'[id]), FILTER(ALL('ops efc_refresh_log'), 'ops efc_refresh_log'[id] < CurId))
+			VAR Diff   = CALCULATE(MAX('ops efc_refresh_log'[carrier_otif_pct]), 'ops efc_refresh_log'[id] = CurId) - CALCULATE(MAX('ops efc_refresh_log'[carrier_otif_pct]), 'ops efc_refresh_log'[id] = PrevId)
+			RETURN IF(ISBLANK(PrevId), "#475569", IF(Diff >= 0, "#0F9D58", "#D92D20"))
+		lineageTag: a4b99d2f-2121-5c1d-8507-54ded130d329
+
+	column Value
+		dataType: int64
+		isHidden
+		lineageTag: 75b37bdb-7ff6-510f-8d19-40ba5b592d9f
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW("Value", 1)

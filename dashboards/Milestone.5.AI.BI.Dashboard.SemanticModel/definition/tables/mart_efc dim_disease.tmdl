@@ -1,0 +1,24 @@
+table 'mart_efc dim_disease'
+	lineageTag: dc3d1f12-eb1e-5c0a-b02e-b59a0c24453d
+
+	column disease_category
+		dataType: string
+		lineageTag: 652e7b24-987e-565f-b44a-ab550998cdd2
+		summarizeBy: none
+		sourceColumn: disease_category
+
+	column disease_short
+		dataType: string
+		lineageTag: 81015356-f18e-5832-9e50-94d191105dee
+		summarizeBy: none
+		sourceColumn: disease_short
+
+	partition 'mart_efc dim_disease' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Tbl = Source{[Schema="mart_efc",Item="dim_disease"]}[Data]
+				in
+				    Tbl
+

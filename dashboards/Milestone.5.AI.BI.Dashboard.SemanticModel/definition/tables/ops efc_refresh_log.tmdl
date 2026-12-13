@@ -1,0 +1,240 @@
+table 'ops efc_refresh_log'
+	lineageTag: e083e6bc-fc7d-53bf-90a8-4c9314eafb94
+
+	column id
+		dataType: int64
+		formatString: 0
+		lineageTag: 796c31a9-15a8-5eb8-b629-6a7c8445c9c4
+		summarizeBy: sum
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column refreshed_at_utc
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 914403e2-f910-5048-9445-0cac26dfb0c6
+		summarizeBy: none
+		sourceColumn: refreshed_at_utc
+
+		variation Variation
+			isDefault
+			relationship: d06470a0-c9ab-4728-b40b-330b444ab1f4
+			defaultHierarchy: LocalDateTable_2965961a-e1ef-4d64-b012-4005b88f6b55.'Date Hierarchy'
+
+	column run_label
+		dataType: string
+		lineageTag: b8736081-3a89-5cb8-993f-6e5c02e8b825
+		summarizeBy: none
+		sourceColumn: run_label
+
+	column min_date
+		dataType: string
+		lineageTag: 3c52f85f-c15b-537f-ac4d-a10388e1f011
+		summarizeBy: none
+		sourceColumn: min_date
+
+	column max_date
+		dataType: string
+		lineageTag: d8941e01-a92b-5d2d-9dee-fcda675b39d8
+		summarizeBy: none
+		sourceColumn: max_date
+
+	column distinct_months
+		dataType: int64
+		formatString: 0
+		lineageTag: b61d8cb4-4762-547c-bc7d-06fc8b3c133b
+		summarizeBy: sum
+		sourceColumn: distinct_months
+
+		annotation SummarizationSetBy = Automatic
+
+	column sales_rows
+		dataType: int64
+		formatString: #,0
+		lineageTag: c56149b3-fd61-5088-b934-40c4f5871b51
+		summarizeBy: sum
+		sourceColumn: sales_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column hospital_rows
+		dataType: int64
+		formatString: #,0
+		lineageTag: b407d0ce-3593-5a8f-8b9f-ee3734dbb130
+		summarizeBy: sum
+		sourceColumn: hospital_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_rows
+		dataType: int64
+		formatString: #,0
+		lineageTag: 92d60b07-3acf-5941-ad45-a98c546b6681
+		summarizeBy: sum
+		sourceColumn: warehouse_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivery_rows
+		dataType: int64
+		formatString: #,0
+		lineageTag: 1c3d9ef9-4d1a-5dc1-99c5-8d7a395e16f3
+		summarizeBy: sum
+		sourceColumn: delivery_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column mfg_rows
+		dataType: int64
+		formatString: #,0
+		lineageTag: 7da1689d-8716-52b5-aecb-4932a107cfe6
+		summarizeBy: sum
+		sourceColumn: mfg_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column iot_rows
+		dataType: int64
+		formatString: #,0
+		lineageTag: 4858eb5d-de35-5d6d-8659-6f361afae1a7
+		summarizeBy: sum
+		sourceColumn: iot_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_nsv_usd
+		dataType: double
+		formatString: $#,0.00
+		lineageTag: dd7483b3-861e-5c60-9fe1-6525b31d45f6
+		summarizeBy: sum
+		sourceColumn: total_nsv_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column gross_margin_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: 345ebe92-1dd2-555f-8cf9-773aac61c652
+		summarizeBy: sum
+		sourceColumn: gross_margin_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column ending_inventory_usd
+		dataType: double
+		formatString: $#,0.00
+		lineageTag: 37cc3e03-ccc7-50fc-a6b4-e25f3d1e33eb
+		summarizeBy: sum
+		sourceColumn: ending_inventory_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column at_risk_90d_usd
+		dataType: double
+		formatString: $#,0.00
+		lineageTag: 170c69dd-671b-514d-8339-f15e2dee67dc
+		summarizeBy: sum
+		sourceColumn: at_risk_90d_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column fefo_compliance_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: 42244eb9-4bf4-5c98-a8c5-09f6d8840e4a
+		summarizeBy: sum
+		sourceColumn: fefo_compliance_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column mfg_yield_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: 3b8ee7db-6323-556c-9d61-f990dcd7aa89
+		summarizeBy: sum
+		sourceColumn: mfg_yield_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column carrier_otif_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: 3a7b6769-b5d4-5858-a400-8ed2aba0af6d
+		summarizeBy: sum
+		sourceColumn: carrier_otif_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column hospital_stockout_days
+		dataType: int64
+		formatString: #,0
+		lineageTag: e18feaed-cbb4-5206-be51-11e4d7ea650b
+		summarizeBy: sum
+		sourceColumn: hospital_stockout_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column coldchain_compliance_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: 216ace76-8909-57fd-abc2-5383d15224f4
+		summarizeBy: sum
+		sourceColumn: coldchain_compliance_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_excursions
+		dataType: int64
+		formatString: #,0
+		lineageTag: 01127b82-5a22-54e2-a571-f3822e984840
+		summarizeBy: sum
+		sourceColumn: total_excursions
+
+		annotation SummarizationSetBy = Automatic
+
+	column critical_excursions
+		dataType: int64
+		formatString: #,0
+		lineageTag: abdf6124-bb7f-5e92-b495-15a5669b94c7
+		summarizeBy: sum
+		sourceColumn: critical_excursions
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_exposure_hours
+		dataType: double
+		formatString: #,0.0
+		lineageTag: e8c2c4b1-1c6d-5437-84b7-542ad50ae9c4
+		summarizeBy: sum
+		sourceColumn: total_exposure_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column iot_breached_shipments
+		dataType: int64
+		formatString: #,0
+		lineageTag: c04a4aca-9ec1-5a1f-8ee0-540e7ec4b4ed
+		summarizeBy: sum
+		sourceColumn: iot_breached_shipments
+
+		annotation SummarizationSetBy = Automatic
+
+	column refresh_duration_sec
+		dataType: double
+		formatString: 0.00
+		lineageTag: b3557de5-3ffd-5a37-864f-c16a80343553
+		summarizeBy: sum
+		sourceColumn: refresh_duration_sec
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'ops efc_refresh_log' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Tbl = Source{[Schema="ops",Item="efc_refresh_log"]}[Data]
+				in
+				    Tbl
+

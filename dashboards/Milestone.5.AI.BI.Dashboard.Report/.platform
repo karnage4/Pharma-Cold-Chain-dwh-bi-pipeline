@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Milestone.5.AI.BI.Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "6dcb32a8-c561-55d3-8d13-ebb04d5b413a"
+  }
+}

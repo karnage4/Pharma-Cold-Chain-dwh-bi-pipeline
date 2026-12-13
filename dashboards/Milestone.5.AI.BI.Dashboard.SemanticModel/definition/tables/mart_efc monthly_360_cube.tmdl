@@ -1,0 +1,281 @@
+table 'mart_efc monthly_360_cube'
+	lineageTag: 55723514-4773-5fa5-8695-1965c1a383c0
+
+	column year_month
+		dataType: string
+		lineageTag: c1401aec-1378-5a81-ab84-353961de7e73
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column warehouse_id
+		dataType: string
+		lineageTag: 8ccfbc54-af09-5b4c-b46e-780a7aa228dd
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column cold_chain_flag
+		dataType: string
+		lineageTag: a65d967c-add5-5920-a148-c48254a83950
+		summarizeBy: none
+		sourceColumn: cold_chain_flag
+
+	column disease_category
+		dataType: string
+		lineageTag: ef904cfe-a3ea-5ec8-ae0a-e05b4c298500
+		summarizeBy: none
+		sourceColumn: disease_category
+
+	column net_sales_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 5690ff7a-2ca9-5490-b577-4d1077367b19
+		summarizeBy: sum
+		sourceColumn: net_sales_usd
+
+	column gross_margin_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 796a91b4-c4fa-59bc-88ee-366d92e6a891
+		summarizeBy: sum
+		sourceColumn: gross_margin_usd
+
+	column cogs_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 2c530681-7df7-5d39-a1ac-23b3267da8ad
+		summarizeBy: sum
+		sourceColumn: cogs_usd
+
+	column packs_sold
+		dataType: double
+		formatString: #,0
+		lineageTag: 671eae67-5fd3-5f09-9b15-0538ab1c2393
+		summarizeBy: sum
+		sourceColumn: packs_sold
+
+	column returned_packs
+		dataType: double
+		formatString: #,0
+		lineageTag: cd2a820e-d6cb-5e69-bc19-36a8759ecda7
+		summarizeBy: sum
+		sourceColumn: returned_packs
+
+	column forecast_packs
+		dataType: double
+		formatString: #,0
+		lineageTag: 1c9a8c26-5208-5d25-aec4-2fec8bbc51e8
+		summarizeBy: sum
+		sourceColumn: forecast_packs
+
+	column requested_packs
+		dataType: double
+		formatString: #,0
+		lineageTag: 56e7f638-1cd4-5be5-bba8-be1cf79c1c92
+		summarizeBy: sum
+		sourceColumn: requested_packs
+
+	column consumed_packs
+		dataType: double
+		formatString: #,0
+		lineageTag: 6387159e-1df5-5f55-aef3-dfd4ee92b91a
+		summarizeBy: sum
+		sourceColumn: consumed_packs
+
+	column unfulfilled_packs
+		dataType: double
+		formatString: #,0
+		lineageTag: 6fb9d789-9f79-5ed3-a359-c05f66ade2dc
+		summarizeBy: sum
+		sourceColumn: unfulfilled_packs
+
+	column hospital_stockout_days
+		dataType: double
+		formatString: #,0
+		lineageTag: 8a701e98-3ba1-5848-aa71-395626f72fea
+		summarizeBy: sum
+		sourceColumn: hospital_stockout_days
+
+	column hospital_wastage_packs
+		dataType: double
+		formatString: #,0
+		lineageTag: 44319473-2fb5-53e2-b83c-1280a44c63df
+		summarizeBy: sum
+		sourceColumn: hospital_wastage_packs
+
+	column abs_forecast_err
+		dataType: double
+		formatString: #,0
+		lineageTag: 270070ed-d56a-5f15-abca-c6a681a37946
+		summarizeBy: sum
+		sourceColumn: abs_forecast_err
+
+	column lot_snapshots
+		dataType: double
+		formatString: #,0
+		lineageTag: 515caa64-71c7-5398-a9f7-2566a5fd13e3
+		summarizeBy: sum
+		sourceColumn: lot_snapshots
+
+	column eom_closing_packs
+		dataType: double
+		formatString: #,0
+		lineageTag: 2cfd016a-4c3e-546e-a990-8a582aeb611c
+		summarizeBy: sum
+		sourceColumn: eom_closing_packs
+
+	column eom_inventory_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: d591e2e3-d044-5b09-baf8-e029efe39114
+		summarizeBy: sum
+		sourceColumn: eom_inventory_usd
+
+	column at_risk_30d_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 8c3137cb-0661-5ee7-939c-43533580b285
+		summarizeBy: sum
+		sourceColumn: at_risk_30d_usd
+
+	column at_risk_60d_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: e4d088fb-76c0-55fa-8fb1-5c58ed888751
+		summarizeBy: sum
+		sourceColumn: at_risk_60d_usd
+
+	column at_risk_90d_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: b32efb63-9f8f-53a5-9d0c-c37111a8873e
+		summarizeBy: sum
+		sourceColumn: at_risk_90d_usd
+
+	column wh_stockout_events
+		dataType: double
+		formatString: #,0
+		lineageTag: 336f879b-f773-55ac-ae15-da99eb465a3b
+		summarizeBy: sum
+		sourceColumn: wh_stockout_events
+
+	column wh_overstock_events
+		dataType: double
+		formatString: #,0
+		lineageTag: 70b0bbf2-47d1-53d7-80d8-40386b29baca
+		summarizeBy: sum
+		sourceColumn: wh_overstock_events
+
+	column fefo_compliant_lots
+		dataType: double
+		formatString: #,0
+		lineageTag: 5c5e753e-3dde-581f-a8da-36109397510d
+		summarizeBy: sum
+		sourceColumn: fefo_compliant_lots
+
+	column sum_bin_util_pct
+		dataType: double
+		formatString: #,0.00
+		lineageTag: d58a9c6e-5f92-565c-95f7-486da672a94e
+		summarizeBy: sum
+		sourceColumn: sum_bin_util_pct
+
+	column mfg_batches
+		dataType: double
+		formatString: #,0
+		lineageTag: 6bc0c8a0-d253-5b77-a282-ddaa5c172775
+		summarizeBy: sum
+		sourceColumn: mfg_batches
+
+	column planned_packs
+		dataType: double
+		formatString: #,0
+		lineageTag: 551e91e7-c55b-5a6a-8020-65334402f97c
+		summarizeBy: sum
+		sourceColumn: planned_packs
+
+	column released_packs
+		dataType: double
+		formatString: #,0
+		lineageTag: 15e10b23-a3be-57c6-9e72-5c91011c6319
+		summarizeBy: sum
+		sourceColumn: released_packs
+
+	column rejected_packs
+		dataType: double
+		formatString: #,0
+		lineageTag: 80feb8ef-fd74-5877-8a13-3980f3eebcd2
+		summarizeBy: sum
+		sourceColumn: rejected_packs
+
+	column sum_yield_pct
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 7a790bbe-45a9-5344-8d7c-1e834884d8fb
+		summarizeBy: sum
+		sourceColumn: sum_yield_pct
+
+	column mfg_cost_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 0b5b87f7-9c27-55d3-b258-6106f9729567
+		summarizeBy: sum
+		sourceColumn: mfg_cost_usd
+
+	column iot_readings
+		dataType: double
+		formatString: #,0
+		lineageTag: 2dd43af0-4fc0-53b5-a75f-07493ac6ebb0
+		summarizeBy: sum
+		sourceColumn: iot_readings
+
+	column excursion_events
+		dataType: double
+		formatString: #,0
+		lineageTag: 4ff7cc02-dc45-5dde-935f-591f569ed2dd
+		summarizeBy: sum
+		sourceColumn: excursion_events
+
+	column critical_events
+		dataType: double
+		formatString: #,0
+		lineageTag: b6df849e-ca07-5a48-85a4-512241087e74
+		summarizeBy: sum
+		sourceColumn: critical_events
+
+	column temp_breaches
+		dataType: double
+		formatString: #,0
+		lineageTag: bcb3e67c-6075-55b3-9392-fc8ba98b5dec
+		summarizeBy: sum
+		sourceColumn: temp_breaches
+
+	column humidity_breaches
+		dataType: double
+		formatString: #,0
+		lineageTag: 6c3530d8-dfa0-5cfd-96d4-34055187d4de
+		summarizeBy: sum
+		sourceColumn: humidity_breaches
+
+	column shock_breaches
+		dataType: double
+		formatString: #,0
+		lineageTag: 1439ecfd-03dc-50aa-ac1f-8d5f8da16c2b
+		summarizeBy: sum
+		sourceColumn: shock_breaches
+
+	column exposure_hours
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 37b393c4-8cf2-5d8b-b7bb-f94d7d2b4093
+		summarizeBy: sum
+		sourceColumn: exposure_hours
+
+	partition 'mart_efc monthly_360_cube' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Tbl = Source{[Schema="mart_efc",Item="monthly_360_cube"]}[Data]
+				in
+				    Tbl
+

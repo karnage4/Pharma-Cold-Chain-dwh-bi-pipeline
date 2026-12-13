@@ -1,0 +1,70 @@
+relationship 489a2e2e-2ccb-5dc3-9545-3d1fd10fa7ab
+	fromColumn: 'mart_efc dim_year_month'.year
+	toColumn: 'mart_efc dim_year'.year
+
+relationship 235f9d1a-e431-5c40-bb90-e5bfba224f0d
+	fromColumn: 'mart_efc dim_warehouse'.region
+	toColumn: 'mart_efc dim_region'.region
+
+relationship 569055f5-6fc1-50b6-baac-661ce798bf4c
+	fromColumn: 'mart_efc monthly_360_cube'.year_month
+	toColumn: 'mart_efc dim_year_month'.year_month
+
+relationship e8011b40-0af6-517a-9175-c21851d64c4c
+	fromColumn: 'mart_efc monthly_360_cube'.warehouse_id
+	toColumn: 'mart_efc dim_warehouse'.warehouse_id
+
+relationship aa617546-d5a7-5579-a3fd-b04f6f71ccb5
+	fromColumn: 'mart_efc monthly_360_cube'.cold_chain_flag
+	toColumn: 'mart_efc dim_coldchain'.cold_chain_flag
+
+relationship e1c8d91d-9329-5c34-accf-f9ce12471584
+	fromColumn: 'mart_efc monthly_360_cube'.disease_category
+	toColumn: 'mart_efc dim_disease'.disease_category
+
+relationship 4edab765-860e-53cc-aad0-095ae97fcf91
+	fromColumn: 'mart_efc sku_360_risk_cube'.warehouse_id
+	toColumn: 'mart_efc dim_warehouse'.warehouse_id
+
+relationship b3dcd64d-1905-52a7-9218-942d75f9d641
+	fromColumn: 'mart_efc sku_360_risk_cube'.cold_chain_flag
+	toColumn: 'mart_efc dim_coldchain'.cold_chain_flag
+
+relationship 50d953af-5b62-50fd-ac3d-f16e9f044ef4
+	fromColumn: 'mart_efc sku_360_risk_cube'.disease_category
+	toColumn: 'mart_efc dim_disease'.disease_category
+
+relationship 3529a9fb-0a85-5ff1-b896-df75760a7cac
+	fromColumn: 'mart_efc carrier_supply_360_cube'.year_month
+	toColumn: 'mart_efc dim_year_month'.year_month
+
+relationship 2ec6ecae-de0f-58c6-ae78-728151cc9396
+	fromColumn: 'mart_efc carrier_supply_360_cube'.warehouse_id
+	toColumn: 'mart_efc dim_warehouse'.warehouse_id
+
+relationship aa0a04ec-d80b-58e3-a26d-6f30d842f6b1
+	fromColumn: 'mart_efc carrier_supply_360_cube'.cold_chain_flag
+	toColumn: 'mart_efc dim_coldchain'.cold_chain_flag
+
+relationship 523fcc5a-e1e3-5bb2-b286-ea7d887ea103
+	fromColumn: 'mart_efc coldchain_funnel_cube'.year_month
+	toColumn: 'mart_efc dim_year_month'.year_month
+
+relationship e05dc63d-4401-530a-8e6c-68f499078557
+	fromColumn: 'mart_efc coldchain_funnel_cube'.warehouse_id
+	toColumn: 'mart_efc dim_warehouse'.warehouse_id
+
+relationship 752da778-4342-5d57-8c11-23b0fe454114
+	fromColumn: 'mart_efc coldchain_funnel_cube'.cold_chain_flag
+	toColumn: 'mart_efc dim_coldchain'.cold_chain_flag
+
+relationship a6cd126a-b321-4ba7-85f5-57d325137ee9
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'mart_efc dim_year_month'.month_date
+	toColumn: LocalDateTable_12b8e55e-5c65-4bf3-90c9-becfde4fb9ce.Date
+
+relationship d06470a0-c9ab-4728-b40b-330b444ab1f4
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'ops efc_refresh_log'.refreshed_at_utc
+	toColumn: LocalDateTable_2965961a-e1ef-4d64-b012-4005b88f6b55.Date
+

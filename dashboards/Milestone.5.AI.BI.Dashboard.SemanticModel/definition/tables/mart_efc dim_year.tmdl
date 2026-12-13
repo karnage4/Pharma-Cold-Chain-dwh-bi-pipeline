@@ -1,0 +1,19 @@
+table 'mart_efc dim_year'
+	lineageTag: f19a4f57-d54a-54e9-b298-66d0e514d0af
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: db9c36a4-1692-578f-bb40-fcdd80ed9059
+		summarizeBy: none
+		sourceColumn: year
+
+	partition 'mart_efc dim_year' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Tbl = Source{[Schema="mart_efc",Item="dim_year"]}[Data]
+				in
+				    Tbl
+

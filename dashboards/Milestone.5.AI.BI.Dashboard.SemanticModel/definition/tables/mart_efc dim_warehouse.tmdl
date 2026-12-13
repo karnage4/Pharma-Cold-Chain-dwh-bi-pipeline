@@ -1,0 +1,43 @@
+table 'mart_efc dim_warehouse'
+	lineageTag: 3fb04b1b-8205-5c78-8aff-8895fe8af4a7
+
+	column warehouse_id
+		dataType: string
+		lineageTag: a640661d-2fb2-5e67-ac7b-5fdb30b4bb62
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column warehouse_name
+		dataType: string
+		lineageTag: 6cc5d4f0-07b6-55a3-8902-03de4c710a9f
+		summarizeBy: none
+		sourceColumn: warehouse_name
+
+	column region
+		dataType: string
+		lineageTag: 6ea9d3ca-7c07-53d2-b98b-0d8ef8f57997
+		summarizeBy: none
+		sourceColumn: region
+
+	column city
+		dataType: string
+		lineageTag: 2519ab32-9b2e-5676-80ff-4102b814d22f
+		summarizeBy: none
+		sourceColumn: city
+
+	column warehouse_total_capacity_packs
+		dataType: int64
+		formatString: #,0
+		lineageTag: 273d3329-35fa-59fe-b000-13b3563f1ad9
+		summarizeBy: none
+		sourceColumn: warehouse_total_capacity_packs
+
+	partition 'mart_efc dim_warehouse' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Tbl = Source{[Schema="mart_efc",Item="dim_warehouse"]}[Data]
+				in
+				    Tbl
+

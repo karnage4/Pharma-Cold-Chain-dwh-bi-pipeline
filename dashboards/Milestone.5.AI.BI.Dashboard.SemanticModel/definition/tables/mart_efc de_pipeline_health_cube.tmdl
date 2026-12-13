@@ -1,0 +1,32 @@
+table 'mart_efc de_pipeline_health_cube'
+	lineageTag: 1f2cc1b6-dd5b-5d43-a4ac-dca4d6c465a7
+
+	column metric_key
+		dataType: string
+		lineageTag: 85689975-9588-5816-8942-ba3457a49637
+		summarizeBy: none
+		sourceColumn: metric_key
+
+	column metric_value
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 5aacc12e-0c15-5066-8eea-6891bbea4105
+		summarizeBy: sum
+		sourceColumn: metric_value
+
+	column target_value
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 4afd6e16-7214-5d3b-b3f1-5454b4667f87
+		summarizeBy: sum
+		sourceColumn: target_value
+
+	partition 'mart_efc de_pipeline_health_cube' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Tbl = Source{[Schema="mart_efc",Item="de_pipeline_health_cube"]}[Data]
+				in
+				    Tbl
+

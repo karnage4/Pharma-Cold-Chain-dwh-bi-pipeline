@@ -1,0 +1,133 @@
+table 'mart_efc sku_360_risk_cube'
+	lineageTag: 8eeba66d-07ee-5517-a65b-44134bdf1283
+
+	column warehouse_id
+		dataType: string
+		lineageTag: c183b9ac-581c-5102-84f4-d3baba535fac
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column medicine_id
+		dataType: string
+		lineageTag: 91647244-df7e-5a58-bd04-448ab1952907
+		summarizeBy: none
+		sourceColumn: medicine_id
+
+	column med_name
+		dataType: string
+		lineageTag: 3b802093-5dca-565c-aba7-baa7499c1704
+		summarizeBy: none
+		sourceColumn: med_name
+
+	column disease_category
+		dataType: string
+		lineageTag: c833a916-6b65-5acc-9c27-decc00ec8684
+		summarizeBy: none
+		sourceColumn: disease_category
+
+	column cold_chain_flag
+		dataType: string
+		lineageTag: 29ea38f2-24b3-5bd9-be64-b976a21ba56e
+		summarizeBy: none
+		sourceColumn: cold_chain_flag
+
+	column net_sales_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 42d2386e-0100-59c3-8bf9-8313b7a8f969
+		summarizeBy: sum
+		sourceColumn: net_sales_usd
+
+	column gross_margin_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 284b5154-65fe-5c62-9260-02a75dab3063
+		summarizeBy: sum
+		sourceColumn: gross_margin_usd
+
+	column packs_sold
+		dataType: double
+		formatString: #,0
+		lineageTag: ebc1b57d-9a38-5f7f-975b-a47af568e4a4
+		summarizeBy: sum
+		sourceColumn: packs_sold
+
+	column hospital_stockout_days
+		dataType: double
+		formatString: #,0
+		lineageTag: 14974ed0-d34c-549e-a3bf-c47ea9ac9c94
+		summarizeBy: sum
+		sourceColumn: hospital_stockout_days
+
+	column unfulfilled_packs
+		dataType: double
+		formatString: #,0
+		lineageTag: c1136b35-756d-5f00-b112-4bb0be6e1f1c
+		summarizeBy: sum
+		sourceColumn: unfulfilled_packs
+
+	column lot_snapshots
+		dataType: int64
+		formatString: #,0
+		lineageTag: e441fcf0-1107-5f06-9866-dc9cdd023db0
+		summarizeBy: sum
+		sourceColumn: lot_snapshots
+
+	column eom_inventory_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: ce0f5ed7-90f6-5140-b7c3-b623c8af9ad0
+		summarizeBy: sum
+		sourceColumn: eom_inventory_usd
+
+	column at_risk_30d_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 59efe82d-de65-5389-bde1-e093b3131da6
+		summarizeBy: sum
+		sourceColumn: at_risk_30d_usd
+
+	column at_risk_90d_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 8fd34a61-3d9b-50fe-a3ae-b339748d8363
+		summarizeBy: sum
+		sourceColumn: at_risk_90d_usd
+
+	column wh_stockout_events
+		dataType: double
+		formatString: #,0
+		lineageTag: 595e2e08-3207-5064-8a68-522764d8d259
+		summarizeBy: sum
+		sourceColumn: wh_stockout_events
+
+	column fefo_compliant_lots
+		dataType: double
+		formatString: #,0
+		lineageTag: da0d6de3-d146-5693-a6ec-85304f83107e
+		summarizeBy: sum
+		sourceColumn: fefo_compliant_lots
+
+	column iot_excursions
+		dataType: double
+		formatString: #,0
+		lineageTag: 73b622ae-40ac-5ffe-88f6-7e2cc1efaaca
+		summarizeBy: sum
+		sourceColumn: iot_excursions
+
+	column iot_critical
+		dataType: double
+		formatString: #,0
+		lineageTag: 3d8ab361-724e-51a0-b0b6-346f2fe8f451
+		summarizeBy: sum
+		sourceColumn: iot_critical
+
+	partition 'mart_efc sku_360_risk_cube' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Tbl = Source{[Schema="mart_efc",Item="sku_360_risk_cube"]}[Data]
+				in
+				    Tbl
+

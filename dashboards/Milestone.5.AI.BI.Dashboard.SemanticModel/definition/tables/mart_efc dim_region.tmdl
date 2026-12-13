@@ -1,0 +1,18 @@
+table 'mart_efc dim_region'
+	lineageTag: 03fca668-d0b8-560c-846e-f63127dbe680
+
+	column region
+		dataType: string
+		lineageTag: 77b8a7e4-e16d-51f1-aef8-c3cf465ded04
+		summarizeBy: none
+		sourceColumn: region
+
+	partition 'mart_efc dim_region' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Tbl = Source{[Schema="mart_efc",Item="dim_region"]}[Data]
+				in
+				    Tbl
+

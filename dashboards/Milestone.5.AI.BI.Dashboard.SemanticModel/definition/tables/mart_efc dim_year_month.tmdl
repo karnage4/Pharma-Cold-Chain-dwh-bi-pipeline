@@ -1,0 +1,64 @@
+table 'mart_efc dim_year_month'
+	lineageTag: ed37ff20-f4fb-53ed-9eb0-765cadf325ef
+
+	column year_month
+		dataType: string
+		lineageTag: 8333ecd7-284e-5db8-a757-756e73b345c0
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 1b280475-98b4-50cf-b805-b0ab63e5b2f3
+		summarizeBy: none
+		sourceColumn: year
+
+	column month_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 7f2235ea-b105-53af-ab0b-95b34c95db18
+		summarizeBy: sum
+		sourceColumn: month_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: 5b6c7828-eb98-5d68-91fc-b25f05201d8e
+		summarizeBy: none
+		sourceColumn: month_name
+
+	column quarter
+		dataType: string
+		lineageTag: bcb23339-ec5d-5e83-90f7-2582c4e0af56
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column month_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 72db6fd2-5b63-5965-9e5c-cf40d140bfb5
+		summarizeBy: none
+		sourceColumn: month_date
+
+		variation Variation
+			isDefault
+			relationship: a6cd126a-b321-4ba7-85f5-57d325137ee9
+			defaultHierarchy: LocalDateTable_12b8e55e-5c65-4bf3-90c9-becfde4fb9ce.'Date Hierarchy'
+
+	column month_label
+		dataType: string
+		lineageTag: 7908b410-4f72-5e9c-8c5f-5fed4c11e1ca
+		summarizeBy: none
+		sourceColumn: month_label
+
+	partition 'mart_efc dim_year_month' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Tbl = Source{[Schema="mart_efc",Item="dim_year_month"]}[Data]
+				in
+				    Tbl
+

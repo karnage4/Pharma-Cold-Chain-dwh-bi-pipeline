@@ -1,0 +1,51 @@
+table 'mart_efc coldchain_funnel_cube'
+	lineageTag: a136a590-c4a8-594a-84b7-6fd828d48760
+
+	column year_month
+		dataType: string
+		lineageTag: c03c7998-adfa-5f09-8129-ac5ea75cd740
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column warehouse_id
+		dataType: string
+		lineageTag: 8ce7476f-5149-5d47-a944-b9d03b599a29
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column cold_chain_flag
+		dataType: string
+		lineageTag: 2f5fd790-0d73-54fa-8d97-9bd00d27b471
+		summarizeBy: none
+		sourceColumn: cold_chain_flag
+
+	column stage_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 31f77cea-0cce-5fe6-a192-f7f6d9661605
+		summarizeBy: none
+		sourceColumn: stage_order
+
+	column stage_name
+		dataType: string
+		lineageTag: 689a3f4b-edac-58fc-bbac-883c1632f894
+		summarizeBy: none
+		sourceColumn: stage_name
+		sortByColumn: stage_order
+
+	column event_count
+		dataType: double
+		formatString: #,0
+		lineageTag: be2b71f6-a20b-56fc-8705-5ae88433a4a7
+		summarizeBy: sum
+		sourceColumn: event_count
+
+	partition 'mart_efc coldchain_funnel_cube' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma_dwh"),
+				    Tbl = Source{[Schema="mart_efc",Item="coldchain_funnel_cube"]}[Data]
+				in
+				    Tbl
+

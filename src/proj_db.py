@@ -10,6 +10,7 @@ CREATE SCHEMA IF NOT EXISTS ops;
 CREATE SCHEMA IF NOT EXISTS mart_sdi;
 CREATE SCHEMA IF NOT EXISTS mart_ier;
 CREATE SCHEMA IF NOT EXISTS mart_eet;
+CREATE SCHEMA IF NOT EXISTS mart_efc;
 
 CREATE TABLE IF NOT EXISTS ops.batch_run (
     batch_id SERIAL PRIMARY KEY,
@@ -163,6 +164,53 @@ CREATE TABLE IF NOT EXISTS ops.eet_refresh_log (
     refresh_duration_sec NUMERIC
 );
 ALTER TABLE ops.eet_refresh_log ADD COLUMN IF NOT EXISTS total_exposure_hours NUMERIC;
+
+CREATE TABLE IF NOT EXISTS ops.efc_refresh_log (
+    id SERIAL PRIMARY KEY,
+    refreshed_at_utc TIMESTAMP DEFAULT (now() AT TIME ZONE 'utc'),
+    run_label TEXT,
+    min_date TEXT,
+    max_date TEXT,
+    distinct_months INT,
+    sales_rows BIGINT,
+    hospital_rows BIGINT,
+    warehouse_rows BIGINT,
+    delivery_rows BIGINT,
+    mfg_rows BIGINT,
+    iot_rows BIGINT,
+    total_nsv_usd NUMERIC,
+    gross_margin_pct NUMERIC,
+    ending_inventory_usd NUMERIC,
+    at_risk_90d_usd NUMERIC,
+    fefo_compliance_pct NUMERIC,
+    mfg_yield_pct NUMERIC,
+    carrier_otif_pct NUMERIC,
+    hospital_stockout_days BIGINT,
+    coldchain_compliance_pct NUMERIC,
+    total_excursions BIGINT,
+    critical_excursions BIGINT,
+    total_exposure_hours NUMERIC,
+    iot_breached_shipments BIGINT,
+    refresh_duration_sec NUMERIC
+);
+
+CREATE TABLE IF NOT EXISTS ops.efc_simulation_log (
+    id SERIAL PRIMARY KEY,
+    simulated_at_utc TIMESTAMP DEFAULT (now() AT TIME ZONE 'utc'),
+    run_label TEXT,
+    target_ym TEXT,
+    threads_used INT,
+    mfg_generated INT,
+    delivery_generated INT,
+    warehouse_generated INT,
+    sales_generated INT,
+    hospital_generated INT,
+    iot_streamed INT,
+    total_events INT,
+    duration_sec NUMERIC,
+    throughput_eps NUMERIC,
+    status TEXT
+);
 """
 
 def init_db():

@@ -11,6 +11,41 @@ An end-to-end, containerized **Pharmaceutical Cold Supply Chain Automated Data W
 - **Phase 1 — Milestone 2 (Completed & Verified on `milestone/1-sdi-bi`)**: **SDI Business Intelligence & Live Refreshing** — full Medallion **PostgreSQL Gold BI Serving Layer** (`mart_sdi.*` — 6 conformed slicer dimensions + 4 monthly-grain fact cubes + `ops.bi_refresh_log`), Airflow Task 9 (`publish_bi_mart`), dynamic Ambient & Cold-Chain stockout synthesis (`src/generator.py`), and a **2-Page Executive & Operational Power BI Desktop Application** (`dashboards/Milestone.1.SDI.BI.Dashboard.pbix`, 34 version-controlled DAX measures in TMDL, live previous-refresh Green/Red delta triangles with inverse stockout logic, synced Monthly Date Slider, 4-quadrant Hospital Risk Matrix, Clinical Disease Treemap, and RAG SLA Action Report). Verified across **Refresh `#0` → `#5`** (`36 → 41 months`, `500k → 550k` sales, `$5.97M → $6.57M` NSV, **`$0.00`** DuckDB-to-BI reconciliation variance).
 - **Phase 2 — Milestone 3 (Completed & Verified on `milestone/3-inventory`)**: **Inventory, Expiry & Replenishment (IER) Data Mart & BI Dashboard** — upstream manufacturing (`02`), inbound carrier delivery (`03`), and daily warehouse lot inventory (`04`) conformed with `dim_medicine`, `dim_date` (`2023–2029`), and `dim_location` inside isolated `warehouse/ier.duckdb` (8 dims × 3 facts, 5 role-playing views, `0` orphan FKs), 4 OLAP summary tables (**2.29×–7.38×** speedups), Hive-partitioned Parquet (**4.92×** compression), dedicated **8-task Airflow DAG (`phase2_ier_pipeline`, 5/5 green runs)**, semi-additive PostgreSQL Gold BI mart (`mart_ier.*` + `ops.ier_refresh_log`), and a **2-Page Power BI Desktop PBIP/PBIR Control Tower** (`dashboards/Milestone.3.IER.BI.Dashboard.pbip`, 41 DAX measures, left synced checkbox filter rail + Time Slider, RAG Action Workbench). Verified live through **Refresh `#0` → `#4` (`36 → 40 months`, `112,184 → 126,184` warehouse rows, `$5.44M` EOM stock, `$2.25M` 90d risk, `$0.00` drift)**.
 - **Phase 3 — Milestone 4 (Completed & Verified on `milestone/4-traceability`)**: **End-to-End Traceability & Cold-Chain Performance (EET) Data Mart & BI Dashboard** — unifies `07_iot_streaming_data.csv` (`293,425 → 308,884` sensor readings across `891+` IoT loggers), `03_manufacturer_delivery_data.csv` (`1,239` lines), `04_warehouse_data.csv` (`126,184` lots), and conformed `01_master_data.xlsx` inside isolated `warehouse/eet.duckdb` (`9 dims × 3 facts`, 5 role-playing views, `0` orphan FKs across 15 checks), dynamic temperature/humidity/shock validation uncovering **345 IoT-breached shipments missed by static ERP**, Hourly Thermal Exposure summary table (up to **7.90×** faster), Hive Parquet (**3.50×** smaller), high-frequency 8-task Airflow DAG (`phase3_eet_pipeline`, 2/2 green live runs), Gold BI mart (`mart_eet.*` + `ops.eet_refresh_log`, **`$0.00` freight & `0` excursion drift**), and a **2-Page Blue-Themed Power BI Desktop PBIP App** (`dashboards/Milestone.4.EET.BI.Dashboard.pbip`, 38 DAX measures, Reset Filters bookmark, Thermal Heatmap & RAG QA Compliance Queue).
+- **Phase 4 — Milestone 5 Bonus (Completed & Verified on `milestone/5-EFC-bonus`)**: **All Integrated (AI) Enterprise Fact Constellation** — unifies all 3 specialized marts (`sdi.duckdb` + `ier.duckdb` + `eet.duckdb`) into one canonical Kimball Enterprise Fact Constellation (`warehouse/efc.duckdb`: **15 dimensions × 6 fact tables = 1,057,521 rows**, **7 role-playing date views**, **34/34 zero-orphan FKs**, **`$0.00` cross-mart financial drift**), **4 multi-fact OLAP summaries** (up to **20.06×** faster), **125 Hive Snappy Parquet partitions** (**2.21×** smaller), a **5-thread 24/7 concurrent operations simulator** (`src/efc_realtime_simulator.py`, `22,046` events/run), a consolidated **Master Airflow DAG** (`dags/phase4_efc_master_dag.py` with cross-mart `PythonSensor`, 3-minute SLAs & exponential backoff retries, `2/2` green live runs), PostgreSQL Gold 360 mart (`mart_efc.*` + `ops.efc_refresh_log`), and a **3-Page Blue Power BI Desktop Control Tower** (`dashboards/Milestone.5.AI.BI.Dashboard.pbip`, 48 DAX measures, **4 Speedometer SLA Gauges**, 11 non-repeated visual types, `0` overlaps).
+
+---
+
+## Phase 4 — Milestone 5 Bonus Deliverables (All Integrated Enterprise Fact Constellation)
+
+| # | Required Deliverable | Direct Repository Path | Status |
+|---|---|---|---|
+| **1** | **Project Report PDF (≤ 5 pages)** | [`Milestone.5.Report.pdf`](Milestone.5.Report.pdf) *(also in [`reports/`](reports/Milestone.5.Report.pdf))* | Complete (5 pages exact — Unified DE/Grafana/Airflow analysis, 7 AI DWH & BI problems/solutions, Constellation ERD & 3-Page 360 BI architecture) |
+| **2** | **AI DWH & BI Excel Workbooks** | [`Milestone.5.AI.DWH.Excel.xlsx`](Milestone.5.AI.DWH.Excel.xlsx) · [`Milestone.5.AI.BI.Excel.xlsx`](Milestone.5.AI.BI.Excel.xlsx) | Complete (7 DWH sheets + 25 M2-style `BI.Dynamics` + 4 Constellation/360 visuals, `0` em-dashes) |
+| **3** | **3-Page Blue Power BI 360 App** | [`dashboards/Milestone.5.AI.BI.Dashboard.pbip`](dashboards/Milestone.5.AI.BI.Dashboard.pbip) *(+ `.Report/`, `.SemanticModel/`, [`ai_measures.tmdl`](dashboards/ai_measures.tmdl))* | Complete & Validated (48 DAX measures, 4 Speedometer Gauges, 11 distinct visual types, 62 JSON / `0` errors / `0` overlaps) |
+| **4** | **Master DAG, 24/7 Simulator & DWH Code** | [`dags/phase4_efc_master_dag.py`](dags/phase4_efc_master_dag.py) · [`src/efc_*.py`](src/) · [`sql/10..11_efc_*.sql`](sql/) · [`tests/test_efc_*.py`](tests/) | Complete (`2/2` live Master runs green, `34/34` FK checks `0` orphans, `$0.00` drift, `20.06×` OLAP speedup) |
+| **5** | **3-Page Power BI Setup Guide** | [`docs/powerbi/AI_POWERBI_SETUP_GUIDE.md`](docs/powerbi/AI_POWERBI_SETUP_GUIDE.md) | Ready for live 2× refresh demo video |
+
+### Power BI Desktop — Phase 4 Enterprise 360 Control Tower (Live `Refresh #2 | 46 Months`)
+
+#### Page 1 — `360` (Enterprise Supply-to-Demand Control Tower: 5 Bold KPIs + 4 Charts)
+![Power BI Page 1 Enterprise 360](docs/powerbi/screenshots/efc/01_efc_powerbi_page1_360.jpg)
+
+#### Page 2 (`Supply` — Speedometer Gauges, 63-SKU Scatter & RAG Action Table) & Page 3 (`Cold` — Compliance/DE Speedometers, Heatmap & Triage Funnel)
+
+| Page 2 — `Supply` (2 Speedometers + 3 Charts) | Page 3 — `Cold` (2 Speedometers + 4 Unique Charts) |
+|---|---|
+| ![Power BI Page 2 Supply](docs/powerbi/screenshots/efc/02_efc_powerbi_page2_supply.jpg) | ![Power BI Page 3 Cold Ops](docs/powerbi/screenshots/efc/03_efc_powerbi_page3_cold.jpg) |
+
+### Unified Enterprise Fact Constellation (15 Dimensions × 6 Facts — 1,057,521 Rows)
+![Enterprise Fact Constellation](docs/bi_prototype/efc_star_schema.png)
+
+### Verified Live Enterprise 360 Multi-Refresh Progression (`ops.efc_refresh_log` — 5-Thread 24/7 Simulator)
+
+| Refresh | Master Run Label | Mos | Sales | Hospital | Wh Lots | Deliv | Mfg | IoT Reads | Net Sales ($) | EOM Stock ($) | 90d Risk ($) | Compliance % | OTIF % |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`#0`** | `efc_baseline_360` | 42 | 560,000 | 31,752 | 126,184 | 1,239 | 681 | 293,425 | `$6,687,556.15` | `$4,610,912.00` | `$382,799.00` | 99.63% | 87.33% |
+| **`#1`** | `efc_dag_20261201T000000` | 44 | 570,000 | 32,508 | 129,684 | 1,299 | 711 | 301,252 | `$6,807,645.67` | `$4,110,839.00` | `$514,964.20` | 99.61% | 86.14% |
+| **`#2`** | `efc_dag_20261202T000000` | **46** | **580,000** | **33,264** | **133,184** | **1,359** | **741** | **309,073** | **`$6,927,929.77`** | **`$5,544,278.90`** | **`$278,578.60`** | **99.60%** | **85.50%** |
 
 ---
 

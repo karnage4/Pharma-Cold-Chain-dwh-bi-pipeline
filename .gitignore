@@ -12,6 +12,7 @@ data/airflow/
 warehouse/*_parquet/
 warehouse/parquet_ier/
 warehouse/parquet_eet/
+warehouse/parquet_efc/
 
 # Credentials and local configuration
 .env

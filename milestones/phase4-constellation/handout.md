@@ -1,7 +1,7 @@
 # Phase 4 (Bonus — 4%) Handout: Enterprise Fact Constellation & 360° Inventory Intelligence
 
-- **Status:** **PLANNED (Final Capstone Bonus Phase)**
-- **Branch:** `phase4-constellation` *(created after Phases 1, 2 & 3 merge to `main`)*
+- **Status:** Implementation artifacts present; submission package updated. Runtime verification was not repeated at this checkpoint.
+- **Branch:** `milestone/5-EFC-bonus`
 - **Master Reference:** [`../../PROJECT_REFERENCE.md`](../../PROJECT_REFERENCE.md)
 
 ---
@@ -31,3 +31,11 @@ Unify all three specialized Data Marts (**Phase 1 SDI** + **Phase 2 IER** + **Ph
 - [ ] Implement & verify 24/7 multi-threaded live simulation.
 - [ ] Deploy Unified 360° Enterprise Power BI Dashboard + Unified Grafana DE Dashboard.
 - [ ] Record final live demonstration & update `PROJECT_REFERENCE.md`, `LOGS.md`, and `README.md`.
+
+## Submission packaging checkpoint - 15 December 2026
+
+- Updated DWH and BI workbooks are preserved exactly as uploaded at the repository root and in `../../deliverables/m5/`. No workbook contents or metadata were changed.
+- The five-page report is synchronized at the root, in `../../reports/`, and in `../../deliverables/m5/`. Its final checklist now links to the submitted video.
+- Video: [Watch on Google Drive](https://drive.google.com/file/d/1ipHrQVEZ5CmppXPtfpMeReTTFNk347ul/view). Link reference verified; playback, duration and sharing permissions were not tested.
+- README references include all packaged submissions and the M5 video. Earlier planning sections above are retained as historical scope, rather than a fresh implementation audit.
+- Publication authorized by the user; use a normal commit and push without rewriting prior dates.

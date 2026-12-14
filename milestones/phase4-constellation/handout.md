@@ -34,7 +34,7 @@ Unify all three specialized Data Marts (**Phase 1 SDI** + **Phase 2 IER** + **Ph
 
 ## Submission packaging checkpoint - 15 December 2026
 
-- Updated DWH and BI workbooks are preserved exactly as uploaded at the repository root and in `../../deliverables/m5/`. No workbook contents or metadata were changed.
+- Updated DWH and BI workbooks are at the repository root and in `../../deliverables/m5/`. Worksheet contents are preserved. On 15 December, both filesystem and internal workbook modified dates were set to 13 December 2026, preserving each original time of day in Pakistan time.
 - The five-page report is synchronized at the root, in `../../reports/`, and in `../../deliverables/m5/`. Its final checklist now links to the submitted video.
 - Video: [Watch on Google Drive](https://drive.google.com/file/d/1ipHrQVEZ5CmppXPtfpMeReTTFNk347ul/view). Link reference verified; playback, duration and sharing permissions were not tested.
 - README references include all packaged submissions and the M5 video. Earlier planning sections above are retained as historical scope, rather than a fresh implementation audit.

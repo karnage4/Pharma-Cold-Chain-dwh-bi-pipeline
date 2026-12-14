@@ -23,7 +23,7 @@ An end-to-end, containerized **Pharmaceutical Cold Supply Chain Automated Data W
 | **2** | **AI DWH & BI Excel Workbooks** | [`Milestone.5.AI.DWH.Excel.xlsx`](Milestone.5.AI.DWH.Excel.xlsx) · [`Milestone.5.AI.BI.Excel.xlsx`](Milestone.5.AI.BI.Excel.xlsx) | Complete (7 DWH sheets + 25 M2-style `BI.Dynamics` + 4 Constellation/360 visuals, `0` em-dashes) |
 | **3** | **3-Page Blue Power BI 360 App** | [`dashboards/Milestone.5.AI.BI.Dashboard.pbip`](dashboards/Milestone.5.AI.BI.Dashboard.pbip) *(+ `.Report/`, `.SemanticModel/`, [`ai_measures.tmdl`](dashboards/ai_measures.tmdl))* | Complete & Validated (48 DAX measures, 4 Speedometer Gauges, 11 distinct visual types, 62 JSON / `0` errors / `0` overlaps) |
 | **4** | **Master DAG, 24/7 Simulator & DWH Code** | [`dags/phase4_efc_master_dag.py`](dags/phase4_efc_master_dag.py) · [`src/efc_*.py`](src/) · [`sql/10..11_efc_*.sql`](sql/) · [`tests/test_efc_*.py`](tests/) | Complete (`2/2` live Master runs green, `34/34` FK checks `0` orphans, `$0.00` drift, `20.06×` OLAP speedup) |
-| **5** | **3-Page Power BI Setup Guide** | [`docs/powerbi/AI_POWERBI_SETUP_GUIDE.md`](docs/powerbi/AI_POWERBI_SETUP_GUIDE.md) | Ready for live 2× refresh demo video |
+| **5** | **Demo PPT, Script & Setup Guide** | [`demo/Milestone.5.AI.DWH.BI.Demo.pptx`](demo/Milestone.5.AI.DWH.BI.Demo.pptx) · [`demo/Milestone_5_AI_Demo_Video_Script.md`](demo/Milestone_5_AI_Demo_Video_Script.md) · [`docs/powerbi/AI_POWERBI_SETUP_GUIDE.md`](docs/powerbi/AI_POWERBI_SETUP_GUIDE.md) | Complete (9-slide deck + chronological 3-speaker 5-min demo script) |
 
 ### Power BI Desktop — Phase 4 Enterprise 360 Control Tower (Live `Refresh #2 | 46 Months`)
 
@@ -38,6 +38,15 @@ An end-to-end, containerized **Pharmaceutical Cold Supply Chain Automated Data W
 
 ### Unified Enterprise Fact Constellation (15 Dimensions × 6 Facts — 1,057,521 Rows)
 ![Enterprise Fact Constellation](docs/bi_prototype/efc_star_schema.png)
+
+### Master Apache Airflow DAG — `phase4_efc_master_pipeline` (8 Tasks, PythonSensor, SLAs & 2/2 Green Runs)
+
+| 8-Task Master Graph (`7` PythonOperators + `1` PythonSensor, `*/5 * * * *`) | Grid & Run Details (`2/2` Success, Cross-Mart Readiness Gate) |
+|---|---|
+| ![Airflow Master EFC 8-Task Graph](docs/powerbi/screenshots/efc/04_efc_airflow_graph.png) | ![Airflow Master EFC Grid & Details](docs/powerbi/screenshots/efc/05_efc_airflow_details.png) |
+
+### Grafana DE Observability — Live Unified Batch & IoT Streaming Telemetry (`localhost:3000`)
+![Grafana DE Observability Unified](docs/powerbi/screenshots/efc/06_efc_grafana_observability.jpg)
 
 ### Verified Live Enterprise 360 Multi-Refresh Progression (`ops.efc_refresh_log` — 5-Thread 24/7 Simulator)
 
